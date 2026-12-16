@@ -4,6 +4,12 @@ Run a bounded verification experiment from a source checkout. Property Scout det
 
 **Evidence.** The [agent comparison](evaluation/README.md) used six independent agents and three real repositories. At ten checks per system, agents using Frontends alone and Scout-assisted agents each caught 18/18 planted changes. The unattended shortlist caught 8/18. [Explore each change](evaluation/Agent-Study.html) in a local browser. [Inspect the 33 generated SDDE proofs](evaluation/lean/Scout.lean). The earlier manual pilot is archived below.
 
+## Historical evidence benchmark
+
+[Explore the CVE study](benchmark/README.md) · [Research note](benchmark/report.pdf) · [Offline dashboard](benchmark/dashboard.html)
+
+This branch links 1,000 historical CVE records to maintainer fix evidence. A detailed sample of 100 distinct repairs has interpreted correctness obligations. The study measures documentary coverage and reports separate print-job controls for Scout, Stateright-TL and Lean. Historical detection and false-alarm rates remain unmeasured.
+
 ## Quick start
 
 Use a trusted checkout on Linux with Python 3.11+, Git, Rust 1.90 with Cargo and, for the Go experiment, Go 1.24.6. The CLI has no Python runtime dependencies. Build the engine once. The pinned frontend engine depends on Stateright-TL revision `0dd29efec94915701699186725b6426235737f91`.

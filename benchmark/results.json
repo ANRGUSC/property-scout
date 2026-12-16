@@ -66,6 +66,7 @@
         "R": 3
       },
       "finite_candidates": 15,
+      "finite_with_test": 7,
       "named_tests": 30,
       "records": 1000,
       "test_paths": 58
@@ -84,6 +85,7 @@
         "R": 1
       },
       "finite_candidates": 8,
+      "finite_with_test": 1,
       "named_tests": 2,
       "records": 50,
       "test_paths": 11
@@ -101,6 +103,7 @@
         "R": 2
       },
       "finite_candidates": 7,
+      "finite_with_test": 6,
       "named_tests": 28,
       "records": 650,
       "test_paths": 47
@@ -118,6 +121,7 @@
         "R": 2
       },
       "finite_candidates": 7,
+      "finite_with_test": 6,
       "named_tests": 28,
       "records": 50,
       "test_paths": 47
@@ -136,6 +140,7 @@
         "R": 1
       },
       "finite_candidates": 8,
+      "finite_with_test": 1,
       "named_tests": 2,
       "records": 350,
       "test_paths": 11
@@ -146,6 +151,7 @@
       "detailed": 0,
       "domain": {},
       "finite_candidates": 0,
+      "finite_with_test": 0,
       "named_tests": 0,
       "records": 300,
       "test_paths": 0
@@ -156,6 +162,7 @@
       "detailed": 0,
       "domain": {},
       "finite_candidates": 0,
+      "finite_with_test": 0,
       "named_tests": 0,
       "records": 600,
       "test_paths": 0

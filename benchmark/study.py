@@ -25,6 +25,7 @@ def summarize(rows):
             "test_paths": sum(bool(r["test"]) for r in detailed),
             "named_tests": sum(bool(r["symbol"]) for r in detailed),
             "finite_candidates": domains["F"] + domains["H"],
+            "finite_with_test": sum(r["domain"] in ("F", "H") and bool(r["test"]) for r in detailed),
             "additional_semantics": len(detailed)-domains["F"]-domains["H"]}
 
 

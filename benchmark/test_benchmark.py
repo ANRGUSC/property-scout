@@ -1,5 +1,5 @@
 import unittest
-from benchmark import corpus, study, calibration
+from benchmark import corpus, study, calibration, harvest
 
 
 class Audit(unittest.TestCase):
@@ -45,6 +45,16 @@ class Audit(unittest.TestCase):
         self.assertFalse(corpus.evidence("django", ":cve:`2019-1234` :cve:`2019-1235` <abc>", cid, "abc"))
         self.assertTrue(corpus.evidence("curl", cid+" Fixed-in: https://github.com/curl/curl/commit/1234567", cid, "12345678"))
 
+    def test_archives(self):
+        text = "- id: x\n  cve: CVE-2024-1234, CVE-2024-2345\n    fixed: 1.1\n- id: y\n  cve: CVE-2024-3456"
+        self.assertEqual(list(harvest.stanzas("jenkins", "path", text)), [("CVE-2024-1234", "path", "")])
+        self.assertFalse(list(harvest.stanzas("mozilla", "path", "  CVE-2019-1234:")))
+        pool = [dict(stamp=str(i), id=str(i), fix=str(i//2)) for i in range(6)]
+        self.assertEqual([r["id"] for r in harvest.select(pool, 3, True)], ["5", "3", "1"])
+        self.assertEqual(harvest.select(pool, 2, False), harvest.select(pool[::-1], 2, False))
+        with self.assertRaises(ValueError):
+            harvest.select(pool, 4, True)
+
     def test_packet(self):
         p = study.packet(self.rows)
         self.assertFalse(any("CVE-" in line for line in p.values()))
@@ -68,6 +78,7 @@ class Audit(unittest.TestCase):
         s = study.study()
         self.assertIsNone(s["historical"]["false_alarm_rate"])
         self.assertEqual(s["groups"]["all"]["test_paths"], 58)
+        self.assertEqual(s["groups"]["all"]["finite_with_test"], 7)
         self.assertEqual(sum(s["groups"]["all"]["domain"].values()), 100)
         self.assertEqual(s["groups"]["mozilla"]["detailed"], 0)
 
