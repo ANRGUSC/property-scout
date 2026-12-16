@@ -1,0 +1,8 @@
+{
+  "django": "7045038d1c888baf7efa694770e04b04fbfbce6b",
+  "curl": "92c14682359dea3f3dd3b5150ce3801658ca7a81",
+  "cve": "71d1ac4c0d0d2395f11984de51302d87b591edfc",
+  "mozilla": "abdc2eb04f721d77516ddeb6d01c56359d4cad94",
+  "jenkins": "537e70de1331aefa0687321e5160a12a3a27f593",
+  "scout": "ab75148e733707f9dd5325bf62017e5e6bd5c243"
+}

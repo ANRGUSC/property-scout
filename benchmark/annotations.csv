@@ -1,0 +1,101 @@
+id,domain,obligation
+CVE-2020-24584,E,Cache directories respect the configured filesystem permissions
+CVE-2020-24583,E,Created directories inherit the intended filesystem policy
+CVE-2020-13596,D,Administration widgets preserve text as data
+CVE-2020-13254,D,Cache keys retain distinct identities under encoding
+CVE-2020-9402,D,Spatial query values remain data
+CVE-2020-7471,D,Aggregate separators retain literal meaning
+CVE-2019-19844,D,Account identifiers use a consistent equivalence relation
+CVE-2019-19118,F,Administrative edits respect the declared edit mode
+CVE-2019-14234,D,Structured field lookups preserve literal keys
+CVE-2019-14235,Q,URI conversion has bounded space cost
+CVE-2019-14233,Q,Markup removal has bounded processing cost
+CVE-2019-14232,Q,Text truncation has bounded processing cost
+CVE-2019-12781,E,Scheme reporting agrees with the deployment configuration
+CVE-2019-12308,D,Link rendering preserves the intended destination scheme
+CVE-2019-6975,Q,Number rendering respects a space budget
+CVE-2019-3498,D,Error pages distinguish page content from supplied text
+CVE-2018-16984,F,Read-only views omit restricted fields
+CVE-2018-14574,D,Middleware redirects preserve the intended origin
+CVE-2018-7537,Q,Markup truncation has bounded processing cost
+CVE-2018-7536,Q,Link formatting has bounded processing cost
+CVE-2018-6188,R,Public failure responses are indistinguishable across account states
+CVE-2017-12794,D,Debug rendering retains contextual escaping
+CVE-2017-7234,D,Static content redirects remain on the intended origin
+CVE-2017-7233,D,Numeric destinations have unambiguous URL semantics
+CVE-2016-9014,E,Development configurations enforce the hostname policy
+CVE-2016-9013,E,Test database setup follows the account provisioning policy
+CVE-2016-7401,D,Cookie decoding retains field boundaries
+CVE-2016-6186,D,Popup rendering preserves text as data
+CVE-2016-2513,R,Comparable failures have comparable observable cost
+CVE-2016-2512,D,Redirect validation agrees with destination interpretation
+CVE-2016-2048,F,Creation and modification remain separate permissions
+CVE-2015-8213,D,Formatting exposes only declared settings
+CVE-2015-5964,Q,Logout does not cause unbounded storage growth
+CVE-2015-5145,Q,URL validation has bounded processing cost
+CVE-2015-5144,D,Header validation preserves field boundaries
+CVE-2015-5143,Q,Session storage growth is bounded by meaningful use
+CVE-2015-3982,H,A flush retires the previous cached state
+CVE-2015-2317,D,URL validation and rendering agree on the scheme
+CVE-2015-2316,Q,Markup stripping terminates within its work budget
+CVE-2015-2241,D,Read-only rendering preserves plain text
+CVE-2015-0222,Q,Choice validation bounds database work
+CVE-2015-0221,Q,Static responses respect resource limits
+CVE-2015-0220,D,Redirect destinations retain the intended scheme
+CVE-2015-0219,D,Header names retain distinct identities during normalization
+CVE-2014-0483,F,Administrative views respect field visibility
+CVE-2014-0482,H,A change of principal retires previous session state
+CVE-2014-0481,Q,Upload processing respects storage limits
+CVE-2014-0480,D,URL reversal retains the intended origin
+CVE-2014-3730,D,URL validation agrees with destination parsing
+CVE-2014-1418,F,Private responses stay outside shared caches
+CVE-2025-10966,E,Remote identity checks match the configured transport policy
+CVE-2025-10148,R,Frame masking has the required statistical freshness
+CVE-2025-9086,M,Path processing respects allocation bounds
+CVE-2025-5399,H,Frame handling makes progress
+CVE-2025-5025,E,Transport backends respect the configured identity policy
+CVE-2025-4947,E,Transport backends preserve verification semantics
+CVE-2025-0725,D,Decompression sizes have representable arithmetic
+CVE-2025-0665,H,A resource is closed at most once in its lifetime
+CVE-2025-0167,D,Default account selection respects record scope
+CVE-2024-11053,D,Per-destination settings retain their scope
+CVE-2024-9681,D,Policy cache entries preserve separate identities
+CVE-2024-8096,E,Certificate status follows the selected backend policy
+CVE-2024-7264,M,Date decoding respects allocation bounds
+CVE-2024-6874,M,Name conversion respects allocation bounds
+CVE-2024-6197,M,Text conversion respects storage ownership
+CVE-2024-2466,E,Transport backend checks follow the configured policy
+CVE-2024-2379,E,Transport negotiation preserves the verification policy
+CVE-2024-2398,M,Stream cleanup releases owned storage
+CVE-2024-2004,F,Disabled modes remain unavailable
+CVE-2024-0853,H,Reuse preserves previously established status obligations
+CVE-2023-46219,H,Failed persistence preserves the last saved state
+CVE-2023-46218,D,Domain classification respects case equivalence
+CVE-2023-38545,M,Proxy formatting respects allocation bounds
+CVE-2023-38546,D,File decoding preserves record boundaries
+CVE-2023-38039,Q,Header storage respects a finite budget
+CVE-2023-28322,H,Request mode changes retire previous transfer state
+CVE-2023-28321,D,Name comparison preserves domain boundaries
+CVE-2023-28320,E,Concurrent execution respects platform synchronization semantics
+CVE-2023-28319,M,Fingerprint processing respects object lifetime
+CVE-2023-27538,D,Connection identity includes relevant configuration
+CVE-2023-27537,M,Shared storage has a unique release owner
+CVE-2023-27536,D,Reuse respects equivalence of configuration
+CVE-2023-27535,D,Reuse respects equivalence of account settings
+CVE-2023-27534,D,Path resolution preserves the intended directory
+CVE-2023-27533,D,Option encoding retains message boundaries
+CVE-2023-23916,Q,Decompression respects a work budget
+CVE-2023-23915,H,Parallel execution retains learned policy state
+CVE-2022-43552,M,Proxy cleanup respects object lifetime
+CVE-2022-43551,D,Domain policy applies consistently to equivalent names
+CVE-2022-35260,M,Record parsing respects allocation bounds
+CVE-2022-32221,H,Transfer mode changes preserve intended input selection
+CVE-2022-42916,D,Domain names use a consistent canonical form
+CVE-2022-42915,M,Proxy storage has a unique release owner
+CVE-2022-35252,D,Stored fields preserve the permitted character set
+CVE-2022-32208,E,Message processing respects backend integrity semantics
+CVE-2022-32207,E,Saved files retain their filesystem permissions
+CVE-2022-32206,Q,Compression processing respects a work budget
+CVE-2022-32205,Q,Cookie handling respects a storage budget
+CVE-2022-30115,D,Domain policy respects canonical name equivalence
+CVE-2022-27782,D,Connection identity preserves configuration distinctions
