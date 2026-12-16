@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property Scout • Historical evidence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#142e37;font:16px/1.45 system-ui,sans-serif}main{max-width:1190px;margin:auto;padding:32px 4%}
+header{display:flex;justify-content:space-between;align-items:center;color:#12665d;font-weight:700;border-bottom:1px solid #bfcfc9;padding-bottom:12px;letter-spacing:1px;font-size:13px}
+h1{font:normal clamp(32px,5vw,56px)/1.1 Georgia;margin:30px 0 12px}h2{font-size:19px;margin:0 0 12px}
+p{max-width:78ch;margin:6px 0 18px}small,.note{color:#49616a;font-size:14px}
+select,input,button{background:white;border:1px solid #afc6bf;border-radius:6px;padding:9px;font:inherit;max-width:100%;color:inherit}
+button{cursor:pointer;background:#174e4d;color:white}button:disabled{opacity:.46}a{color:#006661}label{font-size:13px;display:grid;gap:4px}
+.filters,.pager{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:20px 0}.pager{align-items:center;justify-content:space-between}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{background:white;border:1px solid #dae2de;border-radius:10px;padding:20px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0;gap:10px}
+#stats div{border-top:3px solid #168474;background:#e4efea;padding:12px 15px;font-size:14px}
+b.num{display:block;font-size:31px;font-variant-numeric:tabular-nums} .bar{display:grid;grid-template-columns:42% 1fr 10%;align-items:center;gap:4px;font-size:14px;margin:6px 0}
+i{background:#158474;height:11px;border-radius:2px}strong{color:#904520}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{padding:11px 10px;border-bottom:1px solid #dee4df;vertical-align:top}th{background:#e6eeea}td:first-child{white-space:nowrap}.table{overflow:auto}
+@media(max-width:760px){.grid{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr}section{padding:12px}td{min-width:125px}main{padding:16px}}
+</style>
+<main>
+<header><span>ANRG &nbsp; / &nbsp; PROPERTY SCOUT</span><span>STUDY 01 &nbsp; • &nbsp; 2026</span></header>
+<h1>From records to requirements</h1>
+<p>Explore 1,000 published CVE records with maintainer fix evidence. The detailed sample links 100 changes to inferred correctness obligations. <strong>Historical detection and false-alarm rates remain unknown.</strong></p>
+<div class="filters">
+<label>Split<select id="split"><option value="">Both splits</option><option value="dev">Development</option><option value="eval">Evaluation</option></select></label>
+<label>Project<select id="project"><option value="">All projects</option></select></label>
+<label>Evidence<select id="tier"><option value="">All records</option><option value="fix">Detailed</option><option value="test">Test path</option><option value="symbol">Named test</option><option value="release">Release only</option></select></label>
+<label>Domain<select id="domain"><option value="">All domains</option></select></label>
+<label>Find a record<input id="find" type="search" placeholder="CVE ID or phrase"></label>
+<button id="reset">Reset</button>
+</div>
+<div id="stats" aria-live="polite"></div>
+<div class="grid">
+<section><h2>What the obligations require</h2><div id="bars"></div><small>Each bar shows a share of detailed records in the current selection. One primary domain per annotation.</small></section>
+<section><h2>How to interpret the evidence</h2><p id="summary"></p><p class="note">A test link records a co-changed file. A named test identifies a method added in the change. Neither establishes a failing run before the fix.</p>
+<p class="note">Development uses Django and Mozilla through 2020. Evaluation uses curl and Jenkins from 2021 through 2025. The two periods contain different projects.</p></section></div>
+<section style="margin-top:18px"><h2>Evidence register</h2>
+<div class="table"><table><thead><tr><th>Record</th><th>Project</th><th>Inferred obligation</th><th>Domain</th><th>Sources</th></tr></thead><tbody id="body"></tbody></table></div>
+<div class="pager"><button id="prev">Previous</button><span id="range"></span><button id="next">Next</button></div></section>
+<p class="note" style="margin-top:18px">The report describes the separate print-job controls, the document classification task and the archived agent comparison. This view filters locally. Only explicit source links open GitHub.</p>
+</main><script>
+const data=__DATA__;
+const rows=data.rows.map(r=>Object.fromEntries(data.columns.map((c,i)=>[c,r[i]])));
+const $=id=>document.getElementById(id);
+function add(parent,tag,text){let el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+function link(el,text,path){const a=add(el,'a',text);a.href='https://github.com/'+path;a.target='_blank';a.rel='noopener';el.append(' ')}
+for(let p of [...new Set(rows.map(r=>r.project))].sort())add($('project'),'option',p).value=p;
+for(let [k,d] of Object.entries(data.domains))add($('domain'),'option',d).value=k;
+let page=0;
+function render(){
+let t=$('tier').value,q=$('find').value.trim().toLowerCase();
+let hit=rows.filter(r=>['domain','project','split'].every(k=>!$(k).value||$(k).value===r[k])&&
+ (!t||(t==='release'?!r.fix:r[t]))&&(r.id+' '+r.obligation).toLowerCase().includes(q));
+let n=k=>hit.filter(r=>r[k]).length;
+$('stats').replaceChildren();
+for(let [label,num] of [['Records',hit.length],['Detailed cases',n('fix')],['Test paths',n('test')],['Named tests',n('symbol')]]){
+let d=add($('stats'),'div','');add(d,'b',num.toLocaleString('en-US')).className='num';d.append(label)}
+$('bars').replaceChildren();
+for(let [k,d] of Object.entries(data.domains)){
+let count=hit.filter(r=>r.domain===k).length;
+let bar=add($('bars'),'div','');bar.className='bar';add(bar,'span',d);add(bar,'i','').style.width=100*count/(n('fix')||1)+'%';add(bar,'b',count)}
+let finite=hit.filter(r=>['F','H'].includes(r.domain)).length;
+$('summary').textContent=n('fix')?finite+' of '+n('fix')+' detailed cases have finite policy or history labels. These are candidates for abstraction. No case has a validated executable model in this release.':'No detailed annotations in this selection. Release-only records contribute to the inventory.';
+$('body').replaceChildren();
+for(let r of hit.slice(12*page,12*page+12)){
+let tr=add($('body'),'tr',''),td=add(tr,'td',''),[,year,num]=r.id.split('-');
+link(td,r.id,data.repos.cve+'/blob/'+data.pins.cve+'/cves/'+year+'/'+num.slice(0,-3)+'xxx/'+r.id+'.json');
+add(td,'br','');add(td,'small',r.published);add(tr,'td',r.project);add(tr,'td',r.obligation||'Release evidence only');add(tr,'td',data.domains[r.domain]||'—');
+let e=add(tr,'td','');link(e,'Archive',data.repos[r.project]+'/blob/'+data.pins[r.project]+'/'+r.source);
+let repo=r.project+'/'+r.project;
+if(r.fix)link(e,'Fix',repo+'/commit/'+r.fix);
+if(r.test)link(e,r.symbol?'Named test':'Test file',repo+'/blob/'+r.fix+'/'+r.test);
+}
+$('range').textContent=hit.length?(page*12+1)+'–'+Math.min(page*12+12,hit.length)+' of '+hit.length:'No matching records';
+$('prev').disabled=page===0;$('next').disabled=(page+1)*12>=hit.length;
+}
+for(let el of document.querySelectorAll('select,input'))el.oninput=()=>{page=0;render()};
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+$('reset').onclick=()=>{for(let el of document.querySelectorAll('select,input'))el.value='';page=0;render()};render()
+</script></html>

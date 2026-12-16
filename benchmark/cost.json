@@ -1,0 +1,8 @@
+{
+  "n": 31,
+  "median_ms": 39.686,
+  "p95_ms": 46.417,
+  "max_rss_kib_linux": 16640,
+  "environment": "Linux x86_64",
+  "python": "3.12.16"
+}

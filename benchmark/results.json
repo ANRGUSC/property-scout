@@ -1,0 +1,208 @@
+{
+  "archived_agents": {
+    "A": {
+      "controls": 3,
+      "errors": 0,
+      "false_alarms": 0,
+      "hits_1_3_5_10": [
+        6,
+        15,
+        17,
+        18
+      ],
+      "n": 18
+    },
+    "B": {
+      "controls": 3,
+      "errors": 0,
+      "false_alarms": 0,
+      "hits_1_3_5_10": [
+        6,
+        15,
+        17,
+        18
+      ],
+      "n": 18
+    },
+    "auto": {
+      "controls": 3,
+      "errors": 1,
+      "false_alarms": 0,
+      "hits_1_3_5_10": [
+        3,
+        5,
+        8,
+        8
+      ],
+      "n": 18
+    }
+  },
+  "document_ranking": {
+    "frequency": {
+      "mrr3": 0.44,
+      "n": 50,
+      "top1": 17,
+      "top3": 30
+    },
+    "token_overlap": {
+      "mrr3": 0.54,
+      "n": 50,
+      "top1": 21,
+      "top3": 35
+    }
+  },
+  "groups": {
+    "all": {
+      "additional_semantics": 85,
+      "cwe_present": 62,
+      "detailed": 100,
+      "domain": {
+        "D": 40,
+        "E": 14,
+        "F": 6,
+        "H": 9,
+        "M": 11,
+        "Q": 17,
+        "R": 3
+      },
+      "finite_candidates": 15,
+      "named_tests": 30,
+      "records": 1000,
+      "test_paths": 58
+    },
+    "curl": {
+      "additional_semantics": 42,
+      "cwe_present": 43,
+      "detailed": 50,
+      "domain": {
+        "D": 17,
+        "E": 9,
+        "F": 1,
+        "H": 7,
+        "M": 11,
+        "Q": 4,
+        "R": 1
+      },
+      "finite_candidates": 8,
+      "named_tests": 2,
+      "records": 50,
+      "test_paths": 11
+    },
+    "dev": {
+      "additional_semantics": 43,
+      "cwe_present": 1,
+      "detailed": 50,
+      "domain": {
+        "D": 23,
+        "E": 5,
+        "F": 5,
+        "H": 2,
+        "Q": 13,
+        "R": 2
+      },
+      "finite_candidates": 7,
+      "named_tests": 28,
+      "records": 650,
+      "test_paths": 47
+    },
+    "django": {
+      "additional_semantics": 43,
+      "cwe_present": 0,
+      "detailed": 50,
+      "domain": {
+        "D": 23,
+        "E": 5,
+        "F": 5,
+        "H": 2,
+        "Q": 13,
+        "R": 2
+      },
+      "finite_candidates": 7,
+      "named_tests": 28,
+      "records": 50,
+      "test_paths": 47
+    },
+    "eval": {
+      "additional_semantics": 42,
+      "cwe_present": 61,
+      "detailed": 50,
+      "domain": {
+        "D": 17,
+        "E": 9,
+        "F": 1,
+        "H": 7,
+        "M": 11,
+        "Q": 4,
+        "R": 1
+      },
+      "finite_candidates": 8,
+      "named_tests": 2,
+      "records": 350,
+      "test_paths": 11
+    },
+    "jenkins": {
+      "additional_semantics": 0,
+      "cwe_present": 18,
+      "detailed": 0,
+      "domain": {},
+      "finite_candidates": 0,
+      "named_tests": 0,
+      "records": 300,
+      "test_paths": 0
+    },
+    "mozilla": {
+      "additional_semantics": 0,
+      "cwe_present": 1,
+      "detailed": 0,
+      "domain": {},
+      "finite_candidates": 0,
+      "named_tests": 0,
+      "records": 600,
+      "test_paths": 0
+    }
+  },
+  "historical": {
+    "false_alarm_rate": null,
+    "generation_recall": null,
+    "kernel_checked": 0,
+    "llm_comparisons": 0,
+    "observation_bindings": 0,
+    "ranking_recall": null,
+    "validated_formulas": 0,
+    "validated_models": 0
+  },
+  "print_controls": {
+    "bounded": {
+      "pool_size": 113,
+      "proposal_rank": 2,
+      "word_pair": [
+        "pass",
+        "fail"
+      ]
+    },
+    "guard": {
+      "pool_size": 113,
+      "proposal_rank": 3,
+      "word_pair": [
+        "pass",
+        "fail"
+      ]
+    },
+    "response": {
+      "pool_size": 113,
+      "proposal_rank": 1,
+      "word_pair": [
+        "pass",
+        "fail"
+      ]
+    },
+    "stability": {
+      "pool_size": 113,
+      "proposal_rank": 10,
+      "word_pair": [
+        "pass",
+        "fail"
+      ]
+    }
+  }
+}
