@@ -1,0 +1,233 @@
+[
+  {
+    "mode": "off",
+    "id": "e6eb4ccb461733",
+    "formula": "G ([escrow=10] → ([enabled(do BuyerApproves)] ∧ [enabled(do Idle)]))",
+    "name": "Base.proof_claim_e6eb4ccb461733",
+    "kind": "choice"
+  },
+  {
+    "mode": "off",
+    "id": "f6084cdba9404b",
+    "formula": "G (([escrow=10] ∧ ¬ [time=2]) → ([enabled(do BuyerApproves)] ∧ [enabled(do Tick)]))",
+    "name": "Base.proof_claim_f6084cdba9404b",
+    "kind": "choice"
+  },
+  {
+    "mode": "off",
+    "id": "e59304d95d02d9",
+    "formula": "G (¬ [buyer=true] → ([enabled(do BuyerFunds)] ∧ [enabled(do Idle)]))",
+    "name": "Base.proof_claim_e59304d95d02d9",
+    "kind": "choice"
+  },
+  {
+    "mode": "off",
+    "id": "6cd7311c4f3848",
+    "formula": "G ((¬ [buyer=true] ∧ ¬ [escrow=5]) → ([enabled(do BuyerFunds)] ∧ [enabled(do SellerFunds)]))",
+    "name": "Base.proof_claim_6cd7311c4f3848",
+    "kind": "choice"
+  },
+  {
+    "mode": "off",
+    "id": "77d46bb56a05a3",
+    "formula": "G ((¬ [buyer=true] ∧ ¬ [time=2]) → ([enabled(do BuyerFunds)] ∧ [enabled(do Tick)]))",
+    "name": "Base.proof_claim_77d46bb56a05a3",
+    "kind": "choice"
+  },
+  {
+    "mode": "off",
+    "id": "7fa6d8b6f88e97",
+    "formula": "G (¬ [seller=true] → ([enabled(do Idle)] ∧ [enabled(do SellerFunds)]))",
+    "name": "Base.proof_claim_7fa6d8b6f88e97",
+    "kind": "choice"
+  },
+  {
+    "mode": "off",
+    "id": "0396a979b39b32",
+    "formula": "G (¬ [time=2] → ([enabled(do Idle)] ∧ [enabled(do Tick)]))",
+    "name": "Base.proof_claim_0396a979b39b32",
+    "kind": "choice"
+  },
+  {
+    "mode": "off",
+    "id": "aaf9faa4a6dfa8",
+    "formula": "G ((¬ [seller=true] ∧ ¬ [time=2]) → ([enabled(do SellerFunds)] ∧ [enabled(do Tick)]))",
+    "name": "Base.proof_claim_aaf9faa4a6dfa8",
+    "kind": "choice"
+  },
+  {
+    "mode": "off",
+    "id": "02c29c232078dc",
+    "formula": "G ([do BuyerApproves] → X [buyer_paid=3])",
+    "name": "Base.proof_claim_02c29c232078dc",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "off",
+    "id": "102cffa3553d3e",
+    "formula": "G ([do BuyerApproves] → X ¬ [escrow=10])",
+    "name": "Base.proof_claim_102cffa3553d3e",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "off",
+    "id": "bf26b7c8d37823",
+    "formula": "G ([do BuyerApproves] → X [outcome=1])",
+    "name": "Base.proof_claim_bf26b7c8d37823",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "off",
+    "id": "5ed5aa5a375349",
+    "formula": "G ([do BuyerApproves] → X [seller_paid=7])",
+    "name": "Base.proof_claim_5ed5aa5a375349",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "off",
+    "id": "a2894ed3d1bb2d",
+    "formula": "G ([do BuyerFunds] → X [buyer=true])",
+    "name": "Base.proof_claim_a2894ed3d1bb2d",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "off",
+    "id": "76f3486899f2fd",
+    "formula": "G ([do SellerFunds] → X [seller=true])",
+    "name": "Base.proof_claim_76f3486899f2fd",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "885e77639a6209",
+    "formula": "G (([buyer_paid=5] → ([buyer=true] ∧ [outcome=2])) ∧ (([buyer=true] ∧ [outcome=2]) → [buyer_paid=5]))",
+    "name": "Deadline.proof_claim_885e77639a6209",
+    "kind": "dependency"
+  },
+  {
+    "mode": "on",
+    "id": "e8cdc1b1477d6b",
+    "formula": "G (([seller_paid=5] → ([outcome=2] ∧ [seller=true])) ∧ (([outcome=2] ∧ [seller=true]) → [seller_paid=5]))",
+    "name": "Deadline.proof_claim_e8cdc1b1477d6b",
+    "kind": "dependency"
+  },
+  {
+    "mode": "on",
+    "id": "15da2e491b8126",
+    "formula": "G (([escrow=10] ∧ ¬ [time=2]) → ([enabled(do BuyerApproves)] ∧ [enabled(do Idle)]))",
+    "name": "Deadline.proof_claim_15da2e491b8126",
+    "kind": "choice"
+  },
+  {
+    "mode": "on",
+    "id": "bcf6486d21745f",
+    "formula": "G ((([escrow=10] ∧ ¬ [time=1]) ∧ ¬ [time=2]) → ([enabled(do BuyerApproves)] ∧ [enabled(do Tick)]))",
+    "name": "Deadline.proof_claim_bcf6486d21745f",
+    "kind": "choice"
+  },
+  {
+    "mode": "on",
+    "id": "544e716887a293",
+    "formula": "G ((¬ [buyer=true] ∧ ¬ [time=2]) → ([enabled(do BuyerFunds)] ∧ [enabled(do Idle)]))",
+    "name": "Deadline.proof_claim_544e716887a293",
+    "kind": "choice"
+  },
+  {
+    "mode": "on",
+    "id": "44a0bf7484f588",
+    "formula": "G (((¬ [buyer=true] ∧ ¬ [escrow=5]) ∧ ¬ [time=2]) → ([enabled(do BuyerFunds)] ∧ [enabled(do SellerFunds)]))",
+    "name": "Deadline.proof_claim_44a0bf7484f588",
+    "kind": "choice"
+  },
+  {
+    "mode": "on",
+    "id": "90333c40939f6a",
+    "formula": "G (((¬ [buyer=true] ∧ ¬ [time=1]) ∧ ¬ [time=2]) → ([enabled(do BuyerFunds)] ∧ [enabled(do Tick)]))",
+    "name": "Deadline.proof_claim_90333c40939f6a",
+    "kind": "choice"
+  },
+  {
+    "mode": "on",
+    "id": "7a6b4c9d5aa9d1",
+    "formula": "G ((¬ [seller=true] ∧ ¬ [time=2]) → ([enabled(do Idle)] ∧ [enabled(do SellerFunds)]))",
+    "name": "Deadline.proof_claim_7a6b4c9d5aa9d1",
+    "kind": "choice"
+  },
+  {
+    "mode": "on",
+    "id": "0396a979b39b32",
+    "formula": "G (¬ [time=2] → ([enabled(do Idle)] ∧ [enabled(do Tick)]))",
+    "name": "Deadline.proof_claim_0396a979b39b32",
+    "kind": "choice"
+  },
+  {
+    "mode": "on",
+    "id": "066749d3bdf3af",
+    "formula": "G (((¬ [seller=true] ∧ ¬ [time=1]) ∧ ¬ [time=2]) → ([enabled(do SellerFunds)] ∧ [enabled(do Tick)]))",
+    "name": "Deadline.proof_claim_066749d3bdf3af",
+    "kind": "choice"
+  },
+  {
+    "mode": "on",
+    "id": "02c29c232078dc",
+    "formula": "G ([do BuyerApproves] → X [buyer_paid=3])",
+    "name": "Deadline.proof_claim_02c29c232078dc",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "102cffa3553d3e",
+    "formula": "G ([do BuyerApproves] → X ¬ [escrow=10])",
+    "name": "Deadline.proof_claim_102cffa3553d3e",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "bf26b7c8d37823",
+    "formula": "G ([do BuyerApproves] → X [outcome=1])",
+    "name": "Deadline.proof_claim_bf26b7c8d37823",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "5ed5aa5a375349",
+    "formula": "G ([do BuyerApproves] → X [seller_paid=7])",
+    "name": "Deadline.proof_claim_5ed5aa5a375349",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "a2894ed3d1bb2d",
+    "formula": "G ([do BuyerFunds] → X [buyer=true])",
+    "name": "Deadline.proof_claim_a2894ed3d1bb2d",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "4f3e2984a6de04",
+    "formula": "G ([do Refund] → X ¬ [escrow=10])",
+    "name": "Deadline.proof_claim_4f3e2984a6de04",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "1854bdaf8052ee",
+    "formula": "G ([do Refund] → X ¬ [escrow=5])",
+    "name": "Deadline.proof_claim_1854bdaf8052ee",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "9de0711ad19efd",
+    "formula": "G ([do Refund] → X [outcome=2])",
+    "name": "Deadline.proof_claim_9de0711ad19efd",
+    "kind": "postcondition"
+  },
+  {
+    "mode": "on",
+    "id": "76f3486899f2fd",
+    "formula": "G ([do SellerFunds] → X [seller=true])",
+    "name": "Deadline.proof_claim_76f3486899f2fd",
+    "kind": "postcondition"
+  }
+]

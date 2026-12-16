@@ -1,0 +1,135 @@
+#[derive(Clone, Copy)]
+struct Network {
+    nodes: [pc::State; @TOTAL@],
+    // Single outstanding packet of each kind for each participant.
+    prep: u8,
+    vote: u8,
+    yes: u8,
+    willing: u8,
+    reported: u8,
+    result: u8,
+    payload: bool,
+}
+fn protocol(loss: bool) {
+    use pc::*;
+    let init = Network {
+        nodes: [State::fresh(); @TOTAL@],
+        prep: 0,
+        vote: 0,
+        yes: 0,
+        willing: 0,
+        reported: 0,
+        result: 0,
+        payload: false,
+    };
+    let key = |n: Network| {
+        let parts = n.nodes.map(|s| (s.started, @KEY@, s.decision));
+        format!("{:?}", (parts, n.prep, n.vote, n.willing, n.reported, n.yes, n.result, n.payload))
+    };
+    export(
+        init,
+        key,
+        |n| {
+            let c = n.nodes[0];
+            let votes = [@VOTES@];
+            let mut bits = vec![
+                ("started", c.started),
+                ("conflictingReports",n.nodes[1..].iter().any(|s|s.decision.is_some() && s.decision!=c.decision)),
+                ("unanimityViolation",c.decision==Some(true) && (n.yes!=@MASK@ || n.willing!=@MASK@)),
+                ("prematureDecision",c.decision.is_some() && !votes.iter().all(Option::is_some)) ,
+                ("allVoted", votes.iter().all(Option::is_some)),
+                ("allYes", votes == [Some(true); @COUNT@]),
+                ("noVote", votes.contains(&Some(false))),
+                ("commit", c.decision == Some(true)),
+                ("abort", c.decision == Some(false)),
+                ("decided", c.decision.is_some()),
+                (
+                    "allReported",
+                    n.reported == @MASK@,
+                ),
+                (
+                    "participantCommit",
+                    n.nodes[1..].iter().any(|s| s.decision == Some(true)),
+                ),
+                (
+                    "participantAbort",
+                    n.nodes[1..].iter().any(|s| s.decision == Some(false)),
+                ),
+            ];
+            @PEERS@
+            bits.retain(|(_, b)| *b);
+            bits.into_iter().map(|(k, _)| k.to_owned()).collect()
+        },
+        |n| {
+            let mut out = vec![];
+            if !n.nodes[0].started {
+                let mut t = n;
+                let (s, plan) = on_timer(COORDINATOR, t.nodes[0], START);
+                assert!(matches!(plan, Plan::Prepare));
+                t.nodes[0] = s;
+                t.prep = @MASK@;
+                out.push(("start".into(), t));
+            }
+            for (i, id) in [@IDS@].into_iter().enumerate() {
+                let bit = 1 << i;
+                let who = id as char;
+                if n.prep & bit != 0 {
+                    // Willingness selected once per participant at prepare.
+                    for willing in [false, true] {
+                        let mut t = n;
+                        t.prep &= !bit;
+                        if willing {t.willing |= bit;}
+                        let (s, plan) =
+                            on_frame(id, willing, n.nodes[i + 1], COORDINATOR, &prepare_frame());
+                        t.nodes[i + 1] = s;
+                        if let Plan::Vote(y) = plan {
+                            t.vote |= bit;
+                            if y {
+                                t.yes |= bit;
+                            }
+                        }
+                        out.push((format!("prepare {who} {willing}"), t));
+                    }
+                }
+                if n.vote & bit != 0 {
+                    let mut t = n;
+                    t.vote &= !bit;
+                    let (s, plan) = on_frame(
+                        COORDINATOR,
+                        true,
+                        n.nodes[0],
+                        id,
+                        &vote_frame(n.yes & bit != 0),
+                    );
+                    t.nodes[0] = s;
+                    if let Plan::Decide(b) = plan {
+                        t.result = @MASK@;
+                        t.payload = b;
+                    }
+                    out.push((format!("vote {who}"), t));
+                }
+                if n.result & bit != 0 {
+                    let mut t = n;
+                    t.result &= !bit;
+                    let (s, plan) = on_frame(
+                        id,
+                        n.willing & bit != 0,
+                        n.nodes[i + 1],
+                        COORDINATOR,
+                        &decision_frame(n.payload),
+                    );
+                    t.nodes[i + 1] = s;
+                    if let Plan::Report(value) = plan {assert_eq!(s.decision,Some(value));t.reported |= bit;}
+                    out.push((format!("decision {who}"), t));
+                    if loss {
+                        let mut l = n;
+                        l.result &= !bit;
+                        out.push((format!("lose {who}"), l));
+                    }
+                }
+            }
+            out
+        },
+    );
+}
+fn main(){ protocol(@LOSS@); }

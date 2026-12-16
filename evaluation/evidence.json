@@ -1,0 +1,177 @@
+{
+  "raft": {
+    "revision": "f35a02212416d045c574e30aa59d4b07c4b8d732",
+    "baseline": [
+      {
+        "scenario": "recovery",
+        "states": 112,
+        "edges": 111,
+        "atoms": 17,
+        "graph": "1af6ee8d5f5b1878ee66e30c59aac094ad995c3e794532b7587c205e3c307d15",
+        "checked": 600,
+        "jobs": 1025,
+        "shortlist": 10,
+        "relations": 10,
+        "inconclusive": 0
+      },
+      {
+        "scenario": "storage-fault",
+        "states": 112,
+        "edges": 111,
+        "atoms": 17,
+        "graph": "9912f1bd0b7b763362eb75e1964ec4dd6033476e3eb6b412c72e93a6bac922be",
+        "changed": 15,
+        "top_hits": 5,
+        "inconclusive": 0
+      }
+    ],
+    "unchanged": [
+      {
+        "scenario": "recovery",
+        "states": 112,
+        "edges": 111,
+        "atoms": 17,
+        "graph": "1af6ee8d5f5b1878ee66e30c59aac094ad995c3e794532b7587c205e3c307d15",
+        "changed": 0,
+        "top_hits": 0,
+        "inconclusive": 0
+      }
+    ],
+    "source_change": [
+      {
+        "scenario": "recovery",
+        "states": 112,
+        "edges": 111,
+        "atoms": 17,
+        "graph": "8f6e1c5e2fca3eb9cee02fc540bbfb754bbf4dcbd8904c06714d14aee35e2878",
+        "changed": 61,
+        "top_hits": 1,
+        "inconclusive": 0
+      }
+    ]
+  },
+  "espnow-protocols-rust": {
+    "revision": "f54dda2aa9d5f9e83ceffd600c61083a43621aaf",
+    "baseline": [
+      {
+        "scenario": "reliable",
+        "states": 182,
+        "edges": 397,
+        "atoms": 21,
+        "graph": "ed37799192969d0a37b435b9aab8dba06136c788afdad0f3cbc1dae64ab1b91f",
+        "checked": 600,
+        "jobs": 1041,
+        "shortlist": 10,
+        "relations": 3,
+        "inconclusive": 0
+      },
+      {
+        "scenario": "loss",
+        "states": 334,
+        "edges": 733,
+        "atoms": 21,
+        "graph": "5d3c1f2003cb0159282e75768d8f65d93e31009870e1c5a4a24281e3c1bf81f5",
+        "changed": 63,
+        "top_hits": 4,
+        "inconclusive": 0
+      }
+    ],
+    "unchanged": [
+      {
+        "scenario": "reliable",
+        "states": 182,
+        "edges": 397,
+        "atoms": 21,
+        "graph": "ed37799192969d0a37b435b9aab8dba06136c788afdad0f3cbc1dae64ab1b91f",
+        "changed": 0,
+        "top_hits": 0,
+        "inconclusive": 0
+      }
+    ],
+    "source_change": [
+      {
+        "scenario": "reliable",
+        "states": 182,
+        "edges": 397,
+        "atoms": 21,
+        "graph": "d0b9a968e046425e3806dd1ccf820db70106141ead59b93cd9ac76082c3f3d49",
+        "changed": 57,
+        "top_hits": 4,
+        "inconclusive": 0
+      }
+    ]
+  },
+  "sdde": {
+    "revision": "a209f15ee157b230966ea9afb201d1064857aca8",
+    "baseline": [
+      {
+        "scenario": "off",
+        "states": 15,
+        "edges": 40,
+        "atoms": 15,
+        "graph": "bbc94b6815412de7ea2082d6d294df8e51306bb028cf4585ff4f4af94572ab17",
+        "checked": 600,
+        "jobs": 846,
+        "shortlist": 10,
+        "relations": 14,
+        "inconclusive": 0
+      },
+      {
+        "scenario": "on",
+        "states": 18,
+        "edges": 41,
+        "atoms": 18,
+        "graph": "6a83ca5859d74441604a1777cc6c7cc6e4d43a403d21c4bd6803131c794dbac5",
+        "checked": 600,
+        "jobs": 828,
+        "shortlist": 10,
+        "relations": 19,
+        "inconclusive": 0
+      }
+    ],
+    "unchanged": [
+      {
+        "scenario": "off",
+        "states": 15,
+        "edges": 40,
+        "atoms": 15,
+        "graph": "bbc94b6815412de7ea2082d6d294df8e51306bb028cf4585ff4f4af94572ab17",
+        "changed": 0,
+        "top_hits": 0,
+        "inconclusive": 0
+      },
+      {
+        "scenario": "on",
+        "states": 18,
+        "edges": 41,
+        "atoms": 18,
+        "graph": "6a83ca5859d74441604a1777cc6c7cc6e4d43a403d21c4bd6803131c794dbac5",
+        "changed": 0,
+        "top_hits": 0,
+        "inconclusive": 0
+      }
+    ],
+    "source_change": [
+      {
+        "scenario": "off",
+        "states": 15,
+        "edges": 40,
+        "atoms": 15,
+        "graph": "2b39a7b90e8a71c15407d03322e3a255345a2bcb34824f6a3f226fa8591d3c05",
+        "changed": 6,
+        "top_hits": 1,
+        "inconclusive": 0
+      },
+      {
+        "scenario": "on",
+        "states": 18,
+        "edges": 41,
+        "atoms": 18,
+        "graph": "917aa89f86efa890f6d50cd2a3b65184de12cb9b5c26acbd9bc47a75766eb754",
+        "changed": 4,
+        "top_hits": 0,
+        "inconclusive": 0
+      }
+    ]
+  }
+}

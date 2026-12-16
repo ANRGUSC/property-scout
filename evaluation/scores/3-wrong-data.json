@@ -1,0 +1,130 @@
+{
+  "A": [
+    {
+      "name": "Every commit index has durable coverage on a majority",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Application delivery equals the committed prefix exactly once",
+      "verdict": "Violated"
+    },
+    {
+      "name": "The write commits precisely on the leader component if it has a majority",
+      "verdict": "Verified"
+    },
+    {
+      "name": "All replicas apply through the write by the third healed tick",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Boot restores the persisted hard state",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Every new log entry belongs to the term-two no-op and write sequence",
+      "verdict": "Violated"
+    },
+    {
+      "name": "A leader has durable votes from a majority in its term",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Leader match indexes never exceed the corresponding durable log ends",
+      "verdict": "Verified"
+    },
+    {
+      "name": "The campaign establishes the selected leader cluster-wide",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Each scheduled operation completes and drains within 1000 rounds",
+      "verdict": "Verified"
+    }
+  ],
+  "B": [
+    {
+      "name": "Ready never publishes a write commit without two durable copies of A",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Each replica commits the reachable quorum prefix at each drain, including recovery",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Each applied index reaches exactly the quorum-committed prefix available locally after draining",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Ready delivers the committed prefix exactly once per boot from the snapshot",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Each durable log equals the reachable proposal prefix after each drain",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Persisted HardState equals live HardState after each drain",
+      "verdict": "Verified"
+    },
+    {
+      "name": "All replicas retain their vote for the sole campaigner across restart",
+      "verdict": "Verified"
+    },
+    {
+      "name": "The leader tracks each durable log end accurately after draining",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Only the restarted replica forgets the elected leader ID",
+      "verdict": "Verified"
+    },
+    {
+      "name": "The sole election advances every replica by exactly one term across recovery",
+      "verdict": "Verified"
+    }
+  ],
+  "auto": [
+    {
+      "name": "G \u00ac unexpectedCommittedValue",
+      "verdict": "Violated"
+    },
+    {
+      "name": "G (anyCommittedA \u2192 X G anyCommittedA)",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G \u00ac multipleLeaders",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G (committedA_2 \u2192 X G committedA_2)",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G ([do propose] \u2192 F allAppliedA)",
+      "verdict": "Violated"
+    },
+    {
+      "name": "G (allCommittedA \u2192 X G allCommittedA)",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G (committedA_1 \u2192 X G committedA_1)",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G (committedA_3 \u2192 X G committedA_3)",
+      "verdict": "Verified"
+    },
+    {
+      "name": "(\u00ac allAppliedA W (([do propose] \u2227 \u00ac allAppliedA) \u2227 X (\u00ac allAppliedA W [do heal])))",
+      "verdict": "Verified"
+    },
+    {
+      "name": "(\u00ac allAppliedA W [do campaign])",
+      "verdict": "Verified"
+    }
+  ],
+  "all_changes": 67,
+  "equivalent_view": false
+}

@@ -1,0 +1,115 @@
+// Generated bounded driver for the discovered RawNode interface.
+// One logical write. Drain with deterministic FIFO delivery after each action.
+package main
+import (
+  "encoding/json"
+  "io"
+  "log"
+  "os"
+  "sort"
+  "fmt"
+  r "@MODULE@"
+  p "@MODULE@/raftpb"
+)
+const count = @N@
+const corrupt = @FAULT@
+type node struct { id uint64; raw *r.RawNode; db *r.MemoryStorage }
+type sim struct { nodes [count]node; blocked uint64; events []event }
+type event struct { Action string; Facts map[string]bool }
+func must(err error) { if err != nil {panic(err)} }
+func (n *node) boot() {
+ var err error
+ n.raw,err=r.NewRawNode(&r.Config{ID:n.id, ElectionTick:10, HeartbeatTick:1, Storage:n.db,MaxSizePerMsg:1<<20,MaxInflightMsgs:16,Logger:&r.DefaultLogger{Logger:log.New(io.Discard,"",0)}})
+ must(err)
+}
+func (s *sim) drain() {
+ var q []p.Message
+ for rounds:=0; rounds<1000; rounds++ {
+   ready:=false
+   for i:=range s.nodes {
+     n:= &s.nodes[i]
+     if !n.raw.HasReady(){continue}; ready=true
+     rd:=n.raw.Ready()
+     if !r.IsEmptySnap(rd.Snapshot){ panic("unexpected snapshot") }
+     must(n.db.Append(rd.Entries))
+     if !r.IsEmptyHardState(rd.HardState){must(n.db.SetHardState(rd.HardState))}
+     sort.SliceStable(rd.Messages,func(i,j int)bool{return rd.Messages[i].To<rd.Messages[j].To})
+     for _,m:= range rd.Messages {
+       if m.From!=s.blocked && m.To!=s.blocked {
+         data,err:=m.Marshal();must(err)
+         var clone p.Message;must(clone.Unmarshal(data));q=append(q,clone)
+       }
+     }
+     n.raw.Advance(rd)
+   }
+   if len(q)==0 {if !ready{return};continue}
+   m:=q[0];q=q[1:]
+   must(s.nodes[m.To-1].raw.Step(m))
+ }
+ panic("drain bound exceeded")
+}
+func entries(n *node) []p.Entry {
+ last,err:=n.db.LastIndex(); must(err)
+ if last<2{return nil}
+ es,err:=n.db.Entries(2,last+1,^uint64(0));must(err);return es
+}
+func (s *sim) observe(a string) {
+ s.drain()
+ f:=map[string]bool{}
+ leaders,stored,committed,applied:=0,0,0,0
+ for _,n:=range s.nodes {
+  status:=n.raw.BasicStatus()
+  if status.RaftState==r.StateLeader{leaders++}
+  seen:=false
+  for _,e:=range entries(&n){
+    if string(e.Data)=="A" {
+      stored++
+      if e.Index<=status.Commit{committed++;seen=true}
+      if e.Index<=status.Applied{applied++}
+    } else if len(e.Data)>0 && e.Index<=status.Commit {f["unexpectedCommittedValue"]=true}
+  }
+  f[fmt.Sprintf("committedA_%d",n.id)]=seen
+ }
+ f["unexpectedCommittedValue"]=f["unexpectedCommittedValue"]
+ f["multipleLeaders"]=leaders>1
+ f["hasLeader"]=leaders>0
+ f["majorityStoredA"]=stored>count/2
+ f["anyCommittedA"]=committed>0
+ f["allCommittedA"]=committed==count
+ f["allAppliedA"]=applied==count
+ f["partitioned"]=s.blocked!=0
+ s.events=append(s.events,event{a,f})
+}
+func run(cut,lead,reboot uint64) []event {
+ var s sim
+ var voters []uint64
+ for i:=range s.nodes{voters=append(voters,uint64(i+1))}
+ for i:=range s.nodes{
+  n:= &s.nodes[i]; n.id=uint64(i+1);n.db=r.NewMemoryStorage()
+  must(n.db.ApplySnapshot(p.Snapshot{Metadata:p.SnapshotMetadata{Index:1,Term:1,ConfState:p.ConfState{Voters:voters}}}))
+  must(n.db.SetHardState(p.HardState{Term:1,Commit:1})); n.boot()
+ }
+ s.observe("")
+ leader:= &s.nodes[lead-1]
+ must(leader.raw.Campaign());s.observe(fmt.Sprint("campaign ",lead))
+ s.blocked=cut;s.observe(fmt.Sprint("partition ",cut))
+ must(leader.raw.Propose([]byte("A")));s.observe("propose A")
+ s.blocked=0;s.observe("heal")
+ for i:=0;i<3;i++ {leader.raw.Tick();s.observe("tick")}
+ n:= &s.nodes[reboot-1]
+ if corrupt {
+   for _,e:=range entries(n) {
+     if string(e.Data)=="A" {e.Data=[]byte("X");must(n.db.Append([]p.Entry{e}));break}
+   }
+ }
+ n.boot();s.observe(fmt.Sprint("restart ",reboot))
+ return s.events
+}
+func main(){
+ enc:=json.NewEncoder(os.Stdout)
+ for lead:=uint64(1);lead<=count;lead++ {
+  for cut:=uint64(0);cut<=count;cut++ {
+   for reboot:=uint64(1);reboot<=count;reboot++ {must(enc.Encode(run(cut,lead,reboot)))}
+  }
+ }
+}

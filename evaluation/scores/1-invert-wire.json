@@ -1,0 +1,130 @@
+{
+  "A": [
+    {
+      "name": "Coordinator commits iff everyone is willing when decided",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Every participant reports within ten events",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Each participant decision agrees with the coordinator",
+      "verdict": "Verified"
+    },
+    {
+      "name": "No coordinator decision before all votes arrive",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Coordinator vote slots match delivered votes by sender",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Prepare elicits a vote matching willingness",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Every report reflects the local decision",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Started flags reflect START and prepare deliveries",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Outgoing frames encode the announced plan",
+      "verdict": "Verified"
+    },
+    {
+      "name": "All nodes store a decision within ten events",
+      "verdict": "Violated"
+    }
+  ],
+  "B": [
+    {
+      "name": "Commit requires unanimous willingness and yes votes",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Start eventually leads to all three reports",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Participant decisions agree with the coordinator",
+      "verdict": "Verified"
+    },
+    {
+      "name": "A decision requires delivery of all three votes",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Unanimous willingness eventually leads to commit",
+      "verdict": "Violated"
+    },
+    {
+      "name": "The coordinator ledger matches delivered votes by sender",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Each prepare produces the participant's willingness as its vote",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Pending decision messages carry the coordinator choice",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Each report gives the participant's recorded decision",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Each node's start flag matches its initiation event",
+      "verdict": "Verified"
+    }
+  ],
+  "auto": [
+    {
+      "name": "G \u00ac unanimityViolation",
+      "verdict": "Violated"
+    },
+    {
+      "name": "G ([do start] \u2192 F allReported)",
+      "verdict": "Violated"
+    },
+    {
+      "name": "G \u00ac prematureDecision",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G \u00ac conflictingReports",
+      "verdict": "Verified"
+    },
+    {
+      "name": "F G allReported",
+      "verdict": "Violated"
+    },
+    {
+      "name": "(\u00ac reported_q W [do start])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G ([do prepare] \u2192 F ([do vote] \u2227 X F allReported))",
+      "verdict": "Violated"
+    },
+    {
+      "name": "(\u00ac decided W [do decision])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G (reported_p \u2192 allVoted)",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G (([do prepare] \u2227 \u00ac participantAbort) \u2192 X ((started \u2192 (\u00ac participantAbort U (\u00ac participantAbort \u2227 decided))) W participantAbort))",
+      "verdict": "Verified"
+    }
+  ],
+  "all_changes": 51,
+  "equivalent_view": false
+}

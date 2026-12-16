@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+rerun/
+.venv/
+scout-run/
+*.egg-info/
+build/
+dist/
+SHA256SUMS
+*.olean
+rerun-study/

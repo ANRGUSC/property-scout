@@ -1,0 +1,14 @@
+{
+  "keep": {},
+  "action_groups": {
+    "work": "[+].*",
+    "prepare": "[+]prepare",
+    "log commit": "[+]log commit",
+    "log abort": "[+]log abort",
+    "participant commit": "[+]commit",
+    "participant abort": "[+]abort",
+    "crash": "crash",
+    "recovery": "[+](recover log|forget decision)",
+    "loss": "lose decision"
+  }
+}

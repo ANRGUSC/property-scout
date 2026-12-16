@@ -1,0 +1,130 @@
+{
+  "A": [
+    {
+      "name": "Deposits equal escrow plus disbursements",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Approval available exactly when open and fully funded",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Refund available exactly for expired unsettled deposits",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Each party can deposit exactly while open and unfunded",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Approval transfers two units from buyer to seller",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Refund returns each party its own deposit",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Outcome records the first settlement action",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Funding flags record deposit history",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Tick advances one unit until the deadline",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Idle always stutters",
+      "verdict": "Verified"
+    }
+  ],
+  "B": [
+    {
+      "name": "Escrow and payouts conserve deposited funds",
+      "verdict": "Violated"
+    },
+    {
+      "name": "Refund available exactly for unresolved deposits at expiry",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Approval available exactly for fully funded open trades",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Only missing deposits are available while open",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Refund restores each contributor's own deposit",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Approved trade pays buyer three and seller seven",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Outcome records the first settlement action permanently",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Funding flags record each party's deposit history",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Tick advances one unit up to the deadline",
+      "verdict": "Verified"
+    },
+    {
+      "name": "Idle is always a self-loop",
+      "verdict": "Verified"
+    }
+  ],
+  "auto": [
+    {
+      "name": "(\u00ac [seller=true] W [do SellerFunds])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "(\u00ac [buyer=true] W [do BuyerFunds])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G ([seller_paid=7] \u2192 [outcome=1])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G ([buyer_paid=3] \u2192 X G [buyer_paid=3])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "(\u00ac [outcome=2] W [do Refund])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G ([seller_paid=5] \u2192 X G [seller_paid=5])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "(\u00ac [outcome=1] W [do BuyerApproves])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "(\u00ac [escrow=5] W ([escrow=5] \u2227 ([escrow=5] W (\u00ac [escrow=5] \u2227 G \u00ac [escrow=5]))))",
+      "verdict": "Verified"
+    },
+    {
+      "name": "G ([buyer_paid=5] \u2192 X G [buyer_paid=5])",
+      "verdict": "Verified"
+    },
+    {
+      "name": "(\u00ac [time=1] W [do Tick])",
+      "verdict": "Verified"
+    }
+  ],
+  "all_changes": 16,
+  "equivalent_view": false
+}
