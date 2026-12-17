@@ -1,0 +1,63 @@
+package main
+
+import (
+    "encoding/json"
+    "os"
+    "log"
+    "github.com/ANRGUSC/stateright-frontends/go/examples/raftfaults"
+)
+
+type edge struct {
+    Name string `json:"name"`
+    To int `json:"to"`
+    Truth []string `json:"truth"`
+}
+type row struct {
+    Truth []string `json:"truth"`
+    Actions []edge `json:"actions"`
+}
+
+func main() {
+    m := (raftfaults.Policy{}).Model()
+    states := []raftfaults.State{}
+    ids := map[raftfaults.State]int{}
+    intern := func(s raftfaults.State) int {
+        if id, ok := ids[s]; ok { return id }
+        if len(states) >= 10000 { log.Fatal("state cap") }
+        id := len(states)
+        ids[s] = id
+        states = append(states, s)
+        return id
+    }
+    roots := []int{}
+    for _, s := range m.Initial { roots = append(roots, intern(s)) }
+    atoms := map[string]string{}
+    rows := []row{}
+    for i := 0; i < len(states); i++ {
+        s := states[i]
+        facts := []string{}
+        for _, f := range []struct{name string; value bool}{
+            {"hazard", s.Hazard != ""}, {"minorityCommit", s.MinorityCommit},
+            {"committedB", s.CommittedB}, {"twoStableCopies", s.StableCopies >= 2},
+            {"sameTermLeaders", s.SameTermLeaders}, {"diverged", s.Diverged},
+            {"oldReadA", s.OldRead == "A"}, {"oldReadB", s.OldRead == "B"},
+            {"newReadB", s.NewRead == "B"}, {"dropped", s.Dropped},
+            {"reordered", s.Reordered}, {"crashed", s.Crashed},
+        } {
+            atoms[f.name] = "state"
+            if f.value { facts = append(facts, f.name) }
+        }
+        next, err := m.Next(s)
+        if err != nil { log.Fatal(err) }
+        actions := []edge{}
+        for _, t := range next {
+            label := "do " + t.Action
+            atoms[label] = "step"
+            actions = append(actions, edge{t.Action, intern(t.To), []string{label}})
+        }
+        rows = append(rows, row{facts, actions})
+    }
+    if err := json.NewEncoder(os.Stdout).Encode(map[string]any{
+        "format":"scout/1", "mode":"Terminal", "initial":roots, "atoms":atoms,"rows":rows,
+    }); err != nil { log.Fatal(err) }
+}

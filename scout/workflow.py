@@ -407,6 +407,20 @@ def workflow(args, write, read, emit):
                 relations=len(r["relations"]),
                 inconclusive=r["counts"].get("inconclusive", 0),
             )
+        if getattr(args, "branching", False):
+            from .branching import discover as branch, recheck
+            if prior:
+                frozen = read(base / "branching.json")
+                if frozen["graph"] != fingerprint(oldg):
+                    raise ValueError("branching baseline graph mismatch")
+                b = recheck(g, frozen)
+            else:
+                b = branch(g, p)
+            write(path / "branching.json", b)
+            rec["branching_checks"] = len(b["cards"])
+            rec["branching_regressions"] = len(b.get("regressions", []))
+            rec["inconclusive"] += sum(c["result"]["verdict"] == "Inconclusive" for c in b["cards"])
+            lines += [f"[Branching-time checks]({path.name}/branching.json)", ""]
         summary.append(rec)
         print(scene, rec, flush=True)
     write_html(out / "review.html", dict(models=html))
@@ -415,5 +429,5 @@ def workflow(args, write, read, emit):
     print(out / "README.md")
     if any(s["inconclusive"] for s in summary):
         raise SystemExit(3)
-    if args.fail_on_change and any(s.get("changed") for s in summary):
+    if args.fail_on_change and any(s.get("changed") or s.get("branching_regressions") for s in summary):
         raise SystemExit(1)

@@ -6,7 +6,7 @@ Run a bounded verification experiment from a source checkout. Property Scout det
 
 ## Quick start
 
-Use a trusted checkout on Linux with Python 3.11+, Git, Rust 1.90 with Cargo and, for the Go experiment, Go 1.24.6. The CLI has no Python runtime dependencies. Build the engine once. The pinned frontend engine depends on Stateright-TL revision `0dd29efec94915701699186725b6426235737f91`.
+Use a trusted checkout on Linux with Python 3.11+, Git, Rust 1.90 with Cargo and, for the Go experiment, Go 1.24.6. The CLI has no Python runtime dependencies. Build the engine once. The pinned frontend engine depends on Stateright-TL revision `4542ae35e7bb785c661d6b23a88b645dae63da11`.
 
 ```bash
 python3 -m venv .venv
@@ -14,7 +14,7 @@ source .venv/bin/activate
 python3 -m pip install .
 git clone https://github.com/ANRGUSC/stateright-frontends ../stateright-frontends
 export SR_HOME="$(cd ../stateright-frontends && pwd)"
-git -C "$SR_HOME" checkout 94417d7d7a6c2ba6d3488f12ac5584562983e4d9
+git -C "$SR_HOME" checkout 1e12dfcf3b85180473ea8a54c7165e9869d92887
 cargo build --release --locked --manifest-path "$SR_HOME/engine/Cargo.toml"
 export PATH="$SR_HOME/engine/target/release:$PATH"
 
@@ -26,6 +26,19 @@ property-scout analyze ../raft --storage-fault -o experiment
 Open `experiment/README.md` and `experiment/review.html`. Select the storage-fault comparison and the queue of properties that distinguish a variant. Follow the restart in the failing trace. The injected change rewrites A to X in simulated storage. Use `property-scout analyze ../raft` for a normal analysis without fault injection. The default output is `scout-run`. Use a fresh directory per run. The equivalent source entry point is `python3 -m scout`.
 
 The command compiles and executes the selected project. Use `--plan` for read-only discovery first. Run only trusted code and reports. An unsupported repository gets a source inventory and a nonzero exit. Multiple detected APIs require narrowing the input path. A general codebase may need the [manual workflow](docs/discovery.md).
+
+### Extended verification (issue #2)
+
+The new opt-in workflow adds branching-time recoverability and CTL* hypotheses, bounded client-history checking, audited graph quotients, and richer source-bound fault harnesses. Existing LTL experiments and frozen study pins remain unchanged.
+
+```bash
+property-scout analyze ../raft --branching -o extended
+property-scout fault-graph ../raft -o raft-faults.json.gz
+property-scout branch raft-faults.json.gz -o branching.json
+property-scout mine raft-faults.json.gz -o temporal.json
+```
+
+See [extended verification](docs/extended.md) for supported APIs, history mappings, regression checks, and limits.
 
 ### What gets generated
 
