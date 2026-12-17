@@ -57,8 +57,15 @@ def check_graph(g):
     return g
 
 
-def run(g, jobs, limit=100000, seconds=90, backend="stateright-tl"):
-    """Jobs are (LTL tuple, fairness tuple[(step, strong)]). Return keyed results."""
+def run(g, jobs, limit=100000, seconds=90, backend="stateright-tl", *, kind="ltl"):
+    """Jobs are (formula, fairness tuple[(step, strong)]). Return keyed results."""
+    jobs = list(jobs)
+    if kind not in ("ltl", "recover", "ctlstar"):
+        raise ValueError("unsupported query kind")
+    if kind != "ltl" and any(fair for _, fair in jobs):
+        raise ValueError("branching queries do not assume fairness")
+    if kind == "ctlstar" and backend != "stateright-tl":
+        raise ValueError("CTL* requires Stateright-TL")
     if not jobs:
         return {}
     frontend()
@@ -82,7 +89,7 @@ def run(g, jobs, limit=100000, seconds=90, backend="stateright-tl"):
     jobs = list(dict.fromkeys(jobs))
     queries = [
         dict(
-            kind="ltl",
+            kind=kind,
             root=visit(f),
             fair=[dict(id=visit(x), strong=b) for x, b in fair],
         )
@@ -168,7 +175,9 @@ def run(g, jobs, limit=100000, seconds=90, backend="stateright-tl"):
             raise ValueError("malformed result")
         # Rust also replays and checks each lasso. Re-evaluate it here with
         # the independent frontend fixed-point algorithm and only its sub-DAG.
-        if "trace" in res:
+        if "trace" in res and kind != "ltl":
+            replay(req, rows, query, res)
+        elif "trace" in res:
             relevant = set()
 
             def collect(f):

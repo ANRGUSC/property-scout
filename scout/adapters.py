@@ -144,3 +144,34 @@ def auto_profile(g):
             "Lexical inference only. Review roles, boundaries, keys and service before adoption."
         ],
     }
+
+
+def quotient(g, classes):
+    """Audit a proposed partition of a complete graph before merging states.
+
+    Labels include raw action names, step facts and target classes. This is
+    strong labelled bisimulation, not a check of a history projection.
+    """
+    check_graph(g)
+    if len(classes) != len(g["rows"]) or any(type(c) != int or c < 0 for c in classes):
+        raise ValueError("one nonnegative integer class per row required")
+    ids = {c: i for i, c in enumerate(dict.fromkeys(classes))}
+    mapping = [ids[c] for c in classes]
+    representatives = {}
+    signatures = {}
+    for i, row in enumerate(g["rows"]):
+        sig = (
+            frozenset(row["truth"]),
+            frozenset((a["name"], frozenset(a["truth"]), mapping[a["to"]])
+                      for a in row["actions"]),
+        )
+        c = mapping[i]
+        if c in signatures and signatures[c] != sig:
+            raise ValueError("partition is not observation-preserving bisimulation")
+        signatures[c] = sig
+        representatives.setdefault(c, row)
+    rows = [dict(truth=row["truth"], actions=[
+        dict(a, to=mapping[a["to"]]) for a in row["actions"]
+    ]) for row in representatives.values()]
+    return check_graph(dict(g, initial=list(dict.fromkeys(mapping[i] for i in g["initial"])),
+                            rows=rows)), mapping
