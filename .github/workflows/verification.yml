@@ -26,3 +26,4 @@ jobs:
           export SR_HOME="$PWD/frontend"
           export PATH="$SR_HOME/engine/target/release:$PATH"
           python -m unittest discover -s tests
+          python -m evaluation.extended_benchmark -o "$RUNNER_TEMP/extended-benchmark.json"

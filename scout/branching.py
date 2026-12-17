@@ -75,7 +75,7 @@ def discover(g, profile=None, budget=30, limit=100000):
             if a != b:
                 add("ctlstar", ("forall", ("always", ("implies", a,
                     ("exists", ("eventually", b))))), f"AG ({a} => EF {b})", [a, b])
-    # Shared-path eventualities are a genuinely CTL* rather than CTL question.
+    # Shared-path eventualities exercise CTL* syntax; this template also has a CTL equivalent.
     for i, a in enumerate(goals):
         for b in goals[i + 1:]:
             add("ctlstar", ("exists", ("and", ("eventually", a), ("eventually", b))),

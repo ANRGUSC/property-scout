@@ -93,3 +93,5 @@ reachability and CTL* tests, quotient acceptance/rejection, and the two rich
 source-bound exporters twice. The reference Go and Rust exports contained
 67 and 4,465 states respectively. These are finite model observations, not
 a Jepsen coverage benchmark or a performance comparison.
+
+The [comparative benchmark](../evaluation/extended-benchmark.md) reports matched-graph regression coverage, controlled history and branching-time examples, driver graph sizes, and performance measurements.
