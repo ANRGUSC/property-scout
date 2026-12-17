@@ -1,0 +1,21 @@
+{
+  "detection_rate": null,
+  "historical_programs_checked": 0,
+  "implementation_plans": null,
+  "metadata": {
+    "curl": {
+      "plans_from_metadata_only": 0,
+      "previous_language_gate": 0,
+      "primary_language_present_and_supported": 50,
+      "records": 50,
+      "regular_files": 189582
+    },
+    "django": {
+      "plans_from_metadata_only": 0,
+      "previous_language_gate": 0,
+      "primary_language_present_and_supported": 50,
+      "records": 50,
+      "regular_files": 277800
+    }
+  }
+}

@@ -403,10 +403,14 @@ def workflow(args, write, read, emit):
             if check.returncode:
                 raise RuntimeError("Stateright Frontends replay failed: " + check.stderr[-1800:])
             evidence = json.loads(check.stdout)
-            if (evidence["states"], evidence["edges"]) != (
-                len(g["rows"]), sum(len(row["actions"]) for row in g["rows"])
-            ):
-                raise ValueError("frontend graph size disagreement")
+            # In Terminal mode the checker adds one synthetic edge per dead end.
+            # Those steps carry no user action. Scout reports real transitions.
+            real = sum(len(row["actions"]) for row in g["rows"])
+            terminal = sum(not row["actions"] for row in g["rows"])
+            if (evidence["states"], evidence["edges"]) != (len(g["rows"]), real + terminal):
+                raise ValueError(f"expected {len(g['rows'])} states and {real}+{terminal} "
+                                 f"edges, frontend returned {evidence}")
+            evidence.update(real_edges=real, terminal_stutters=terminal)
             write(path / "frontend.json", evidence)
         write_html(path / "review.html", dict(models={"model": html[scene]}))
         lines += describe(g, p, r, meta, path, diff)

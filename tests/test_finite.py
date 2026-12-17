@@ -129,6 +129,8 @@ class Finite(unittest.TestCase):
                 self.assertEqual(summary["sdk_reachability"], 3)
                 self.assertGreater(summary["sdk_temporal"], 0)
                 checks = json.loads((out/"default/frontend.json").read_text())
+                self.assertEqual((checks["edges"], checks["real_edges"], checks["terminal_stutters"]),
+                                 (4, 3, 1))
                 self.assertTrue({"Verified", "Violated", "Witness"} <= set(checks["verdicts"].values()))
         for lang in ["c", "python"]:
             original = next((ROOT/lang).glob("print_job.*"))
