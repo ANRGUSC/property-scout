@@ -132,16 +132,44 @@ class Finite(unittest.TestCase):
                 self.assertEqual((checks["edges"], checks["real_edges"], checks["terminal_stutters"]),
                                  (4, 3, 1))
                 self.assertTrue({"Verified", "Violated", "Witness"} <= set(checks["verdicts"].values()))
-        for lang in ["c", "python"]:
-            original = next((ROOT/lang).glob("print_job.*"))
-            edited = self.root/original.name
-            edited.write_text(original.read_text().replace("return Phase.Done", "return Phase.Draft")
-                              .replace("*out = Done", "*out = Draft"))
-            compared = self.path/("compare-"+lang)
-            command(self.root, compared, "--baseline", str(self.path/lang),
-                    "--fail-on-change", code=1)
-            edited.unlink()
-            result, = json.loads((compared/"summary.json").read_text())
-            self.assertGreater(result["changed"], 0)
-            self.assertEqual(result["inconclusive"], 0)
-            print(json.dumps(result, sort_keys=True), flush=True)
+        # All languages express the same two edits. Check an equivalent rewrite as
+        # well as a changed transition and compare independently frozen baselines.
+        syntax = {
+            "c": ("*out = ", ""),
+            "cpp": ("return ", "State::"),
+            "java": ("return ", "State."),
+            "python": ("return ", "Phase."),
+            "javascript": ("return ", '"'),
+            "typescript": ("return ", '"'),
+        }
+        for lang, (prefix, qualifier) in syntax.items():
+            for change in [False, True]:
+                with self.subTest(lang=lang, change=change):
+                    original, = (ROOT/lang).glob("*.*")
+                    subject = self.root / (lang+str(change))
+                    subject.mkdir()
+                    text = original.read_text()
+                    if change:
+                        before, after = qualifier + "Done", qualifier + "Draft"
+                    else:
+                        before, after = "s", qualifier + "Queued"
+                        if qualifier == '"':
+                            after += '"'
+                        if lang != "python":
+                            before += ";"
+                            after += ";"
+                    self.assertEqual(text.count(prefix+before), 1)
+                    (subject/original.name).write_text(text.replace(prefix+before, prefix+after))
+                    compared = self.path/("compare-"+subject.name)
+                    command(subject, compared, "--baseline", str(self.path/lang),
+                            "--fail-on-change", code=int(change))
+                    result, = json.loads((compared/"summary.json").read_text())
+                    self.assertEqual(result["inconclusive"], 0)
+                    if change:
+                        self.assertGreater(result["changed"], 0)
+                        self.assertGreater(result["top_hits"], 0)
+                        self.assertNotEqual(result["graph"], REFERENCE)
+                    else:
+                        self.assertEqual(result["changed"], 0)
+                        self.assertEqual(result["graph"], REFERENCE)
+                    print(json.dumps(result, sort_keys=True), flush=True)

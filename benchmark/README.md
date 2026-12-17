@@ -117,3 +117,28 @@ Run each participant once with at most 8,192 input tokens, 2,048 output tokens a
 ### Sources and attribution
 
 The [CVE List](https://github.com/CVEProject/cvelistV5) is maintained by the CVE Program. See the [CVE terms of use](https://www.cve.org/Legal/TermsOfUse). This repository distributes identifiers, selected factual metadata, project links and original annotations. It does not redistribute complete CVE records. The [dashboard](dashboard.html) constructs pinned links to original sources. Temporal specification terminology follows [Dwyer, Avrunin and Corbett](https://doi.org/10.1145/302405.302672) and the [Scout semantics guide](../docs/method.md).
+
+## Driver coverage audit
+
+The earlier CLI recognized only specific Go and Rust interfaces. The [six additional drivers](../docs/finite-machines.md) cover a restricted class of self-contained finite state machines. The following counts apply to different inputs and answer different questions.
+
+| Question | Django | curl | All detailed records |
+|---|---:|---:|---:|
+| Had a Rust source or Go module file in the pinned repair tree | 0/50 | 0/50 | 0/100 |
+| Had a primary-language file with a new adapter for that language | 50/50 | 50/50 | 100/100 |
+| Produced a driver from the supplied record alone | 0/50 | 0/50 | 0/100 |
+| Historical implementations checked | 0 | 0 | 0 |
+| Share of historical implementations with a matching interface | Unknown | Unknown | Unknown |
+
+The data include historical references and inferred obligations. They contain no executable models. Passing record JSON to the planner is an input availability check. A metadata record alone cannot establish the signature of the transition function or the initial state. The same limitation applies to all 15 provisional finite candidates. The filename counts tell us only that the language barrier has changed. Implementation coverage and vulnerability detection rates remain unmeasured.
+
+The [frozen counts](language_counts.csv) come from the complete recursive Git trees at the 100 repair SHAs in [records.csv](records.csv). The counts cover 467,382 regular file entries across snapshots, with shared files counted once per snapshot. The project languages are Python (.py) for Django and C (.c) for curl. Symlinks and submodules are excluded. The default [audit](availability.py) consumes those counts and the original metadata. It does not fetch or execute any subject project. To regenerate counts from existing filename manifests, use --manifests with a directory of newline-delimited regular-file lists, one per commit, named by its full SHA.
+
+```bash
+python3 -m benchmark.study --check
+python3 -m benchmark.availability --cli --check
+```
+
+The first command replays the frozen study. The second checks all 100 detailed packets with the same read-only planner used by the CLI and reproduces [availability.json](availability.json). Unknown rates are null.
+
+**Separate positive controls.** In the [native SDK run](https://github.com/ANRGUSC/property-scout/actions/runs/49954472400/job/153974144639), six implementations of one print job produced an identical three-state graph. For each language the checker evaluated 187 candidate properties with zero inconclusive outcomes. The generated SDK driver independently rechecked 13 temporal verdicts and three reachability queries against the exported table. The C and Python comparison runs each flagged two of ten shortlisted checks when the transition was deliberately changed. The cross-language suite also exercises a behavior-preserving edit. These controls measure the integration on a known finite model, with no implication for the historical cases.

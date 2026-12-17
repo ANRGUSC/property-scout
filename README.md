@@ -1,6 +1,6 @@
 # Property Scout
 
-Run a bounded verification experiment from a source checkout. Property Scout detects supported transition APIs, generates a compiled driver, chooses observable events and facts, tests temporal properties through [Stateright Frontends](https://github.com/ANRGUSC/stateright-frontends) and [Stateright-TL](https://github.com/ANRGUSC/stateright-tl), and produces an offline debugger. It can also turn a subset of the results into machine-checked Lean theorems.
+Run a bounded verification experiment from a source checkout. Property Scout detects supported transition APIs, generates a driver, chooses observable events and facts, tests temporal properties through [Stateright Frontends](https://github.com/ANRGUSC/stateright-frontends) and [Stateright-TL](https://github.com/ANRGUSC/stateright-tl), and produces an offline debugger. It can also turn a subset of the results into machine-checked Lean theorems.
 
 **Evidence.** The [agent comparison](evaluation/README.md) used six independent agents and three real repositories. At ten checks per system, agents using Frontends alone and Scout-assisted agents each caught 18/18 planted changes. The unattended shortlist caught 8/18. [Explore each change](evaluation/Agent-Study.html) in a local browser. [Inspect the 33 generated SDDE proofs](evaluation/lean/Scout.lean). The earlier manual pilot is archived below.
 
@@ -8,7 +8,7 @@ Run a bounded verification experiment from a source checkout. Property Scout det
 
 [Explore the CVE study](benchmark/README.md) · [Research note](benchmark/report.pdf) · [Offline dashboard](benchmark/dashboard.html)
 
-This branch links 1,000 historical CVE records to maintainer fix evidence. A detailed sample of 100 distinct repairs has interpreted correctness obligations. The study measures documentary coverage and reports separate print-job controls for Scout, Stateright-TL and Lean. Historical detection and false-alarm rates remain unmeasured.
+This branch links 1,000 historical CVE records to maintainer fix evidence. A detailed sample of 100 distinct repairs has interpreted correctness obligations. The study measures documentary coverage and reports separate print-job controls for Scout, Stateright-TL and Lean. Historical detection and false-alarm rates remain unmeasured. The [driver coverage audit](benchmark/README.md#driver-coverage-audit) separates file types, usable model inputs and verification results.
 
 ## Quick start
 
@@ -33,17 +33,29 @@ Open `experiment/README.md` and `experiment/review.html`. Select the storage-fau
 
 The command compiles and executes the selected project. Use `--plan` for read-only discovery first. Run only trusted code and reports. An unsupported repository gets a source inventory and a nonzero exit. Multiple detected APIs require narrowing the input path. A general codebase may need the [manual workflow](docs/discovery.md).
 
+### Finite state machines in six additional languages
+
+Run the same print job in Python, C, C++, Java, JavaScript or TypeScript. The [driver guide](docs/finite-machines.md) covers recognized interfaces, build tools, replay and limits. Use one language directory at a time.
+
+```bash
+python3 -m scout analyze examples/finite/python --plan -o print-plan
+python3 -m scout analyze examples/finite/python -o print-python
+python3 -m scout analyze examples/finite/c -o print-c
+python3 print-c/default/replay.py
+```
+
 ### What gets generated
 
 | Recognized interface | Bounded environment | Observations |
 |---|---|---|
+| [Finite machine](examples/finite) with explicit state and action sets | Deterministic single-file transition, first declared state by default, all actions tried | Exact state identity and selected action, independent Stateright Frontends replay |
 | Go RawNode with Ready, Advance, BasicStatus, Campaign and transport callbacks | 36 schedules over three replicas, one write, optional isolation, healing, three heartbeats and one restart | Leader count, durable replication, per-node commitment of A and applied progress |
 | Rust prepare/vote protocol with on_timer, on_frame and peer fields | A single transaction with arbitrary delivery order and all willingness assignments. Separate final-message loss experiment | Recorded votes, unanimity, conflicting decisions, actual reports per peer and completion |
 | Rust reducer `fn f([flag: bool,] state: S, action: A) -> Option<S>` | Default initial snapshot, all unit variants and both flag settings when present | Public scalar fields, nondefault values seen in reachable states, action availability and effects |
 
 Go and network drivers specialize protocol templates for the detected API. The Raft template supplies a per-replica value observer motivated by an earlier manual experiment. No claim of independently inventing that observer is implied. The reducer generator synthesizes calls, field keys and actions from source declarations and uses a separate projection for observations. It requires a self-contained module, Copy and Default state, public scalar fields and a simple public unit enum. Declaration recognition is syntactic and deliberately narrow. The compiler checks the generated code. Review the proposed environment and the completeness of the key before using the results.
 
-Each driver runs twice. Inconsistent observations on a shared input prefix or a repeatability failure stop the experiment. The Go environment explores a tree of input prefixes, with deterministic FIFO network draining between actions. It omits other timing and message interleavings. The Rust environment enumerates all enabled successors for each complete harness state and stops on overflow or its 10,000-state limit. Terminal dead ends repeat the last state with no event. No fairness assumption is added to automatic runs.
+Each driver runs at least twice. The six finite machine exporters also repeat in reverse enumeration order. Inconsistent observations on a shared input prefix or a repeatability failure stop the experiment. The Go environment explores a tree of input prefixes, with deterministic FIFO network draining between actions. It omits other timing and message interleavings. The Rust environment enumerates all enabled successors for each complete harness state and stops on overflow or its 10,000-state limit. Terminal dead ends repeat the last state with no event. No fairness assumption is added to automatic runs.
 
 The tool evaluates up to 600 priority candidates per reference scenario by default. It reserves review slots for hazard absence, durability and completion and fills remaining slots by sensitivity to synthetic edits. It separately discovers Boolean dependencies, commuting choices and action postconditions. The files `driver.json`, `driver.go` or `driver.rs`, `snapshots.txt`, `observations.json`, `graph.json.gz` and `report.json.gz` retain evidence. For Rust, place the indicated module beside the driver as `source.rs` to rebuild it. Frontend property constructors in `properties.py` need bindings for the listed atoms.
 
