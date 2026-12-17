@@ -1,0 +1,9 @@
+# Jepsen register replay pilot
+
+Use every nonempty etcd history from the Porcupine test_data/jepsen directory, pinned in inputs.py. File 095 is empty. Predictions follow ascending SHA-256 of raw bytes, one label per history ignoring whitespace. I means inconsistent with the specified atomic register and L means a legal order exists. The packet digest is da60000eabd50bd739b8fe2d911afd0c71bd36dc31a3c23997aae75a6f07ab9e.
+
+Direct predictions are a single ChatGPT pass over the operation packets, in groups of 2–12. The aggregate class counts were known. Filenames and individual test labels were omitted from the decision packets. The source parser, register specification and an example log prefix were available. No formal solver or per-case feedback was used in making these predictions. This is an exploratory comparison by one model, without independent participants or controlled inference costs.
+
+The tool-assisted procedure will use a new adapter for Property Scout to ask whether an ordering exists that meets the register contract. Run a separate LLM-written checker without Scout as a computational control. Both executable methods have a 10 second per-history decision budget and a 100,000 visited-configuration limit. Charge model construction to that method and keep incomplete cases in the denominator. Use published Porcupine expectations for scoring, reporting detection, false alarms and inconclusives separately. No revision to direct predictions after scoring.
+
+Notation in the packet is call order. A suffix +k counts subsequent invocations before this call returned. A missing suffix means zero overlaps for a definite operation. rn reads an empty register, rX reads X, wX writes X, cXY compares X and swaps to Y successfully, fXY compares unsuccessfully. ? is an unconstrained read with no effect. A leading ? on an update denotes a timeout whose possible effect can be delayed until the end. The initial value is empty.
