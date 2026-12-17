@@ -1,10 +1,15 @@
 """End-to-end experiments. Discovery occurs before any changed run."""
 
 import json
+import os
+import subprocess
+import sys
 
 
 from .generate import generate, discover
 from .inventory import scan
+from .finite_driver import replay_program
+from .engine import frontend
 from .miner import analysis, requery
 from .contrast import rank
 from .relations import infer, verify
@@ -279,6 +284,10 @@ def workflow(args, write, read, emit):
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError("use an empty output directory")
     specs = list(discover(root))
+    if getattr(args, "initial_state", None) is not None:
+        if len(specs) != 1 or args.initial_state not in specs[0].get("states", []):
+            raise ValueError("--initial-state needs one finite machine and a declared state")
+        specs[0]["initial"] = args.initial_state
     inventory = scan(root)
     out.mkdir(exist_ok=True, parents=True)
     write(out / "inventory.json", inventory)
@@ -384,6 +393,21 @@ def workflow(args, write, read, emit):
             (path / "properties.py").write_text(emit(r, r["shortlist"]))
             previous = r, g, path
             html[scene] = make_model(r, g, scene)
+        if spec["kind"] == "finite":
+            replay = path / "replay.py"
+            replay.write_text(replay_program(g, spec, r, diff, emit))
+            check = subprocess.run(
+                [sys.executable, "-I", str(replay)], text=True, capture_output=True,
+                env=dict(os.environ, SR_HOME=str(frontend().resolve())),
+            )
+            if check.returncode:
+                raise RuntimeError("Stateright Frontends replay failed: " + check.stderr[-1800:])
+            evidence = json.loads(check.stdout)
+            if (evidence["states"], evidence["edges"]) != (
+                len(g["rows"]), sum(len(row["actions"]) for row in g["rows"])
+            ):
+                raise ValueError("frontend graph size disagreement")
+            write(path / "frontend.json", evidence)
         write_html(path / "review.html", dict(models={"model": html[scene]}))
         lines += describe(g, p, r, meta, path, diff)
         rec = dict(
@@ -407,6 +431,10 @@ def workflow(args, write, read, emit):
                 relations=len(r["relations"]),
                 inconclusive=r["counts"].get("inconclusive", 0),
             )
+        if spec["kind"] == "finite":
+            rec.update(language=spec["language"], sdk_temporal=evidence["temporal"],
+                       sdk_reachability=evidence["reachability"])
+            lines += [f"[Frontend replay]({scene}/replay.py) · [SDK results]({scene}/frontend.json)", ""]
         summary.append(rec)
         print(scene, rec, flush=True)
     write_html(out / "review.html", dict(models=html))

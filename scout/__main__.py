@@ -109,6 +109,7 @@ def main():
         action="store_true",
         help="Discover interfaces without executing the project",
     )
+    run.add_argument("--initial-state", help="Initial member of a declared finite state set")
     run.add_argument("--budget", type=int, default=600)
     run.add_argument("--top", type=int, default=10)
     run.add_argument(

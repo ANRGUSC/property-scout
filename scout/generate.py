@@ -3,6 +3,8 @@
 from pathlib import Path
 import hashlib, json, re, subprocess, tempfile
 from .engine import check_graph
+from .finite import recognize
+from .finite_driver import run_finite
 from .adapters import auto_profile
 
 TEMPLATES = Path(__file__).with_name("templates")
@@ -45,6 +47,7 @@ def discover(root):
             continue
         if f.is_symlink() or not f.is_file() or f.stat().st_size > 2000000:
             continue
+        yield from recognize(f, rel)
         if f.name == "go.mod":
             mod = re.search(r"(?m)^module\s+([\w./-]+)\s*$", f.read_text())
             go = {
@@ -284,7 +287,7 @@ def project(rows, names, spec):
     steps = {a["name"].split()[0] for r in rows for a in r["actions"]}
     if spec["kind"] == "prepare-vote":
         steps.update(["prepare", "vote", "decision", "start", "lose"])
-    if spec["kind"] == "reducer":
+    if spec["kind"] in ("reducer", "finite"):
         steps.update(spec["actions"])
     for row in rows:
         for a in row["actions"]:
@@ -319,6 +322,11 @@ def project(rows, names, spec):
     if spec["kind"] == "reducer":
         p["sources"].append(
             "All unit actions from Default. Complete scalar state. Numeric predicates are exact equalities."
+        )
+    if spec["kind"] == "finite":
+        p["sources"].append(
+            f"{spec['language']} finite machine. Initial state {spec['initial']}. "
+            "All actions tried for each state. Requires a pure, deterministic transition."
         )
     for key in p["roles"]:
         if key in (
@@ -355,6 +363,12 @@ def generate(root, spec, scenario, out, *, fault=False, schema=None):
     go = spec["kind"] == "rawnode"
     if fault and not go:
         raise ValueError("storage perturbation requires RawNode")
+    if spec["kind"] == "finite":
+        rows, names, meta = run_finite(src, spec, out, command)
+        if schema is not None and set(names) != set(schema):
+            raise ValueError("finite state schema drift")
+        g, p = project(rows, names, spec)
+        return g, p, meta
     code = (
         template("raft.go", MODULE=spec["module"], N=3, FAULT=str(fault).lower())
         if go

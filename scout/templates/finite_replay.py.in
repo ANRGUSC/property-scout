@@ -1,0 +1,51 @@
+"""Standalone Stateright Frontends replay over the complete native transition table."""
+import os
+import json
+import sys
+from pathlib import Path
+
+if os.environ.get("SR_HOME"):
+    sys.path.insert(0, str(Path(os.environ["SR_HOME"]) / "python"))
+
+@PROPERTIES@
+
+states = @STATES@
+actions = @ACTIONS@
+initial = @INITIAL@
+expected = @VERDICTS@
+reachable = @REACHABLE@
+
+
+def check():
+    path = Path(__file__).with_name("snapshots.txt")
+    table = [int(line) for line in path.read_text().splitlines()]
+    if len(table) != len(states) * len(actions) or any(
+        not -1 <= i < len(states) for i in table
+    ):
+        raise ValueError("bad transition table")
+
+    def successors(s):
+        for j, action in enumerate(actions):
+            target = table[states.index(s) * len(actions) + j]
+            if target != -1:
+                yield action, states[target]
+
+    model = sr.Model([initial], successors)
+    atoms = {"state="+s: sr.atom("state="+s, lambda x, v=s: x == v) for s in states}
+    atoms.update({"do "+a: sr.step("do "+a, lambda s, x, t, v=a: x == v) for a in actions})
+    coverage = [sr.reachable("visit "+s, lambda x, v=s: x == v) for s in states]
+    report = model.check(*coverage, *properties(atoms), backend="stateright-tl",
+                         mode="Terminal", timeout=90, engine=os.getenv("SCOUT_ENGINE"),
+                         limits={"product_nodes": 100000, "product_edges": 500000})
+    actual = {r.name: r.verdict for r in report.results}
+    wanted = {"visit "+s: "Witness" if s in reachable else "Unreachable" for s in states}
+    wanted.update(expected)
+    if report.complete is None or actual != wanted:
+        raise RuntimeError(f"frontend disagreement: {actual} vs {wanted}")
+    print(json.dumps(dict(temporal=len(expected), reachability=len(states),
+                          states=report.complete.states, edges=report.complete.edges,
+                          verdicts=actual), sort_keys=True))
+
+
+if __name__ == "__main__":
+    check()
