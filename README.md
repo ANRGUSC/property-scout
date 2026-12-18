@@ -163,3 +163,6 @@ Rendering the optional research note with `python3 research_note.py` needs Repor
 - [Raft narrow observations](results/thin-comparison.json) include the 494 matched pairs. [Enriched comparison](results/raft-comparison.json) contains the first mismatch. `results/records` includes the three original Go recordings. They include author's queries for independent validation, which are withheld from candidate generation except for the explicitly selected raw observations.
 - A failure count on synthetic mutations measures discrimination. It does not estimate the probability of finding a real defect. No source repository was changed by the delivered companion.
 
+## License
+
+Property Scout is distributed under the [BSD 3-Clause License](LICENSE). Third-party materials in the evaluation files retain their original licenses.
