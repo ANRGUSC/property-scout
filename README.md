@@ -166,3 +166,7 @@ Rendering the optional research note with `python3 research_note.py` needs Repor
 ## License
 
 Property Scout is distributed under the [BSD 3-Clause License](LICENSE). Third-party materials in the evaluation files retain their original licenses.
+
+## Contributing
+
+We welcome contributions, including AI-assisted work. See [CONTRIBUTING.md](CONTRIBUTING.md) for project-specific starting points and review guidelines.
