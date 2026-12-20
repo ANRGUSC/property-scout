@@ -1,0 +1,56 @@
+{
+  "component": "bounded queue example",
+  "models": [
+    {
+      "bounds": "capacity 2; submit/serve/stop/idle; one worker",
+      "id": "drain",
+      "path": "drain.json",
+      "revision": "queue-demo/1:drain",
+      "sha256": "e89ae5cb64bf57b4a6590481dcc0fd29723259dd83c05d7bf34d94587edeae40"
+    },
+    {
+      "bounds": "capacity 2; submit/serve/stop/idle; one worker",
+      "id": "stalled",
+      "path": "stalled.json",
+      "revision": "queue-demo/1:stalled",
+      "sha256": "59a39a0b6be81df4d40b664cb3f8b10116d3880892d6dfbaa1acfa2a5360e47f"
+    }
+  ],
+  "requirements": [
+    {
+      "formula": [
+        "always",
+        [
+          "implies",
+          "stop",
+          [
+            "eventually",
+            "empty"
+          ]
+        ]
+      ],
+      "id": "drains-after-stop",
+      "reference": "README.md#queue-contract",
+      "statement": "Every stop is followed by an empty queue.",
+      "trigger": "stop"
+    },
+    {
+      "formula": [
+        "always",
+        [
+          "implies",
+          "stopped",
+          [
+            "always",
+            "stopped"
+          ]
+        ]
+      ],
+      "id": "never-reopens",
+      "reference": "README.md#queue-contract",
+      "statement": "Once stopped, the queue never reopens.",
+      "trigger": "stopped"
+    }
+  ],
+  "schema": "scout-campaign/1"
+}

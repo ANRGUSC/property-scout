@@ -1,0 +1,176 @@
+"""Requirements-first checking of explicitly approved, local finite graphs."""
+
+import json
+import re
+from collections import deque
+from pathlib import Path
+
+from .adapters import fingerprint, from_record
+from .engine import check_graph, run
+
+IDENT = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]{0,63}\Z")
+HASH = re.compile(r"[a-f0-9]{64}\Z")
+ARITY = dict(not_=1, always=1, eventually=1, next=1, and_=2, or_=2,
+             implies=2, until=2, weak_until=2)
+
+
+def obj(v, required, optional=()):
+    if not isinstance(v, dict) or set(v) - set(required) - set(optional) or set(required) - set(v):
+        raise ValueError(f"expected keys {', '.join(required)}")
+    return v
+
+
+def string(v):
+    if not isinstance(v, str) or not v.strip():
+        raise ValueError("expected a nonempty string")
+    return v
+
+
+def unique(v, required, optional=()):
+    if not isinstance(v, list) or not v:
+        raise ValueError("expected a nonempty list")
+    result = {}
+    for x in v:
+        obj(x, ("id", *required), optional)
+        name = string(x["id"])
+        if not IDENT.fullmatch(name) or name in result:
+            raise ValueError(f"invalid or repeated ID: {name}")
+        result[name] = x
+    return result
+
+
+def read_local(root, name):
+    path = Path(string(name))
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError("inputs must be approved relative paths under the manifest directory")
+    path = (root / path).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError(f"not a local input: {name}")
+    if path.stat().st_size > 64 * 1024 * 1024:
+        raise ValueError(f"input exceeds 64 MiB: {name}")
+    return json.loads(path.read_bytes(), object_pairs_hook=without_duplicates)
+
+
+def without_duplicates(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key: {k}")
+        out[k] = v
+    return out
+
+
+def formula(ast, atoms, depth=0):
+    if depth > 48:
+        raise ValueError("maximum formula depth exceeded")
+    if isinstance(ast, str) and ast in atoms:
+        return ast
+    if isinstance(ast, list) and ast and isinstance(ast[0], str):
+        key = ast[0] + "_" if ast[0] in ("not", "and", "or") else ast[0]
+        if ARITY.get(key) == len(ast) - 1:
+            return (ast[0], *(formula(a, atoms, depth+1) for a in ast[1:]))
+    raise ValueError(f"unsupported formula or unknown observable: {ast!r}")
+
+
+def hits(graph, atom):
+    if graph["atoms"].get(atom) == "state":
+        return sum(atom in r["truth"] for r in graph["rows"])
+    if graph["atoms"].get(atom) == "step":
+        return sum(atom in a["truth"] for r in graph["rows"] for a in r["actions"])
+    raise ValueError(f"unknown trigger: {atom}")
+
+
+def validate_digest(digest):
+    if not HASH.fullmatch(string(digest)):
+        raise ValueError("expected SHA256 canonical JSON fingerprint")
+
+
+def compare_models(cells):
+    """Compare evidence without silently treating different bounds as equivalence."""
+    by_req = {}
+    for c in cells:
+        by_req.setdefault(c["requirement"], []).append(c)
+    for req, group in by_req.items():
+        for i, left in enumerate(group):
+            for right in group[i+1:]:
+                yield dict(requirement=req, models=[left["model"], right["model"]],
+                           same_declared_bounds=left["bounds"] == right["bounds"],
+                           same_observed_verdict=left["status"] == right["status"],
+                           model_equivalence="not established")
+
+
+def execute(path, approved, *, seconds=90, product_limit=100000):
+    """Check selected models; inputs are data, never commands or Python modules."""
+    path = Path(path).resolve()
+    m = read_local(path.parent, path.name)
+    obj(m, ("schema", "component", "models", "requirements"))
+    if m["schema"] != "scout-campaign/1":
+        raise ValueError("unrecognized campaign schema")
+    component = string(m["component"])
+    models = unique(m["models"], ("path", "sha256", "revision", "bounds"))
+    requirements = unique(m["requirements"], ("reference", "statement", "formula"),
+                          ("trigger", "fairness"))
+    if not approved or len(set(approved)) != len(approved) or set(approved) - models.keys():
+        raise ValueError("explicit, unique --model approval is required")
+    if seconds < 1 or product_limit < 1:
+        raise ValueError("positive model resource limits required")
+    cells = []
+    planned = []
+    for name in approved:
+        spec = models[name]
+        bounds, rev = string(spec["bounds"]), string(spec["revision"])
+        validate_digest(spec["sha256"])
+        packet = read_local(path.parent, spec["path"])
+        if fingerprint(packet) != spec["sha256"]:
+            raise ValueError(f"approved evidence digest changed: {name}")
+        g = from_record(packet) if packet.get("format") == "sr-evidence/1" else check_graph(packet)
+        checks = []
+        for key, r in requirements.items():
+            string(r["statement"])
+            string(r["reference"])
+            ast = formula(r["formula"], g["atoms"])
+            trigger = r.get("trigger")
+            exposure = hits(g, string(trigger)) if trigger is not None else None
+            fair = []
+            terms = r.get("fairness", [])
+            if not isinstance(terms, list):
+                raise ValueError("fairness must be a list")
+            for f in terms:
+                obj(f, ("step", "strong"))
+                step = string(f["step"])
+                if g["atoms"].get(step) != "step" or type(f["strong"]) is not bool:
+                    raise ValueError("fairness requires a step atom and boolean strength")
+                fair.append((step, f["strong"]))
+            if len({step for step, _ in fair}) != len(fair):
+                raise ValueError("duplicate fairness step")
+            if trigger is not None and not exposure:
+                adequacy = "unexercised"
+            elif fair:
+                adequacy = "fair-execution-exposure-unchecked"
+            else:
+                adequacy = "trigger-reached" if trigger is not None else "no-trigger-declared"
+            checks.append((key, r, (ast, tuple(sorted(fair))), exposure, adequacy))
+        planned.append((name, spec, bounds, rev, g, checks))
+    for name, spec, bounds, rev, g, checks in planned:
+        answers = run(g, [c[2] for c in checks], limit=product_limit, seconds=seconds)
+        for key, r, job, exposure, adequacy in checks:
+            res = answers[job]
+            cells.append(dict(requirement=key, model=name, reference=r["reference"],
+                              statement=r["statement"], revision=rev, bounds=bounds,
+                              evidence_sha256=spec["sha256"], graph_sha256=fingerprint(g),
+                              graph_states=len(g["rows"]), status=res["verdict"],
+                              exposure=exposure, adequacy=adequacy, result=res))
+    priorities = {"Violated": 0, "Inconclusive": 1, "Verified": 2}
+    queue = [dict(requirement=c["requirement"], model=c["model"],
+                  reason="replay-counterexample" if c["status"] == "Violated"
+                  else "resolve-inconclusive" if c["status"] == "Inconclusive"
+                  else c["adequacy"])
+             for c in sorted(cells, key=lambda c: priorities[c["status"]])
+             if c["status"] != "Verified" or c["adequacy"] in
+             ("unexercised", "fair-execution-exposure-unchecked")]
+    return dict(schema="scout-campaign-result/1", component=component,
+                manifest_sha256=fingerprint(m), backend="stateright-tl",
+                limits=dict(seconds_per_model=seconds, product_nodes=product_limit),
+                cells=cells, comparisons=list(compare_models(cells)), review_queue=queue,
+                scope="Verdicts concern supplied finite graphs only; reachability is not "
+                      "trace coverage or evidence of source/harness fidelity.")

@@ -10,6 +10,7 @@ from .contrast import rank, immutable
 from .compare import compare
 from .relations import infer, verify
 from .patterns import Query, render
+from .campaign import execute as execute_campaign
 
 
 def read(path):
@@ -92,6 +93,12 @@ def emit_python(r, ids):
 def main():
     ap = argparse.ArgumentParser(prog="python -m scout")
     sub = ap.add_subparsers(dest="task", required=True)
+    campaign = sub.add_parser("campaign", help="Check explicit requirements on approved local models")
+    campaign.add_argument("manifest", type=Path)
+    campaign.add_argument("--model", action="append", required=True)
+    campaign.add_argument("-o", "--output", type=Path, required=True)
+    campaign.add_argument("--seconds", type=int, default=90)
+    campaign.add_argument("--product-limit", type=int, default=100000)
     lift = sub.add_parser(
         "lean",
         help="Prove discovered local relations against the pinned SDDE extraction",
@@ -146,6 +153,14 @@ def main():
             p.add_argument("--top", type=int, default=10)
         p.add_argument("-o", "--output", type=Path, required=True)
     a = ap.parse_args()
+    if a.task == "campaign":
+        try:
+            report = execute_campaign(a.manifest, a.model, seconds=a.seconds,
+                                      product_limit=a.product_limit)
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
+            ap.exit(2, f"campaign: {exc}\n")
+        write(a.output, report)
+        return
     if a.task == "lean":
         from .lean import lift
 

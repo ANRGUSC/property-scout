@@ -9,3 +9,5 @@ dist/
 SHA256SUMS
 *.olean
 rerun-study/
+
+reference/

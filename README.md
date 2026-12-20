@@ -170,3 +170,5 @@ Property Scout is distributed under the [BSD 3-Clause License](LICENSE). Third-p
 ## Contributing
 
 We welcome contributions, including AI-assisted work. See [CONTRIBUTING.md](CONTRIBUTING.md) for project-specific starting points and review guidelines.
+
+For a reviewed component and explicit requirements, see the [requirements-first campaign workflow](docs/campaign.md).
