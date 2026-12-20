@@ -36,3 +36,15 @@ functional outcomes; record vacuity, abstention, or missing evidence separately.
 Predeclare primary tiers: verified outcomes, soundness, reproducible evidence,
 then time and effort. Retain unknown costs as unknown. Do not claim superiority
 unless the results support it. Use only authorized local benign components.
+
+## Repeat the deterministic comparison
+
+After installing both tools as in docs/campaign.md, run:
+
+    python evaluation/requirements/compare.py
+
+The shipped example records the output obtained with the pinned Linux engine.
+Both arms agree on all three finite verdicts and replay the same functional
+counterexample. Scout also marks the no-admission pass as unexercised. There is
+no measured detection advantage over the direct arm, and the live-agent study
+has not run.

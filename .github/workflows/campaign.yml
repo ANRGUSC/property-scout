@@ -38,3 +38,4 @@ jobs:
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_campaign.py" \
             "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/evaluation/requirements/compare.py"
