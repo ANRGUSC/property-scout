@@ -1,9 +1,10 @@
 [build-system]
-requires = ["setuptools>=65"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-license = {file = "LICENSE"}
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 name = "property-scout"
 version = "0.2.0"
 description = "Discover and replay temporal properties with Stateright-TL"
@@ -13,7 +14,7 @@ requires-python = ">=3.11"
 property-scout = "scout.__main__:main"
 
 [tool.setuptools]
-packages = ["scout"]
+packages = ["scout", "scout.templates"]
 
 [tool.setuptools.package-data]
 scout = ["templates/*.in", "viewer.html"]

@@ -1,8 +1,10 @@
 """Requirements-first checking of explicitly approved, local finite graphs."""
 
+import hashlib
 import json
+import os
 import re
-from collections import deque
+import shutil
 from pathlib import Path
 
 from .adapters import fingerprint, from_record
@@ -85,6 +87,44 @@ def validate_digest(digest):
         raise ValueError("expected SHA256 canonical JSON fingerprint")
 
 
+def engine_identity():
+    """Identify the executable selected by the existing engine client."""
+    path = shutil.which(os.environ.get("SCOUT_ENGINE", "stateright-engine"))
+    if path is None:
+        raise ValueError("Stateright engine not found; set SCOUT_ENGINE or PATH")
+    with open(path, "rb") as src:
+        return hashlib.file_digest(src, "sha256").hexdigest()
+
+
+def validate_graph_packet(packet):
+    """Reject malformed rows before reaching the backend or graph walker."""
+    if not isinstance(packet, dict):
+        raise ValueError("model must be a JSON object")
+    if packet.get("format") == "sr-evidence/1":
+        packet = from_record(packet)
+    obj(packet, ("format", "initial", "mode", "atoms", "rows"))
+    if not isinstance(packet["initial"], list) or not isinstance(packet["atoms"], dict):
+        raise ValueError("invalid roots or atom declarations")
+    if not isinstance(packet["rows"], list) or len(packet["rows"]) > 100000:
+        raise ValueError("expected at most 100,000 finite graph rows")
+    for row in packet["rows"]:
+        obj(row, ("truth", "actions"))
+        if not isinstance(row["truth"], list) or not isinstance(row["actions"], list):
+            raise ValueError("invalid state valuation or actions")
+        for name in row["truth"]:
+            if packet["atoms"].get(string(name)) != "state":
+                raise ValueError("row valuation must identify a declared state atom")
+        for edge in row["actions"]:
+            obj(edge, ("name", "to", "truth"))
+            string(edge["name"])
+            if not isinstance(edge["truth"], list):
+                raise ValueError("invalid edge valuation")
+            for name in edge["truth"]:
+                if packet["atoms"].get(string(name)) != "step":
+                    raise ValueError("edge valuation must identify a declared step atom")
+    return check_graph(packet)
+
+
 def compare_models(cells):
     """Compare evidence without silently treating different bounds as equivalence."""
     by_req = {}
@@ -123,7 +163,7 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
         packet = read_local(path.parent, spec["path"])
         if fingerprint(packet) != spec["sha256"]:
             raise ValueError(f"approved evidence digest changed: {name}")
-        g = from_record(packet) if packet.get("format") == "sr-evidence/1" else check_graph(packet)
+        g = validate_graph_packet(packet)
         checks = []
         for key, r in requirements.items():
             string(r["statement"])
@@ -151,6 +191,7 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
                 adequacy = "trigger-reached" if trigger is not None else "no-trigger-declared"
             checks.append((key, r, (ast, tuple(sorted(fair))), exposure, adequacy))
         planned.append((name, spec, bounds, rev, g, checks))
+    engine_sha = engine_identity()
     for name, spec, bounds, rev, g, checks in planned:
         answers = run(g, [c[2] for c in checks], limit=product_limit, seconds=seconds)
         for key, r, job, exposure, adequacy in checks:
@@ -160,6 +201,8 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
                               evidence_sha256=spec["sha256"], graph_sha256=fingerprint(g),
                               graph_states=len(g["rows"]), status=res["verdict"],
                               exposure=exposure, adequacy=adequacy, result=res))
+    if engine_identity() != engine_sha:
+        raise ValueError("engine changed during the campaign")
     priorities = {"Violated": 0, "Inconclusive": 1, "Verified": 2}
     queue = [dict(requirement=c["requirement"], model=c["model"],
                   reason="replay-counterexample" if c["status"] == "Violated"
@@ -169,7 +212,7 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
              if c["status"] != "Verified" or c["adequacy"] in
              ("unexercised", "fair-execution-exposure-unchecked")]
     return dict(schema="scout-campaign-result/1", component=component,
-                manifest_sha256=fingerprint(m), backend="stateright-tl",
+                manifest_sha256=fingerprint(m), backend="stateright-tl", engine_sha256=engine_sha,
                 limits=dict(seconds_per_model=seconds, product_nodes=product_limit),
                 cells=cells, comparisons=list(compare_models(cells)), review_queue=queue,
                 scope="Verdicts concern supplied finite graphs only; reachability is not "

@@ -13,6 +13,9 @@ class Campaign(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        engine = patch("scout.campaign.engine_identity", return_value="0" * 64)
+        engine.start()
+        self.addCleanup(engine.stop)
         self.root = Path(tmp.name)
         self.path = self.root / "campaign.json"
         self.graph = {"format": "scout/1", "mode": "Terminal", "initial": [0],
@@ -66,6 +69,16 @@ class Campaign(unittest.TestCase):
         self.m["requirements"][0]["formula"] = ["always", "unmapped"]
         self.save()
         with self.assertRaisesRegex(ValueError, "unknown observable"):
+            execute(self.path, ["selected"])
+        mock.assert_not_called()
+
+    @patch("scout.campaign.run")
+    def test_graph_schema_rejects_bad_valuation(self, mock):
+        self.graph["rows"][0]["truth"] = ["start"]
+        (self.root / "graph.json").write_text(json.dumps(self.graph))
+        self.m["models"][0]["sha256"] = fingerprint(self.graph)
+        self.save()
+        with self.assertRaisesRegex(ValueError, "declared state atom"):
             execute(self.path, ["selected"])
         mock.assert_not_called()
 

@@ -99,6 +99,8 @@ def main():
     campaign.add_argument("-o", "--output", type=Path, required=True)
     campaign.add_argument("--seconds", type=int, default=90)
     campaign.add_argument("--product-limit", type=int, default=100000)
+    campaign.add_argument("--fail-on-review", action="store_true",
+                          help="write report and exit 1 if any result needs review")
     lift = sub.add_parser(
         "lean",
         help="Prove discovered local relations against the pinned SDDE extraction",
@@ -160,6 +162,8 @@ def main():
         except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
             ap.exit(2, f"campaign: {exc}\n")
         write(a.output, report)
+        if a.fail_on_review and report["review_queue"]:
+            ap.exit(1, "campaign: review required; see JSON report\n")
         return
     if a.task == "lean":
         from .lean import lift
