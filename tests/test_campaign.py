@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scout.adapters import fingerprint
-from scout.campaign import execute
+from scout.campaign import compare_ledgers, execute
 
 
 class Campaign(unittest.TestCase):
@@ -101,3 +101,19 @@ class Campaign(unittest.TestCase):
         self.assertFalse(row["same_declared_bounds"])
         self.assertTrue(row["same_observed_verdict"])
         self.assertEqual(row["model_equivalence"], "not established")
+
+    @patch("scout.campaign.run", side_effect=backend)
+    def test_regression_needs_matched_claim_scope_and_exposed_baseline(self, mock):
+        a = execute(self.path, ["selected"])
+        b = copy.deepcopy(a)
+        def outcome():
+            return compare_ledgers(a, b)["changes"][0]["change"]
+        self.assertEqual(outcome(), "unchanged")
+        b["cells"][0]["status"] = "Violated"
+        self.assertEqual(outcome(), "new-violation-baseline-exposure-unconfirmed")
+        a["cells"][0]["adequacy"] = "trigger-reached"
+        self.assertEqual(outcome(), "new-violation")
+        b["cells"][0]["requirement_sha256"] = "modified"
+        self.assertEqual(outcome(), "claim-or-model-scope-changed")
+        b["engine_sha256"] = "modified"
+        self.assertEqual(outcome(), "checker-or-limits-changed")

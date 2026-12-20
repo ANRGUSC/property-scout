@@ -10,7 +10,7 @@ from .contrast import rank, immutable
 from .compare import compare
 from .relations import infer, verify
 from .patterns import Query, render
-from .campaign import execute as execute_campaign
+from .campaign import compare_ledgers, execute as execute_campaign
 
 
 def read(path):
@@ -101,6 +101,10 @@ def main():
     campaign.add_argument("--product-limit", type=int, default=100000)
     campaign.add_argument("--fail-on-review", action="store_true",
                           help="write report and exit 1 if any result needs review")
+    ledger_diff = sub.add_parser("campaign-diff", help="Compare two reviewed campaign results")
+    ledger_diff.add_argument("baseline", type=Path)
+    ledger_diff.add_argument("candidate", type=Path)
+    ledger_diff.add_argument("-o", "--output", type=Path, required=True)
     lift = sub.add_parser(
         "lean",
         help="Prove discovered local relations against the pinned SDDE extraction",
@@ -155,6 +159,12 @@ def main():
             p.add_argument("--top", type=int, default=10)
         p.add_argument("-o", "--output", type=Path, required=True)
     a = ap.parse_args()
+    if a.task == "campaign-diff":
+        try:
+            write(a.output, compare_ledgers(read(a.baseline), read(a.candidate)))
+        except (ValueError, TypeError, KeyError, OSError) as exc:
+            ap.exit(2, f"campaign-diff: {exc}\n")
+        return
     if a.task == "campaign":
         try:
             report = execute_campaign(a.manifest, a.model, seconds=a.seconds,

@@ -197,7 +197,8 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
         for key, r, job, exposure, adequacy in checks:
             res = answers[job]
             cells.append(dict(requirement=key, model=name, reference=r["reference"],
-                              statement=r["statement"], revision=rev, bounds=bounds,
+                              statement=r["statement"], requirement_sha256=fingerprint(r),
+                              revision=rev, bounds=bounds, termination_mode=g["mode"],
                               evidence_sha256=spec["sha256"], graph_sha256=fingerprint(g),
                               graph_states=len(g["rows"]), status=res["verdict"],
                               exposure=exposure, adequacy=adequacy, result=res))
@@ -217,3 +218,64 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
                 cells=cells, comparisons=list(compare_models(cells)), review_queue=queue,
                 scope="Verdicts concern supplied finite graphs only; reachability is not "
                       "trace coverage or evidence of source/harness fidelity.")
+
+
+def compare_ledgers(baseline, candidate):
+    """Compare explicitly reviewed campaign results without re-running engines.
+
+    Reports are trusted local evidence, not independently authenticated proofs.
+    A changed checker, claim, termination mode or scope blocks regression
+    attribution. The model producer revision and graph digest may change: that
+    is exactly the change this command is intended to review.
+    """
+    if any(r.get("schema") != "scout-campaign-result/1" for r in (baseline, candidate)):
+        raise ValueError("expected two campaign result ledgers")
+    if baseline["component"] != candidate["component"]:
+        raise ValueError("cannot diff different component scopes")
+
+    def index(report):
+        out = {}
+        for cell in report["cells"]:
+            key = (cell["model"], cell["requirement"])
+            if key in out:
+                raise ValueError("duplicate model/requirement pair in result")
+            out[key] = cell
+        return out
+
+    old, new = index(baseline), index(candidate)
+    stable_checker = all(baseline.get(k) == candidate.get(k) for k in
+                         ("backend", "engine_sha256", "limits"))
+    rows = []
+    for key in sorted(old.keys() | new.keys()):
+        a, b = old.get(key), new.get(key)
+        if a is None:
+            status = "added"
+        elif b is None:
+            status = "removed"
+        elif not stable_checker:
+            status = "checker-or-limits-changed"
+        elif any(k not in a or k not in b or a[k] != b[k] for k in
+                 ("requirement_sha256", "bounds", "termination_mode")):
+            status = "claim-or-model-scope-changed"
+        elif a["status"] != b["status"]:
+            if b["status"] == "Violated" and a["status"] == "Verified":
+                status = ("new-violation" if a["adequacy"] == "trigger-reached"
+                          else "new-violation-baseline-exposure-unconfirmed")
+            else:
+                status = "verdict-changed"
+        elif a["adequacy"] != b["adequacy"]:
+            status = "exposure-changed"
+        elif a["graph_sha256"] != b["graph_sha256"]:
+            status = "graph-changed-same-verdict"
+        elif a["revision"] != b["revision"] or a["evidence_sha256"] != b["evidence_sha256"]:
+            status = "provenance-changed-same-graph"
+        else:
+            status = "unchanged"
+        rows.append(dict(model=key[0], requirement=key[1], change=status,
+                         baseline_status=a["status"] if a else None,
+                         candidate_status=b["status"] if b else None))
+    return dict(schema="scout-campaign-diff/1", component=baseline["component"],
+                baseline_manifest=baseline["manifest_sha256"],
+                candidate_manifest=candidate["manifest_sha256"],
+                changes=rows,
+                scope="Compares recorded evidence; it does not establish implementation equivalence.")

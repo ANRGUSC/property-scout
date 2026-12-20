@@ -37,3 +37,12 @@ review-queue rows, exit 1 means the report was written but needs review, and
 exit 2 means invalid inputs or execution error. Make sure CI retains the report
 even on exit 1. The report records the selected engine's SHA-256 in addition to
 the exact manifest and model digests.
+
+### Review two revisions
+
+Run the same campaign with separately approved model evidence for two revisions.
+Then pass the two result JSON files to **property-scout campaign-diff** in
+baseline/candidate order with **-o changes.json**. This keeps a changed claim,
+runtime, bounds or termination mode separate from a newly violated stable claim.
+A new violation with an unexercised baseline trigger is labeled accordingly.
+The comparison does not establish equivalence or authenticate external reports.
