@@ -1,0 +1,131 @@
+{
+  "arm_a_generated_reachability_queries": 12,
+  "arm_b_review_queue": [
+    {
+      "model": "maple",
+      "reason": "replay-counterexample",
+      "requirement": "R3"
+    },
+    {
+      "model": "pine",
+      "reason": "replay-counterexample",
+      "requirement": "R2"
+    },
+    {
+      "model": "birch",
+      "reason": "replay-counterexample",
+      "requirement": "R1"
+    },
+    {
+      "model": "maple",
+      "reason": "unexercised",
+      "requirement": "R1"
+    },
+    {
+      "model": "maple",
+      "reason": "unexercised",
+      "requirement": "R2"
+    }
+  ],
+  "cells": [
+    {
+      "replayed_by_both": true,
+      "requirement": "R1",
+      "setting": "birch",
+      "trigger_exercised": true,
+      "verdict": "Violated"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R2",
+      "setting": "birch",
+      "trigger_exercised": null,
+      "verdict": "Verified"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R3",
+      "setting": "birch",
+      "trigger_exercised": null,
+      "verdict": "Verified"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R1",
+      "setting": "cedar",
+      "trigger_exercised": true,
+      "verdict": "Verified"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R2",
+      "setting": "cedar",
+      "trigger_exercised": null,
+      "verdict": "Verified"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R3",
+      "setting": "cedar",
+      "trigger_exercised": null,
+      "verdict": "Verified"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R1",
+      "setting": "maple",
+      "trigger_exercised": false,
+      "verdict": "Verified"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R2",
+      "setting": "maple",
+      "trigger_exercised": null,
+      "verdict": "Verified"
+    },
+    {
+      "replayed_by_both": true,
+      "requirement": "R3",
+      "setting": "maple",
+      "trigger_exercised": null,
+      "verdict": "Violated"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R1",
+      "setting": "pine",
+      "trigger_exercised": true,
+      "verdict": "Verified"
+    },
+    {
+      "replayed_by_both": true,
+      "requirement": "R2",
+      "setting": "pine",
+      "trigger_exercised": null,
+      "verdict": "Violated"
+    },
+    {
+      "replayed_by_both": false,
+      "requirement": "R3",
+      "setting": "pine",
+      "trigger_exercised": null,
+      "verdict": "Verified"
+    }
+  ],
+  "checker_invocations_per_arm": 8,
+  "confirmed_disagreements": 0,
+  "engine_sha256": {
+    "stateright-engine": "28d2042e2bee127ea3a4da7631a8f1eb2d1aa52592f1439c923b7e635d259fd1",
+    "stateright-upstream": "545f4dc730a3620afa21cc88f29204c225389077b8b38fc679308a18f92ad753"
+  },
+  "matched_checker_limits": {
+    "ltl_product_edges": 150000,
+    "ltl_product_nodes": 30000,
+    "seconds_per_invocation": 60
+  },
+  "oracle_sha256": "97ba37758f394d80d294111e0b35b7bd0dc2127b230ab974da7db824525f9e87",
+  "primary_verdicts_matching_oracle": 12,
+  "schema": "scout-blind-pilot/1",
+  "workload_sha256": "07ff654398303e70619999225177aa4bc9567f85a6f99383516eab42607b13e2"
+}

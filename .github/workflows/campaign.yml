@@ -42,3 +42,17 @@ jobs:
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/examples/asyncio-queue/reproduce.py" "$RUNNER_TEMP/scout-env/bin/property-scout" >/dev/null
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/evidence_campaign.py" \
             "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
+      - name: Replay both archived blind-pilot solvers
+        shell: bash
+        run: |
+          ln -s "$RUNNER_TEMP/frontends" "$RUNNER_TEMP/stateright-frontends"
+          ln -s "$RUNNER_TEMP/scout-env" "$RUNNER_TEMP/installed"
+          source="$GITHUB_WORKSPACE/evaluation/blind-scheduler"
+          python -B "$source/oracle.py" > "$RUNNER_TEMP/independent-oracle.json"
+          python -B "$source/direct.py" --reference "$RUNNER_TEMP" \
+            --output "$RUNNER_TEMP/arm-a.json"
+          python -B "$source/campaign.py" --reference "$RUNNER_TEMP" \
+            --output-directory "$RUNNER_TEMP/arm-b"
+          python -B "$source/adjudicate.py" "$RUNNER_TEMP/arm-a.json" \
+            "$RUNNER_TEMP/arm-b/receipt.json" "$RUNNER_TEMP/independent-oracle.json" \
+            | diff -u "$source/results.json" -
