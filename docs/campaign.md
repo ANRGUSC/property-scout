@@ -46,3 +46,10 @@ baseline/candidate order with **-o changes.json**. This keeps a changed claim,
 runtime, bounds or termination mode separate from a newly violated stable claim.
 A new violation with an unexercised baseline trigger is labeled accordingly.
 The comparison does not establish equivalence or authenticate external reports.
+
+For **AG EF** recoverability, set kind to **recover** and formula to a single
+state atom. This asks whether every reachable state has a path back to a
+goal. This mode uses the original Stateright engine (set SCOUT_UPSTREAM or PATH). Scout cross-checks its verdict with independent reverse
+reachability and reports the number of states that cannot reach the goal.
+This is not a promise that every execution recovers. Fairness is not accepted
+for this mode; the timeout is imposed separately for each query kind.

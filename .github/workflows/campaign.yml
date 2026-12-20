@@ -26,16 +26,18 @@ jobs:
           unzip -q stateright-linux-x86_64.zip
       - name: Test the repository and build a wheel
         run: |
-          export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine"
+          export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
           python -m unittest discover -s tests -v
           python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
       - name: Verify the installed CLI outside the checkout
         shell: bash
         run: |
-          export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine"
+          export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
           python -m venv "$RUNNER_TEMP/scout-env"
           "$RUNNER_TEMP/scout-env/bin/pip" install --no-index "$RUNNER_TEMP/wheels/"*.whl
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_campaign.py" \
             "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/evaluation/requirements/compare.py"
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/evidence_campaign.py" \
+            "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"

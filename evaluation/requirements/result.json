@@ -3,7 +3,7 @@
   "engine_sha256": "28d2042e2bee127ea3a4da7631a8f1eb2d1aa52592f1439c923b7e635d259fd1",
   "manifest_sha256": "80d2d660efd659018f48a27cd079357132ec91e68f1012941403d458f840f79f",
   "limits": {
-    "seconds_per_model": 90,
+    "seconds_per_model_query_kind": 90,
     "product_nodes": 100000
   },
   "results": [

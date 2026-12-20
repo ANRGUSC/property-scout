@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+from collections import deque
 from pathlib import Path
 
 from .adapters import fingerprint, from_record
@@ -87,11 +88,13 @@ def validate_digest(digest):
         raise ValueError("expected SHA256 canonical JSON fingerprint")
 
 
-def engine_identity():
+def engine_identity(kind="ltl"):
     """Identify the executable selected by the existing engine client."""
-    path = shutil.which(os.environ.get("SCOUT_ENGINE", "stateright-engine"))
+    env, exe = ("SCOUT_UPSTREAM", "stateright-upstream") if kind == "recover" else (
+        "SCOUT_ENGINE", "stateright-engine")
+    path = shutil.which(os.environ.get(env, exe))
     if path is None:
-        raise ValueError("Stateright engine not found; set SCOUT_ENGINE or PATH")
+        raise ValueError(f"{exe} not found; set {env} or PATH")
     with open(path, "rb") as src:
         return hashlib.file_digest(src, "sha256").hexdigest()
 
@@ -125,6 +128,27 @@ def validate_graph_packet(packet):
     return check_graph(packet)
 
 
+def recovery_oracle(graph, goal):
+    """Independent reverse reachability check for AG EF goal.
+
+    Adapted from the public issue-2-extended-verification branch's
+    scout.branching.recoverable, under the existing BSD-3-Clause license.
+    """
+    rows = graph["rows"]
+    predecessors = [[] for _ in rows]
+    for i, row in enumerate(rows):
+        for edge in row["actions"]:
+            predecessors[edge["to"]].append(i)
+    visited = {i for i, row in enumerate(rows) if goal in row["truth"]}
+    todo = deque(visited)
+    while todo:
+        for parent in predecessors[todo.popleft()]:
+            if parent not in visited:
+                todo.append(parent)
+                visited.add(parent)
+    return len(rows) - len(visited)
+
+
 def compare_models(cells):
     """Compare evidence without silently treating different bounds as equivalence."""
     by_req = {}
@@ -149,7 +173,7 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
     component = string(m["component"])
     models = unique(m["models"], ("path", "sha256", "revision", "bounds"))
     requirements = unique(m["requirements"], ("reference", "statement", "formula"),
-                          ("trigger", "fairness"))
+                          ("trigger", "fairness", "kind"))
     if not approved or len(set(approved)) != len(approved) or set(approved) - models.keys():
         raise ValueError("explicit, unique --model approval is required")
     if seconds < 1 or product_limit < 1:
@@ -168,7 +192,13 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
         for key, r in requirements.items():
             string(r["statement"])
             string(r["reference"])
+            kind = r.get("kind", "ltl")
+            if kind not in ("ltl", "recover"):
+                raise ValueError("expected ltl or recover requirement")
             ast = formula(r["formula"], g["atoms"])
+            if kind == "recover" and (not isinstance(ast, str)
+                                      or g["atoms"][ast] != "state"):
+                raise ValueError("recover requires one state atom")
             trigger = r.get("trigger")
             exposure = hits(g, string(trigger)) if trigger is not None else None
             fair = []
@@ -181,6 +211,8 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
                 if g["atoms"].get(step) != "step" or type(f["strong"]) is not bool:
                     raise ValueError("fairness requires a step atom and boolean strength")
                 fair.append((step, f["strong"]))
+            if kind == "recover" and fair:
+                raise ValueError("recover does not accept fairness assumptions")
             if len({step for step, _ in fair}) != len(fair):
                 raise ValueError("duplicate fairness step")
             if trigger is not None and not exposure:
@@ -189,20 +221,34 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
                 adequacy = "fair-execution-exposure-unchecked"
             else:
                 adequacy = "trigger-reached" if trigger is not None else "no-trigger-declared"
-            checks.append((key, r, (ast, tuple(sorted(fair))), exposure, adequacy))
+            checks.append((key, r, kind, (ast, tuple(sorted(fair))), exposure, adequacy))
         planned.append((name, spec, bounds, rev, g, checks))
-    engine_sha = engine_identity()
+    kinds = {check[2] for _, _, _, _, _, checks in planned for check in checks}
+    engines = {kind: engine_identity(kind) for kind in sorted(kinds)}
+    engine_sha = engines.get("ltl")
     for name, spec, bounds, rev, g, checks in planned:
-        answers = run(g, [c[2] for c in checks], limit=product_limit, seconds=seconds)
-        for key, r, job, exposure, adequacy in checks:
-            res = answers[job]
+        answers = {}
+        for kind in ("ltl", "recover"):
+            jobs = [c[3] for c in checks if c[2] == kind]
+            if jobs:
+                options = {} if kind == "ltl" else {"kind": kind, "backend": "stateright"}
+                answers[kind] = run(g, jobs, limit=product_limit, seconds=seconds, **options)
+        for key, r, kind, job, exposure, adequacy in checks:
+            res = answers[kind][job]
+            if kind == "recover":
+                traps = recovery_oracle(g, job[0])
+                expected = "Violated" if traps else "Verified"
+                if res["verdict"] not in (expected, "Inconclusive"):
+                    raise ValueError("engine disagreed with independent recoverability check")
+                res = dict(res, trap_states=traps)
             cells.append(dict(requirement=key, model=name, reference=r["reference"],
                               statement=r["statement"], requirement_sha256=fingerprint(r),
+                              backend="stateright" if kind == "recover" else "stateright-tl",
                               revision=rev, bounds=bounds, termination_mode=g["mode"],
                               evidence_sha256=spec["sha256"], graph_sha256=fingerprint(g),
                               graph_states=len(g["rows"]), status=res["verdict"],
                               exposure=exposure, adequacy=adequacy, result=res))
-    if engine_identity() != engine_sha:
+    if any(engine_identity(k) != sha for k, sha in engines.items()):
         raise ValueError("engine changed during the campaign")
     priorities = {"Violated": 0, "Inconclusive": 1, "Verified": 2}
     queue = [dict(requirement=c["requirement"], model=c["model"],
@@ -213,8 +259,10 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
              if c["status"] != "Verified" or c["adequacy"] in
              ("unexercised", "fair-execution-exposure-unchecked")]
     return dict(schema="scout-campaign-result/1", component=component,
-                manifest_sha256=fingerprint(m), backend="stateright-tl", engine_sha256=engine_sha,
-                limits=dict(seconds_per_model=seconds, product_nodes=product_limit),
+                manifest_sha256=fingerprint(m), backend=({"ltl": "stateright-tl", "recover": "stateright"}[next(iter(kinds))]
+                         if len(kinds) == 1 else "mixed"),
+                engine_sha256=engine_sha, engines=engines,
+                limits=dict(seconds_per_model_query_kind=seconds, product_nodes=product_limit),
                 cells=cells, comparisons=list(compare_models(cells)), review_queue=queue,
                 scope="Verdicts concern supplied finite graphs only; reachability is not "
                       "trace coverage or evidence of source/harness fidelity.")
@@ -244,7 +292,7 @@ def compare_ledgers(baseline, candidate):
 
     old, new = index(baseline), index(candidate)
     stable_checker = all(baseline.get(k) == candidate.get(k) for k in
-                         ("backend", "engine_sha256", "limits"))
+                         ("backend", "engine_sha256", "engines", "limits"))
     rows = []
     for key in sorted(old.keys() | new.keys()):
         a, b = old.get(key), new.get(key)
