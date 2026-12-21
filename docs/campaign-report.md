@@ -26,3 +26,15 @@ Open `queue.html` in a browser. It contains no JavaScript, remote assets or exte
 The primary verdict remains visible alongside any independent cross-check or occurrence coverage probes. Probe paths index the JSON formula. For example, in `["always", ["implies", "stop", ["eventually", "empty"]]]`, path `[1, 2, 1]` selects `"empty"`. A vacuous occurrence means that the tested strengthening still held on this graph. Review the model, observer and requirement together before changing any of them.
 
 The renderer displays recorded evidence. It neither authenticates the ledger nor replays the checks. Older ledgers may omit formulas, fairness declarations and observations. The report displays missing metadata as **Not recorded** and uses the raw backend path when available.
+
+## Inspect a stored run
+
+For a persistent project, select a run from the local database. For example, to review run 5, use
+
+```sh
+property-scout report project.db --run-id 5 -o run-5.html
+```
+
+Read the **Gated** counts first. A conclusive verdict requires all eight evidence gates to pass for that requirement and model. **Raw model** gives the underlying checker result independently. A raw violation remains visible with its counterexample even when the gated verdict is inconclusive.
+
+The queue adds one item per check with failed or unknown gates. Follow it to the **Evidence gates** section of that check. Each gate includes its recorded reason, including any human review notes. A failed gate indicates an unmet condition for accepting the result. Unknown indicates missing or unresolved evidence.

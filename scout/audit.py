@@ -139,6 +139,9 @@ def audit(manifest_path, ledger, approved):
                     termination_mode=graph["mode"], graph_sha256=graph_sha,
                     graph_states=len(graph["rows"]), evidence_sha256=spec["sha256"],
                     exposure=exposure, adequacy=adequacy)
+            dimensions = {axis: spec[axis] for axis in campaign.DIMENSIONS if axis in spec}
+            if {axis: cell[axis] for axis in campaign.DIMENSIONS if axis in cell} != dimensions:
+                raise ValueError(f"{label}: inconsistent model dimensions")
             if not legacy:
                 _expect(label, cell, backend=checker[1], kind=kind, formula=req["formula"],
                         trigger=req.get("trigger"), fairness=req.get("fairness", []))

@@ -38,7 +38,67 @@ def _badge(status):
     return f'<span class="badge {status}">{status}</span>'
 
 
-def _matrix(index, models, requirements, review):
+def _gate_index(gates, index):
+    """Match each assessment to its raw evidence before showing a verdict."""
+    if gates is None:
+        return {}
+    from .gates import GATE_NAMES
+
+    assessments = {}
+    for entry in gates:
+        key = entry["model"], entry["requirement"]
+        if key not in index or key in assessments:
+            raise ValueError("unknown or duplicate gate assessment")
+        cell = index[key][1]
+        if entry["raw_status"] != cell["status"] or any(
+            entry.get(k) != cell.get(k) for k in ("evidence_sha256", "requirement_sha256")
+            if k in entry
+        ):
+            raise ValueError("gate assessment disagrees with the raw evidence")
+        findings = entry["gates"]
+        if set(findings) != set(GATE_NAMES) or any(
+            item["status"] not in ("pass", "fail", "unknown")
+            or not isinstance(item["reason"], str) or not item["reason"].strip()
+            for item in findings.values()
+        ):
+            raise ValueError("expected a reason and status for each evidence gate")
+        passed = all(item["status"] == "pass" for item in findings.values())
+        if entry["status"] != (cell["status"] if passed else "Inconclusive"):
+            raise ValueError("inconsistent gated verdict")
+        assessments[key] = entry
+    if assessments.keys() != index.keys():
+        raise ValueError("missing gate assessment")
+    return assessments
+
+
+def _gate_table(assessment):
+    findings = assessment["gates"]
+    counts = Counter(item["status"] for item in findings.values())
+    reviewer = (f'<p>Reviewer · {_text(assessment["reviewer"])}</p>'
+                if assessment.get("reviewer") else "")
+    rows = []
+    for name, item in findings.items():
+        status = item["status"]
+        rows.append(f'<div><dt>{_text(name.replace("_", " ").capitalize())}'
+                    f'<b class="{status}">{status}</b></dt><dd>{_text(item["reason"])}</dd></div>')
+    return f"""
+    <h4>Evidence gates · {counts['pass']} passed · {counts['fail']} failed · {counts['unknown']} unknown</h4>
+    {reviewer}
+    <dl class="gates">{''.join(rows)}</dl>"""
+
+
+def _verdict(cell, assessment):
+    if not assessment:
+        return _badge(cell["status"])
+    return (f'<div class="verdict"><strong>Gated</strong> {_badge(assessment["status"])}'
+            f'<small>Raw model · <b>{cell["status"]}</b></small></div>')
+
+
+def _stats(counts):
+    return "".join(f'<span class="{s}"><b>{counts[s]}</b> {s}</span>' for s in _STATUSES)
+
+
+def _matrix(index, models, requirements, review, assessments):
     headers = "".join(f'<th scope="col">{_text(m)}</th>' for m in models)
     rows = []
     for req in requirements:
@@ -50,11 +110,9 @@ def _matrix(index, models, requirements, review):
                 continue
             i, cell = index[key]
             note = "<small>Review</small>" if key in review else ""
-            label = f'{cell["status"]} · {_text(req)} · {_text(model)}'
-            if note:
-                label += " · Review"
-            row.append(f'<td><a href="#check-{i}" aria-label="{label}">'
-                       f'{_badge(cell["status"])}{note}</a></td>')
+            assessment = assessments.get(key)
+            row.append(f'<td><a href="#check-{i}">{_verdict(cell, assessment)} {note}'
+                       f'<span class="sr"> · {_text(req)} · {_text(model)}</span></a></td>')
         rows.append("<tr>" + "".join(row) + "</tr>")
     return f"""
     <section id="checks"><h2>Requirement matrix</h2>
@@ -73,6 +131,10 @@ def _queue(index, review):
         · {_text(cell['model'])}<small>{_text(_REASONS.get(reason, reason))}</small></a></li>""")
     content = "<ol>" + "".join(items) + "</ol>" if items else "<p>No items in this ledger.</p>"
     return f'<section id="review"><h2>Review queue <span>{len(items)}</span></h2>{content}</section>'
+
+
+def _region_label(name, cell):
+    return f'{name} · {_text(cell["requirement"])} · {_text(cell["model"])}'
 
 
 def _trace(cell):
@@ -105,7 +167,7 @@ def _trace(cell):
     parts = ["<h4>Counterexample</h4>"]
     if rows:
         parts.append(f"""
-        <div class="scroll" role="region" tabindex="0" aria-label="Counterexample transitions">
+        <div class="scroll" role="region" tabindex="0" aria-label="{_region_label('Counterexample transitions', cell)}">
         <table><thead><tr><th>Step</th><th>From</th><th>Action</th><th>To</th>{detail_headers}</tr></thead>
         <tbody>{''.join(rows)}</tbody></table></div>""")
     if trace.get("cycle"):
@@ -138,7 +200,8 @@ def _trace(cell):
     return "".join(parts)
 
 
-def _coverage(coverage):
+def _coverage(cell):
+    coverage = cell.get("coverage")
     if not coverage:
         return ""
     heading = f'<h4>Occurrence coverage · {_text(coverage["status"])}</h4>'
@@ -155,12 +218,12 @@ def _coverage(coverage):
     return heading + f"""
     <p>Each probe replaces one atom occurrence to strengthen the claim.
     The stronger claim holds for a vacuous occurrence and fails for a sensitive one.</p>
-    <div class="scroll" role="region" tabindex="0" aria-label="Occurrence coverage probes">
+    <div class="scroll" role="region" tabindex="0" aria-label="{_region_label('Occurrence coverage probes', cell)}">
     <table><thead><tr><th>Atom</th><th>Formula path</th><th>Replacement</th><th>Outcome</th>
     </tr></thead><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
-def _check(i, cell):
+def _check(i, cell, assessment):
     result = cell["result"]
     status = cell["status"]
     fair = cell.get("fairness")
@@ -199,11 +262,13 @@ def _check(i, cell):
         if cross.get("reason"):
             extra += f' · {_text(cross["reason"])}'
         extra += "</p>"
-    extra += _coverage(cell.get("coverage"))
+    extra += _coverage(cell)
+    if assessment:
+        extra += _gate_table(assessment)
     return f"""
     <article id="check-{i}" tabindex="-1">
     <div class="line"><h3>{_text(cell["requirement"])} <span>·</span> {_text(cell["model"])}</h3>
-    {_badge(status)}</div>
+    {_verdict(cell, assessment)}</div>
     <p class="statement">{_text(cell.get("statement"))}</p>
     <p>Source · {_text(cell.get("reference"))}</p>
     <pre aria-label="Formula">{_text(cell.get("formula"))}</pre>
@@ -212,7 +277,7 @@ def _check(i, cell):
     <a href="#checks">Back to matrix ↑</a></div></article>"""
 
 
-def render(ledger):
+def render(ledger, *, gates=None, run_id=None):
     """Render a trusted scout-campaign-result/1 ledger without rerunning checks."""
     if not isinstance(ledger, dict) or ledger.get("schema") != "scout-campaign-result/1":
         raise ValueError("expected a scout-campaign-result/1 ledger")
@@ -229,6 +294,7 @@ def render(ledger):
             raise ValueError("unknown or inconsistent campaign verdict")
         index[key] = (i, cell)
         counts[cell["status"]] += 1
+    assessments = _gate_index(gates, index)
     review = []
     review_keys = {}
     for item in ledger["review_queue"]:
@@ -237,10 +303,22 @@ def render(ledger):
             raise ValueError("unknown review queue item")
         review.append((key, item["reason"]))
         review_keys[key] = None
+    for key, entry in assessments.items():
+        tally = Counter(item["status"] for item in entry["gates"].values())
+        if tally["fail"] or tally["unknown"]:
+            review.append((key, f'Evidence gates · {tally["fail"]} failed · {tally["unknown"]} unknown'))
+            review_keys[key] = None
     models = dict.fromkeys(m for m, _ in index)
     requirements = dict.fromkeys(r for _, r in index)
-    stats = "".join(f'<span class="{s}"><b>{counts[s]}</b> {s}</span>' for s in _STATUSES)
-    checks = "".join(_check(*index[key]) for key in dict.fromkeys([*review_keys, *index]))
+    stats = f'<div class="stats">{_stats(counts)}</div>'
+    if assessments:
+        gated = Counter(entry["status"] for entry in assessments.values())
+        stats = (f'<div class="stats"><strong>Gated</strong>{_stats(gated)}</div>'
+                 f'<div class="stats"><strong>Raw model</strong>{_stats(counts)}</div>'
+                 '<p>All eight evidence gates must pass for a conclusive gated verdict. '
+                 'Inspect raw model violations even when gates are unresolved.</p>')
+    checks = "".join(_check(*index[key], assessments.get(key))
+                     for key in dict.fromkeys([*review_keys, *index]))
     engines = ledger.get("engines") or {"engine": ledger.get("engine_sha256")}
     provenance = _fields([
         ("Manifest SHA-256", ledger.get("manifest_sha256")),
@@ -249,6 +327,7 @@ def render(ledger):
         ("Limits", ledger.get("limits")),
     ])
     title = _text(ledger["component"])
+    run = f" · Run {_text(run_id)}" if run_id is not None else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -257,12 +336,12 @@ def render(ledger):
 <body><header><div class="wrap">
 <nav class="line" aria-label="Report"><b>◈ &nbsp; PROPERTY SCOUT</b>
 <div><a href="#checks">Matrix</a><a href="#review">Review</a><a href="#provenance">Provenance</a></div></nav>
-<p class="kicker">Requirements campaign</p><h1>{title}</h1>
+<p class="kicker">Requirements campaign{run}</p><h1>{title}</h1>
 <p>{len(requirements)} requirement{"s" if len(requirements) != 1 else ""} &nbsp;·&nbsp;
 {len(models)} model{"s" if len(models) != 1 else ""} &nbsp;·&nbsp; {len(index)} check{"s" if len(index) != 1 else ""}</p>
-<div class="stats">{stats}</div></div></header>
+{stats}</div></header>
 <main class="wrap">
-<div class="overview">{_matrix(index, models, requirements, review_keys)}{_queue(index, review)}</div>
+<div class="overview">{_matrix(index, models, requirements, review_keys, assessments)}{_queue(index, review)}</div>
 <p class="scope">Each verdict applies to the supplied finite graph within its bounds.
 Matching results do not establish model equivalence. Trigger hits count reachable states or
 transitions, which may never occur on a fair execution.</p>
@@ -294,9 +373,17 @@ header p{color:#cee5df;font-size:16px}
 .stats{margin-top:20px;justify-content:flex-start}
 .stats span,.badge{display:inline-block;font-size:14px;font-weight:600;padding:6px 12px;border-radius:5px}
 .stats b{margin-right:4px}
-.Verified{color:#12614e;background:#def1e7}
-.Violated,.failure{color:#972c22;background:#fbe2d9}
-.Inconclusive{color:#794709;background:#ffedc8}
+.stats strong{width:100px}
+.stats + .stats{margin:10px 0 14px}
+.verdict small{margin-top:4px}
+.gates{display:block;margin:12px 0}
+.gates div{display:grid;grid-template-columns:16rem 1fr;gap:6px 20px;padding:7px 0;border-top:1px solid #d3dbd5}
+.gates dt{display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:600}
+.gates b{padding:2px 8px;border-radius:4px;font-size:13px}
+.sr{position:absolute;left:0;top:0;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+.Verified,.pass{color:#12614e;background:#def1e7}
+.Violated,.failure,.fail{color:#972c22;background:#fbe2d9}
+.Inconclusive,.unknown{color:#794709;background:#ffedc8}
 .overview,.columns{display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:30px}
 .overview{margin:32px 0 16px}
 #review{border-left:1px solid #c9d4ce;padding-left:24px}
@@ -312,7 +399,11 @@ small{display:block;font-size:13px;color:#4a5e61}
 table{width:100%;border-spacing:0;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
 th,td{padding:10px 12px;min-width:6em;border-top:1px solid #d3dbd5}
 thead th{background:#e8eeea;color:#385255;border:0}
-#checks th{min-width:8em}
+article thead th{white-space:nowrap}
+#checks th{min-width:9em}
+#checks .verdict{min-width:11.5em}
+#checks a{position:relative}
+#checks tbody th{z-index:1}
 #checks tbody th{position:sticky;left:0;background:#fffefa;max-width:14em}
 #checks thead th:first-child{position:sticky;left:0}
 #checks td{padding:3px 6px}
@@ -341,6 +432,8 @@ details dl,#provenance dl{margin:12px 0}
 article{padding:16px}
 dl{grid-template-columns:8em 1fr}
 .stats{gap:5px}
+.stats strong{width:100%}
+.gates div{grid-template-columns:1fr}
 .stats span{font-size:13px;padding:5px}
 }
 @media print{
@@ -353,7 +446,8 @@ header p,.kicker{color:black}
 #review{padding:0;border:0}
 ol,.scroll{max-height:none;overflow:visible}
 table,th,td,#checks th,.badge,small,code{min-width:0;font-size:9pt;padding:3px}
-#checks th,#checks tbody th{min-width:0;position:static}
+article thead th{white-space:normal}
+#checks th,#checks tbody th,#checks .verdict{min-width:0;position:static}
 table{table-layout:fixed}
 tr,h2,h3{break-inside:avoid}
 h2,h3,h4{break-after:avoid}

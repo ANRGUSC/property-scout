@@ -148,3 +148,47 @@ class CampaignReport(unittest.TestCase):
             change(data)
             with self.assertRaises(ValueError):
                 render(data)
+
+
+class GatedReport(unittest.TestCase):
+    def setUp(self):
+        from scout.gates import GATE_NAMES
+
+        self.data = ledger()
+        self.gates = [
+            dict(model=c["model"], requirement=c["requirement"], raw_status=c["status"],
+                 status=c["status"], gates={name: dict(status="pass", reason="checked")
+                                            for name in GATE_NAMES})
+            for c in self.data["cells"]
+        ]
+        self.gates[1].update(status="Inconclusive", reviewer="First & Last")
+        self.gates[1]["gates"]["fidelity"] = dict(status="fail", reason="Mismatch <source>")
+        self.gates[1]["gates"]["assumptions"] = dict(status="unknown", reason="Awaiting review")
+
+    def test_gates_preserve_raw_violation_and_replay(self):
+        html = render(self.data, gates=self.gates[::-1], run_id=42)
+        self.assertIn("Run 42", html)
+        for text in ("<b>0</b> Violated", "<b>1</b> Violated", "<b>2</b> Inconclusive",
+                     "Raw model · <b>Violated</b>", "The cycle repeats from state 0",
+                     "6 passed · 1 failed · 1 unknown", "Mismatch &lt;source&gt;",
+                     "First &amp; Last", "Awaiting review", "Backend agreement"):
+            self.assertIn(text, html)
+        self.assertNotIn("Mismatch <source>", html)
+        self.assertEqual(html.count('id="check-2"'), 1)
+        self.assertEqual(html.count('href="#check-2"'), 3)
+
+    def test_invalid_or_unmatched_assessments_do_not_render(self):
+        for change in (
+            lambda rows: rows.pop(),
+            lambda rows: rows.append(rows[0]),
+            lambda rows: rows[1].update(raw_status="Verified"),
+            lambda rows: rows[1].update(status="Violated"),
+            lambda rows: rows[1].update(evidence_sha256="f" * 64),
+            lambda rows: rows[0]["gates"].pop("fidelity"),
+            lambda rows: rows[0]["gates"]["fidelity"].update(status="pending"),
+            lambda rows: rows[0]["gates"]["fidelity"].update(reason=""),
+        ):
+            rows = copy.deepcopy(self.gates)
+            change(rows)
+            with self.assertRaises(ValueError):
+                render(self.data, gates=rows)

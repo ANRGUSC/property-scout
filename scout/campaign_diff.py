@@ -1,6 +1,6 @@
 """Review two explicit finite-model campaigns without re-running a checker."""
 
-from .campaign import HASH, IDENT, string, validate_digest
+from .campaign import DIMENSIONS, HASH, IDENT, string, validate_digest
 
 
 VERDICTS = ("Verified", "Violated", "Inconclusive")
@@ -129,7 +129,7 @@ def _index(report):
             string(cell.get(field))
         issues = _issues(cell)
         checker = _checker(report, cell, issues)
-        model = tuple(cell.get(k) for k in MODEL)
+        model = tuple(cell.get(k) for k in (*MODEL, *DIMENSIONS))
         claim = tuple(cell.get(k) for k in (*CLAIM, *DETAILS)) + (checker[:2],)
         if (models.setdefault(key[0], model) != model
                 or claims.setdefault(key[1], claim) != claim):
@@ -186,7 +186,7 @@ def compare(baseline, candidate):
         elif a is not None:
             if checker_a != checker_b or baseline["limits"] != candidate["limits"]:
                 reasons.append("checker-or-limits-changed")
-            if (any(a.get(k) != b.get(k) for k in (*CLAIM, "bounds", "termination_mode"))
+            if (any(a.get(k) != b.get(k) for k in (*CLAIM, *DIMENSIONS, "bounds", "termination_mode"))
                     or any(a[k] != b[k] for k in DETAILS if k in a and k in b)):
                 reasons.append("claim-or-model-scope-changed")
             if not reasons and a["graph_sha256"] == b["graph_sha256"] and (

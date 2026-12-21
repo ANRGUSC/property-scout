@@ -45,3 +45,21 @@ def measure(graph, jobs, check):
                   "inconclusive" if "inconclusive" in outcomes else "sensitive")
         by_job[job] = dict(status=status, probes=rows)
     return by_job
+
+
+def structural_warnings(ast, path=()):
+    """Exact, local Boolean identities missed by some single-leaf probes."""
+    if isinstance(ast, str):
+        return
+    op, *args = ast
+    if op in ("and", "or", "implies"):
+        left, right = args
+        if left == right:
+            issue = "self-implication" if op == "implies" else "duplicate-operand"
+            yield dict(path=list(path), issue=issue, operator=op)
+        elif op in ("and", "or") and any(
+                not isinstance(a, str) and a[0] == "not" and a[1] == b
+                for a, b in ((left, right), (right, left))):
+            yield dict(path=list(path), issue="complementary-operands", operator=op)
+    for i, arg in enumerate(args, 1):
+        yield from structural_warnings(arg, path + (i,))

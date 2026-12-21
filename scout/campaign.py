@@ -13,6 +13,7 @@ from .engine import check_graph, run
 from . import coverage as sensitivity, portable
 from .witness import explain
 
+DIMENSIONS = ("machine", "representation", "configuration")
 IDENT = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]{0,63}\Z")
 HASH = re.compile(r"[a-f0-9]{64}\Z")
 ARITY = dict(not_=1, always=1, eventually=1, next=1, and_=2, or_=2,
@@ -165,7 +166,7 @@ def compare_models(cells):
                            model_equivalence="not established")
 
 
-def plan(path, approved):
+def plan(path, approved, *, outputs=()):
     """Check selected models; inputs are data, never commands or Python modules."""
     path = Path(path).resolve()
     m = read_local(path.parent, path.name)
@@ -173,11 +174,19 @@ def plan(path, approved):
     if m["schema"] != "scout-campaign/1":
         raise ValueError("unrecognized campaign schema")
     string(m["component"])
-    models = unique(m["models"], ("path", "sha256", "revision", "bounds"))
+    models = unique(m["models"], ("path", "sha256", "revision", "bounds"), DIMENSIONS)
+    for spec in models.values():
+        for axis in DIMENSIONS:
+            if axis in spec:
+                string(spec[axis])
     requirements = unique(m["requirements"], ("reference", "statement", "formula"),
                           ("trigger", "fairness", "kind"))
     if not approved or len(set(approved)) != len(approved) or set(approved) - models.keys():
         raise ValueError("explicit, unique --model approval is required")
+    for output in outputs:
+        if output and any(Path(output).resolve() == (path.parent / string(spec["path"])).resolve()
+                          for spec in models.values()):
+            raise ValueError("cannot overwrite model evidence")
     planned = []
     for name in approved:
         spec = models[name]
@@ -262,13 +271,13 @@ def independent_result(g, kind, job, primary, secondary, digest):
 
 
 def execute(path, approved, *, seconds=90, product_limit=100000,
-            backend="native", cross_check=False, coverage=False):
+            backend="native", cross_check=False, coverage=False, outputs=()):
     """Check a fully validated plan. Never fall back to a different checker."""
     if backend not in ("native", "portable") or (cross_check and backend != "native"):
         raise ValueError("select native for independent --cross-check")
     if any(type(x) is not int or x <= 0 for x in (seconds, product_limit)):
         raise ValueError("positive model resource limits required")
-    m, planned = plan(path, approved)
+    m, planned = plan(path, approved, outputs=outputs)
     kinds = {check[2] for _, _, _, _, _, checks in planned for check in checks}
     use_python = backend == "portable"
     python_sha = portable_identity() if use_python or cross_check else None
@@ -311,6 +320,7 @@ def execute(path, approved, *, seconds=90, product_limit=100000,
                         evidence_sha256=spec["sha256"], graph_sha256=graph_sha,
                         graph_states=len(g["rows"]), status=res["verdict"],
                         exposure=exposure, adequacy=adequacy, result=res)
+            cell.update({k: spec[k] for k in DIMENSIONS if k in spec})
             if res["verdict"] == "Violated":
                 cell["trace"] = explain(g, job, res, kind=kind)
             if cross_check:
