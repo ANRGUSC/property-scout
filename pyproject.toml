@@ -6,9 +6,14 @@ build-backend = "setuptools.build_meta"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 name = "property-scout"
-version = "0.2.0"
+version = "2.0.0rc1"
 description = "Discover and replay temporal properties with Stateright-TL"
+readme = "README.md"
 requires-python = ">=3.11"
+
+[project.urls]
+Repository = "https://github.com/ANRGUSC/property-scout"
+Issues = "https://github.com/ANRGUSC/property-scout/issues"
 
 [project.scripts]
 property-scout = "scout.__main__:main"
