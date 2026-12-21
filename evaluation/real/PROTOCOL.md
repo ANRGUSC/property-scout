@@ -73,3 +73,21 @@ pre-project solver at 65786c2, against the external checkpoint control, or
 on deployments with a different interruption rate. Retain the earlier
 saturated pilot as contrary evidence. Independent release review and hosted
 CI are separate gates.
+
+## Follow-up performance measurement
+
+The first run exposed a cost problem. At 360 passes the checkpointed arm
+completed more work orders but its measured CPU time was higher. An
+especially slow worker used 8.38 CPU seconds in one 31-pass window. That
+observation stays in the first report. A separate profiling run overlapped
+the initial experiment. Do not use that run as a clean timing estimate.
+
+Before testing the optimized candidate, retain the same inputs, labels,
+order, budgets, adverse schedule and checkpoint comparison. Run the primary
+pair three times on the optimized code with no profiling in those workers.
+Alternate the arm that goes first. Record all three runs, including CPU
+costs and any failures. Compare the median of the three per-run matched-CPU
+effects and report the range. Also include a sensitivity check that charges
+the full independent scoring time before awarding any credit. Do not reset
+the first measurement or claim an advantage over per-model orchestration.
+A second unchanged-data measurement with no interruptions is required.
