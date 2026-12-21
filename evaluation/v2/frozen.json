@@ -1,0 +1,642 @@
+{
+  "audio": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "media",
+    "manifest_sha256": "789e567a71820b324f4e7cf23e4fae27e195f255be7426c7c694c166df37562f",
+    "split": "dev"
+  },
+  "baggage": {
+    "expected": {
+      "case1": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "travel",
+    "manifest_sha256": "a7cf8536a0fcea5cf78bbfa07cf291543ff573e1100542b4b23d7ddb6401882e",
+    "split": "dev"
+  },
+  "bicycle": {
+    "expected": {
+      "case1": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      }
+    },
+    "family": "travel",
+    "manifest_sha256": "137e3a387932fed796e942fe5eabdd04a71adcb8d3c1edf71efefd786198fa9b",
+    "split": "dev"
+  },
+  "bread": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      }
+    },
+    "family": "home",
+    "manifest_sha256": "1a732a857a8993a49d422d3f338a6d3b0f70aabae0b523eb7937a2036964a662",
+    "split": "dev"
+  },
+  "build": {
+    "expected": {
+      "case1": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "work",
+    "manifest_sha256": "14552d9d588850aa13379ea71dd7aede7f37c1535babc41c02b9b7587aaec030",
+    "split": "dev"
+  },
+  "camera": {
+    "expected": {
+      "case1": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      }
+    },
+    "family": "media",
+    "manifest_sha256": "a819b9c4c28193f55409639d1dd35e4493adea8a84e88b39b25acef7048a964d",
+    "split": "dev"
+  },
+  "canteen": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "work",
+    "manifest_sha256": "7c5d8a33d3c8a1f1211b4e1d8b7f738fdeb5af2adec7f135c3e14c3edbf997ff",
+    "split": "dev"
+  },
+  "ferry": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      }
+    },
+    "family": "travel",
+    "manifest_sha256": "f930ba941cfcc70a5e3fe7e0a5f3b3d406aab59b1ba13acf67c71e58927cf1b9",
+    "split": "dev"
+  },
+  "garden": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      }
+    },
+    "family": "home",
+    "manifest_sha256": "90b70b35c1542dfc333a2734f07a105029924212e1cb237a7dec36bcad6905d7",
+    "split": "heldout"
+  },
+  "laundry": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "work",
+    "manifest_sha256": "81fed40aa2c2537e18cd3bb091ffd80cd565788e8d3d0a98b680b2e2ba549913",
+    "split": "dev"
+  },
+  "lift": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case2": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "travel",
+    "manifest_sha256": "3e5ec17449dc58a1b63d60142e277f7859dcc1fa02b0fe7d1d7a1dc555c441b1",
+    "split": "dev"
+  },
+  "magazine": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      }
+    },
+    "family": "media",
+    "manifest_sha256": "0b6ebf927a0cd77ef8f91f36f31a744a1b3b18292ee823a72bd27851543b960d",
+    "split": "heldout"
+  },
+  "packing": {
+    "expected": {
+      "case1": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      }
+    },
+    "family": "work",
+    "manifest_sha256": "afcadca5f920e60e3e7034ec7b980f31a3987ed10c9b4e6b348f81e0cabf7e84",
+    "split": "heldout"
+  },
+  "print": {
+    "expected": {
+      "case1": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "work",
+    "manifest_sha256": "8b5e8d4f811bb404f7b52ee98db1e8cb285126e59b535bb59b9747884c9b698d",
+    "split": "dev"
+  },
+  "shutters": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      }
+    },
+    "family": "home",
+    "manifest_sha256": "e7db0b593eeeece5e63e90a6587cc12c15e451b7f28a38d0831ecb1cc281ee58",
+    "split": "dev"
+  },
+  "shuttle": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "travel",
+    "manifest_sha256": "f96b53ca973989fbaa5c994d5ffe7cf3f3de65633db4bc10bebbad6110794942",
+    "split": "heldout"
+  },
+  "slideshow": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      }
+    },
+    "family": "media",
+    "manifest_sha256": "3c23458f9708cc9a2318a578b303d33287cd69542f624cee277055c1a33fb0c7",
+    "split": "dev"
+  },
+  "stream": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case3": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      }
+    },
+    "family": "media",
+    "manifest_sha256": "876174f1ab64bff5709f0f1e29608137a02c415cf78e458b576dc7b2e511b8ef",
+    "split": "dev"
+  },
+  "thermostat": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case3": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      }
+    },
+    "family": "home",
+    "manifest_sha256": "256b410bf81956a373631d6eb06a4f24aad1c464d1097ce17550c206bb892a3d",
+    "split": "dev"
+  },
+  "vacuum": {
+    "expected": {
+      "case1": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case2": {
+        "possible": "Violated",
+        "post": "Verified",
+        "progress": "Violated"
+      },
+      "case3": {
+        "possible": "Verified",
+        "post": "Violated",
+        "progress": "Verified"
+      },
+      "case4": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Verified"
+      },
+      "case5": {
+        "possible": "Verified",
+        "post": "Verified",
+        "progress": "Violated"
+      }
+    },
+    "family": "home",
+    "manifest_sha256": "bf7f586f02c2beb4b2a41f553b3df7f2a03f0f94bf3f715c060c1c0b2f3b9ebd",
+    "split": "dev"
+  }
+}
