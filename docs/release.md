@@ -1,4 +1,29 @@
-# Property Scout 2.1 release assessment
+# Property Scout 2.2 release assessment
+
+The 2.2 candidate adds opt-in supplemental branching-time and client-history
+observations to retained project runs. The ordinary requirement ledger and
+human review gates are unchanged. See the [unified evidence guide](v22-unified.md)
+for details, [three adoption examples](v22-adoption.md) for locally controlled
+functional models, and [comparative evaluation](v22-evaluation.md) for the
+strong manual checkpoint control.
+
+| Evidence | Recorded outcome | Scope |
+|---|---|---|
+| Scheduler, pausable FIFO, document register | 3 examples, 9 configurations, 12 integrated observations | Local finite models, controlled reference and comparison behaviors |
+| Mapped document histories | 2,772 histories agree with an independent ordering oracle | Fixed two-client operation sequence and all 924 orderings per configuration |
+| Independent paired comparison | 9/9 dispositions for each arm in all three trials | Predeclared recovery checks on three small local APIs |
+| Cost | Manual per-model checkpoints are faster on this comparison | Machine timing includes programmed evidence review; authoring, human review time and AI charges were unmeasured |
+
+The opt-in checks run twice and store both raw observations. A raw pass is
+not a qualified requirement. Constant observations, incomplete path coverage
+and bounded-resource exhaustion remain visible. Graph and tool digests
+provide consistency checks and provenance, not a cryptographic attestation
+of a trusted reviewer. Supplementary checks are retained by explicit `run`.
+Automatic batch scheduling, charter coverage, and regressions continue to
+operate on the ordinary requirement language. No arbitrary implementation
+completeness claim follows from model results.
+
+## Archived Property Scout 2.1 release assessment
 
 Optional [branching and history checks](extended.md) produce evidence for
 review. They do not confer approval or extend the campaign requirement language.

@@ -39,13 +39,15 @@ jobs:
           python -m evaluation.container_report dist/benchmark.html
           python -m evaluation.growth.measure evaluation/growth/results.json
           cp docs/release-notes.md evaluation/extended-replay-2.1.json dist/
+          cp examples/v22_adoption/expected-outcomes.json dist/adoption-2.2.json
+          cp evaluation/v22/results.json dist/evaluation-2.2.json
           python -m venv "$RUNNER_TEMP/verify"
           "$RUNNER_TEMP/verify/bin/pip" install --no-index dist/property_scout-2.2.0-py3-none-any.whl
           cd "$RUNNER_TEMP"
           verify/bin/python -I -c 'from importlib.metadata import version; assert version("property-scout") == "2.2.0"'
           verify/bin/property-scout doctor
           cd "$GITHUB_WORKSPACE/dist"
-          sha256sum *.whl *.tar.gz benchmark.html extended-replay-2.1.json release-notes.md > SHA256SUMS
+          sha256sum *.whl *.tar.gz benchmark.html extended-replay-2.1.json adoption-2.2.json evaluation-2.2.json release-notes.md > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: property-scout-2.2.0
@@ -70,4 +72,4 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           gh release create v2.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title 'Property Scout 2.2.0' --notes-file release-notes.md \
-            property_scout-2.2.0-py3-none-any.whl property_scout-2.2.0.tar.gz benchmark.html extended-replay-2.1.json release-notes.md SHA256SUMS
+            property_scout-2.2.0-py3-none-any.whl property_scout-2.2.0.tar.gz benchmark.html extended-replay-2.1.json adoption-2.2.json evaluation-2.2.json release-notes.md SHA256SUMS

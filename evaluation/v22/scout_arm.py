@@ -49,7 +49,8 @@ def decision(result, packet):
     row = dict(model=result["model"], claim=result["id"], status=status, complete=complete,
                state_count=states, trigger_hits=hits, source_sha256=result["graph_sha256"],
                evidence_sha256=result["evidence_sha256"], witness=witness,
-               tool_status=tool_status, tool_reasons=reasons, engine_verdict=verdict)
+               tool_status=tool_status, tool_reasons=reasons, engine_verdict=verdict,
+               tool_review_required=result["review_required"])
     return row, replayed
 
 
@@ -76,4 +77,5 @@ def review(output, fixture_root):
     return dict(decisions=decisions, model_checkpoints=checkpoints,
                 programmed_model_rereads=checkpoints, control_witness_replays=replays,
                 tool_human_gates_open=dict(human_open), tool_other_gates_open=dict(automated_open),
+                tool_supplemental_reviews_open=sum(r["tool_review_required"] for r in decisions),
                 tool_identities=engines)

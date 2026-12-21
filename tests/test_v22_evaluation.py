@@ -52,9 +52,11 @@ class LocalEvaluation(unittest.TestCase):
         packet = fixtures.load(self.frozen / "scheduler-idle-only.json")
         evidence = dict(state_count=1, hits={"settled": 1}, result=dict(verdict="Verified"))
         result = dict(model="scheduler-idle-only", id=fixtures.CLAIM, first=evidence, repeat=evidence,
-                      status="incomplete", reasons=["constant-observable"], graph_sha256=fixtures.fingerprint(packet), evidence_sha256="example")
+                      status="incomplete", reasons=["constant-observable"], review_required=True,
+                      graph_sha256=fixtures.fingerprint(packet), evidence_sha256="example")
         row, replays = scout_arm.decision(result, packet)
         self.assertEqual((row["status"], row["tool_status"], replays), ("unexercised", "incomplete", 0))
+        self.assertTrue(row["tool_review_required"])
         result["reasons"].append("repeat-disagreement")
         row, _ = scout_arm.decision(result, packet)
         self.assertFalse(row["complete"])

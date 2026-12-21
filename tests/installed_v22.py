@@ -37,6 +37,11 @@ def run(exe, manifest):
         assert {r["id"]: r["status"] for r in result["checks"]["results"]} == expected
         assert all("first" in r and "repeat" in r for r in result["checks"]["results"])
         assert result["checks"]["request"]["checks"] == items
+        assert all(r["review_required"] is True for r in result["checks"]["results"])
+        assert {r["check"] for r in trial["review_queue"] if "check" in r} == expected.keys()
+        report = root / "review.html"
+        invoke("report", db, "-o", report)
+        assert "drain-recovery" in report.read_text(encoding="utf-8")
         # The normal requirements have the same outcome and review requirements.
         assert old["decisions"] == trial["decisions"]
         assert invoke("export", db, "--run-id", str(old["run_id"])) == previous

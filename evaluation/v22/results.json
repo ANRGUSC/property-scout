@@ -1,0 +1,1956 @@
+{
+  "answer_key": {
+    "document-changed": {
+      "source_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+      "state_count": 5,
+      "status": "failure",
+      "traps": [
+        "local-draft",
+        "local-only",
+        "pending"
+      ],
+      "trigger_hits": 4,
+      "witness": [
+        "edit",
+        "save",
+        "sync"
+      ]
+    },
+    "document-idle-only": {
+      "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+      "state_count": 1,
+      "status": "unexercised",
+      "traps": [],
+      "trigger_hits": 0,
+      "witness": null
+    },
+    "document-reference": {
+      "source_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+      "state_count": 3,
+      "status": "pass",
+      "traps": [],
+      "trigger_hits": 2,
+      "witness": null
+    },
+    "queue-changed": {
+      "source_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+      "state_count": 6,
+      "status": "failure",
+      "traps": [
+        "paused-two",
+        "stranded"
+      ],
+      "trigger_hits": 5,
+      "witness": [
+        "enqueue",
+        "enqueue",
+        "pause",
+        "resume"
+      ]
+    },
+    "queue-idle-only": {
+      "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+      "state_count": 1,
+      "status": "unexercised",
+      "traps": [],
+      "trigger_hits": 0,
+      "witness": null
+    },
+    "queue-reference": {
+      "source_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+      "state_count": 5,
+      "status": "pass",
+      "traps": [],
+      "trigger_hits": 4,
+      "witness": null
+    },
+    "scheduler-changed": {
+      "source_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+      "state_count": 4,
+      "status": "failure",
+      "traps": [
+        "held",
+        "queued",
+        "running"
+      ],
+      "trigger_hits": 3,
+      "witness": [
+        "enqueue",
+        "launch",
+        "finish"
+      ]
+    },
+    "scheduler-idle-only": {
+      "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+      "state_count": 1,
+      "status": "unexercised",
+      "traps": [],
+      "trigger_hits": 0,
+      "witness": null
+    },
+    "scheduler-reference": {
+      "source_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+      "state_count": 3,
+      "status": "pass",
+      "traps": [],
+      "trigger_hits": 2,
+      "witness": null
+    }
+  },
+  "checkout": "972048a96e83deab7b9653776c500302dae8ba81",
+  "commands": {
+    "worker": "python -m evaluation.v22.measure --worker ARM FIXTURES OUTPUT"
+  },
+  "cost_observations": {
+    "ai_cost": null,
+    "ai_requests": null,
+    "ai_tokens": null,
+    "authoring_seconds": null,
+    "human_review_seconds": null
+  },
+  "cpu_logical_available": 9,
+  "engines": {
+    "frontend_revision": "0f71a036a204efaf4f9470151e1e750e59e365b8",
+    "portable": "347826450668a68e393080254ace3fbe96993b09b0a72e12c41e04636cc682b0",
+    "stateright_tl_sha256": "8f81b90d6cd8330e28fc4e817e33793d8d867e99a5d37165258df75fc191585c"
+  },
+  "fixture_files": {
+    "document-changed-checks.json": "0e5dd4eb1bcc166d74f0ff976c35f16cbe17db9c74ecc7867c3edbf0b18a6d35",
+    "document-changed.json": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+    "document-idle-only-checks.json": "306876ad6dc61634094c9e886b42b3fd89441571cc6bf8f276732acb3169164a",
+    "document-idle-only.json": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+    "document-reference-checks.json": "d6c34cc01bccb9438d47c97e755e7bbeb80d11539309b2ce9c446d63c0673b5e",
+    "document-reference.json": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+    "manifest.json": "783db9d3cb3ad942886d9f2078698eaae7b8844360b7d494a24fcf41012ae042",
+    "queue-changed-checks.json": "9604dcaa531fdea1c6fbcc412eab77595776cc98f56c45dda3440051b6018803",
+    "queue-changed.json": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+    "queue-idle-only-checks.json": "dbfcfbf58564a9a9ff8f851555d9791f0ea10a7f13bb941d562b539cd10f6b48",
+    "queue-idle-only.json": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+    "queue-reference-checks.json": "a26cd37fa4afdb0d0e39cb4df6acfcc7ad8705e4fb69e033788ec92587280a39",
+    "queue-reference.json": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+    "scheduler-changed-checks.json": "3ecb2ae1971a32b0351ab2554491b21c90b5d676a45a9d7f09d04f0ab2001f52",
+    "scheduler-changed.json": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+    "scheduler-idle-only-checks.json": "3fa0c3d612cd4fa99dcdea4fed4132ed04e12235150b5ff12dcb22d7d00fc5b1",
+    "scheduler-idle-only.json": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+    "scheduler-reference-checks.json": "9a5187c80c1ba2ecbefd81eddee1159ed1176f3c743a59d6014d0694077669b5",
+    "scheduler-reference.json": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034"
+  },
+  "limits": {
+    "product_nodes": 100000,
+    "seconds": 30
+  },
+  "observed_utc": "2026-12-21T20:08:35.302813+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "schema": "scout-v22-local-comparison/1",
+  "summary": {
+    "manual": {
+      "completed": 3,
+      "correct_dispositions_by_trial": [
+        {
+          "failure": 3,
+          "pass": 3,
+          "unexercised": 3
+        },
+        {
+          "failure": 3,
+          "pass": 3,
+          "unexercised": 3
+        },
+        {
+          "failure": 3,
+          "pass": 3,
+          "unexercised": 3
+        }
+      ],
+      "expected_dispositions": {
+        "failure": 3,
+        "pass": 3,
+        "unexercised": 3
+      },
+      "median_completed": {
+        "cpu_seconds": 0.072708,
+        "wall_seconds": 0.073035818
+      },
+      "points_by_trial": [
+        9,
+        9,
+        9
+      ],
+      "possible_per_trial": 9,
+      "trials": 3
+    },
+    "scout": {
+      "completed": 3,
+      "correct_dispositions_by_trial": [
+        {
+          "failure": 3,
+          "pass": 3,
+          "unexercised": 3
+        },
+        {
+          "failure": 3,
+          "pass": 3,
+          "unexercised": 3
+        },
+        {
+          "failure": 3,
+          "pass": 3,
+          "unexercised": 3
+        }
+      ],
+      "expected_dispositions": {
+        "failure": 3,
+        "pass": 3,
+        "unexercised": 3
+      },
+      "median_completed": {
+        "cpu_seconds": 0.16573899999999997,
+        "wall_seconds": 0.165277642
+      },
+      "points_by_trial": [
+        9,
+        9,
+        9
+      ],
+      "possible_per_trial": 9,
+      "trials": 3
+    }
+  },
+  "trials": [
+    {
+      "arm": "scout",
+      "cpu_seconds": 0.171762,
+      "exit_code": 0,
+      "observations": {
+        "common_review_items_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "control_witness_replays": 6,
+        "decisions": [
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "model": "scheduler-reference",
+            "source_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "state_count": 3,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "model": "scheduler-changed",
+            "source_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "state_count": 4,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 3,
+            "witness": [
+              "enqueue"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "scheduler-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "model": "queue-reference",
+            "source_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "state_count": 5,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 4,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "model": "queue-changed",
+            "source_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "state_count": 6,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 5,
+            "witness": [
+              "enqueue",
+              "enqueue",
+              "pause"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "queue-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "model": "document-reference",
+            "source_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "state_count": 3,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "model": "document-changed",
+            "source_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "state_count": 5,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 4,
+            "witness": [
+              "edit",
+              "save"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "document-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          }
+        ],
+        "explicit_reviewer_decisions": 0,
+        "model_checkpoints": 9,
+        "programmed_model_rereads": 9,
+        "tool_human_gates_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "tool_identities": [
+          {
+            "checker_sha256": "8f81b90d6cd8330e28fc4e817e33793d8d867e99a5d37165258df75fc191585c",
+            "frontend": {
+              "evidence.py": "8b65ed17be3ed5d98d6e9f58c997529987563a67e470dc1e20a2370a536534a9"
+            }
+          }
+        ],
+        "tool_other_gates_open": {
+          "backend_agreement": 9,
+          "reachability": 3
+        },
+        "tool_supplemental_reviews_open": 9
+      },
+      "pair": 1,
+      "score": {
+        "points": 9,
+        "possible": 9,
+        "rows": [
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "scheduler-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "scheduler-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "scheduler-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "queue-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "queue-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "queue-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "document-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "document-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "document-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          }
+        ],
+        "unexpected_rows": 0
+      },
+      "system_cpu_seconds": 0.052426999999999994,
+      "user_cpu_seconds": 0.119335,
+      "wall_seconds": 0.167464542
+    },
+    {
+      "arm": "manual",
+      "cpu_seconds": 0.072708,
+      "exit_code": 0,
+      "observations": {
+        "common_review_items_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "control_witness_replays": 3,
+        "decisions": [
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-reference",
+            "paths": {
+              "idle": [],
+              "queued": [
+                "enqueue"
+              ],
+              "running": [
+                "enqueue",
+                "launch"
+              ]
+            },
+            "source_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "state_count": 3,
+            "status": "pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-changed",
+            "paths": {
+              "held": [
+                "enqueue",
+                "launch",
+                "finish"
+              ],
+              "idle": [],
+              "queued": [
+                "enqueue"
+              ],
+              "running": [
+                "enqueue",
+                "launch"
+              ]
+            },
+            "source_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "state_count": 4,
+            "status": "failure",
+            "trigger_hits": 3,
+            "witness": [
+              "enqueue"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-idle-only",
+            "paths": {
+              "idle": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-reference",
+            "paths": {
+              "empty": [],
+              "one": [
+                "enqueue"
+              ],
+              "paused-one": [
+                "enqueue",
+                "pause"
+              ],
+              "paused-two": [
+                "enqueue",
+                "enqueue",
+                "pause"
+              ],
+              "two": [
+                "enqueue",
+                "enqueue"
+              ]
+            },
+            "source_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "state_count": 5,
+            "status": "pass",
+            "trigger_hits": 4,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-changed",
+            "paths": {
+              "empty": [],
+              "one": [
+                "enqueue"
+              ],
+              "paused-one": [
+                "enqueue",
+                "pause"
+              ],
+              "paused-two": [
+                "enqueue",
+                "enqueue",
+                "pause"
+              ],
+              "stranded": [
+                "enqueue",
+                "enqueue",
+                "pause",
+                "resume"
+              ],
+              "two": [
+                "enqueue",
+                "enqueue"
+              ]
+            },
+            "source_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "state_count": 6,
+            "status": "failure",
+            "trigger_hits": 5,
+            "witness": [
+              "enqueue",
+              "enqueue",
+              "pause"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-idle-only",
+            "paths": {
+              "empty": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-reference",
+            "paths": {
+              "editing": [
+                "edit"
+              ],
+              "pending": [
+                "edit",
+                "save"
+              ],
+              "synced": []
+            },
+            "source_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "state_count": 3,
+            "status": "pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-changed",
+            "paths": {
+              "editing": [
+                "edit"
+              ],
+              "local-draft": [
+                "edit",
+                "save",
+                "sync",
+                "edit"
+              ],
+              "local-only": [
+                "edit",
+                "save",
+                "sync"
+              ],
+              "pending": [
+                "edit",
+                "save"
+              ],
+              "synced": []
+            },
+            "source_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "state_count": 5,
+            "status": "failure",
+            "trigger_hits": 4,
+            "witness": [
+              "edit",
+              "save"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-idle-only",
+            "paths": {
+              "synced": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          }
+        ],
+        "explicit_reviewer_decisions": 0,
+        "model_checkpoints": 9,
+        "programmed_model_rereads": 9
+      },
+      "pair": 1,
+      "score": {
+        "points": 9,
+        "possible": 9,
+        "rows": [
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "scheduler-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "scheduler-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "scheduler-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "queue-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "queue-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "queue-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "document-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "document-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "document-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          }
+        ],
+        "unexpected_rows": 0
+      },
+      "system_cpu_seconds": 0.012242999999999997,
+      "user_cpu_seconds": 0.06046499999999999,
+      "wall_seconds": 0.073035818
+    },
+    {
+      "arm": "manual",
+      "cpu_seconds": 0.075159,
+      "exit_code": 0,
+      "observations": {
+        "common_review_items_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "control_witness_replays": 3,
+        "decisions": [
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-reference",
+            "paths": {
+              "idle": [],
+              "queued": [
+                "enqueue"
+              ],
+              "running": [
+                "enqueue",
+                "launch"
+              ]
+            },
+            "source_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "state_count": 3,
+            "status": "pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-changed",
+            "paths": {
+              "held": [
+                "enqueue",
+                "launch",
+                "finish"
+              ],
+              "idle": [],
+              "queued": [
+                "enqueue"
+              ],
+              "running": [
+                "enqueue",
+                "launch"
+              ]
+            },
+            "source_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "state_count": 4,
+            "status": "failure",
+            "trigger_hits": 3,
+            "witness": [
+              "enqueue"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-idle-only",
+            "paths": {
+              "idle": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-reference",
+            "paths": {
+              "empty": [],
+              "one": [
+                "enqueue"
+              ],
+              "paused-one": [
+                "enqueue",
+                "pause"
+              ],
+              "paused-two": [
+                "enqueue",
+                "enqueue",
+                "pause"
+              ],
+              "two": [
+                "enqueue",
+                "enqueue"
+              ]
+            },
+            "source_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "state_count": 5,
+            "status": "pass",
+            "trigger_hits": 4,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-changed",
+            "paths": {
+              "empty": [],
+              "one": [
+                "enqueue"
+              ],
+              "paused-one": [
+                "enqueue",
+                "pause"
+              ],
+              "paused-two": [
+                "enqueue",
+                "enqueue",
+                "pause"
+              ],
+              "stranded": [
+                "enqueue",
+                "enqueue",
+                "pause",
+                "resume"
+              ],
+              "two": [
+                "enqueue",
+                "enqueue"
+              ]
+            },
+            "source_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "state_count": 6,
+            "status": "failure",
+            "trigger_hits": 5,
+            "witness": [
+              "enqueue",
+              "enqueue",
+              "pause"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-idle-only",
+            "paths": {
+              "empty": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-reference",
+            "paths": {
+              "editing": [
+                "edit"
+              ],
+              "pending": [
+                "edit",
+                "save"
+              ],
+              "synced": []
+            },
+            "source_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "state_count": 3,
+            "status": "pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-changed",
+            "paths": {
+              "editing": [
+                "edit"
+              ],
+              "local-draft": [
+                "edit",
+                "save",
+                "sync",
+                "edit"
+              ],
+              "local-only": [
+                "edit",
+                "save",
+                "sync"
+              ],
+              "pending": [
+                "edit",
+                "save"
+              ],
+              "synced": []
+            },
+            "source_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "state_count": 5,
+            "status": "failure",
+            "trigger_hits": 4,
+            "witness": [
+              "edit",
+              "save"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-idle-only",
+            "paths": {
+              "synced": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          }
+        ],
+        "explicit_reviewer_decisions": 0,
+        "model_checkpoints": 9,
+        "programmed_model_rereads": 9
+      },
+      "pair": 2,
+      "score": {
+        "points": 9,
+        "possible": 9,
+        "rows": [
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "scheduler-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "scheduler-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "scheduler-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "queue-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "queue-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "queue-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "document-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "document-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "document-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          }
+        ],
+        "unexpected_rows": 0
+      },
+      "system_cpu_seconds": 0.012514999999999998,
+      "user_cpu_seconds": 0.062644,
+      "wall_seconds": 0.075420411
+    },
+    {
+      "arm": "scout",
+      "cpu_seconds": 0.164102,
+      "exit_code": 0,
+      "observations": {
+        "common_review_items_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "control_witness_replays": 6,
+        "decisions": [
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "model": "scheduler-reference",
+            "source_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "state_count": 3,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "model": "scheduler-changed",
+            "source_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "state_count": 4,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 3,
+            "witness": [
+              "enqueue"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "scheduler-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "model": "queue-reference",
+            "source_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "state_count": 5,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 4,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "model": "queue-changed",
+            "source_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "state_count": 6,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 5,
+            "witness": [
+              "enqueue",
+              "enqueue",
+              "pause"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "queue-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "model": "document-reference",
+            "source_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "state_count": 3,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "model": "document-changed",
+            "source_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "state_count": 5,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 4,
+            "witness": [
+              "edit",
+              "save"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "document-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          }
+        ],
+        "explicit_reviewer_decisions": 0,
+        "model_checkpoints": 9,
+        "programmed_model_rereads": 9,
+        "tool_human_gates_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "tool_identities": [
+          {
+            "checker_sha256": "8f81b90d6cd8330e28fc4e817e33793d8d867e99a5d37165258df75fc191585c",
+            "frontend": {
+              "evidence.py": "8b65ed17be3ed5d98d6e9f58c997529987563a67e470dc1e20a2370a536534a9"
+            }
+          }
+        ],
+        "tool_other_gates_open": {
+          "backend_agreement": 9,
+          "reachability": 3
+        },
+        "tool_supplemental_reviews_open": 9
+      },
+      "pair": 2,
+      "score": {
+        "points": 9,
+        "possible": 9,
+        "rows": [
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "scheduler-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "scheduler-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "scheduler-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "queue-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "queue-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "queue-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "document-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "document-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "document-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          }
+        ],
+        "unexpected_rows": 0
+      },
+      "system_cpu_seconds": 0.03853100000000001,
+      "user_cpu_seconds": 0.125571,
+      "wall_seconds": 0.165277642
+    },
+    {
+      "arm": "scout",
+      "cpu_seconds": 0.16573899999999997,
+      "exit_code": 0,
+      "observations": {
+        "common_review_items_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "control_witness_replays": 6,
+        "decisions": [
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "model": "scheduler-reference",
+            "source_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "state_count": 3,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "model": "scheduler-changed",
+            "source_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "state_count": 4,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 3,
+            "witness": [
+              "enqueue"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "scheduler-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "model": "queue-reference",
+            "source_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "state_count": 5,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 4,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "model": "queue-changed",
+            "source_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "state_count": 6,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 5,
+            "witness": [
+              "enqueue",
+              "enqueue",
+              "pause"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "queue-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "model": "document-reference",
+            "source_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "state_count": 3,
+            "status": "pass",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "observed-pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Violated",
+            "evidence_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "model": "document-changed",
+            "source_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "state_count": 5,
+            "status": "failure",
+            "tool_reasons": [],
+            "tool_review_required": true,
+            "tool_status": "violation-observed",
+            "trigger_hits": 4,
+            "witness": [
+              "edit",
+              "save"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "engine_verdict": "Verified",
+            "evidence_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "model": "document-idle-only",
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "tool_reasons": [
+              "constant-observable"
+            ],
+            "tool_review_required": true,
+            "tool_status": "incomplete",
+            "trigger_hits": 0,
+            "witness": null
+          }
+        ],
+        "explicit_reviewer_decisions": 0,
+        "model_checkpoints": 9,
+        "programmed_model_rereads": 9,
+        "tool_human_gates_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "tool_identities": [
+          {
+            "checker_sha256": "8f81b90d6cd8330e28fc4e817e33793d8d867e99a5d37165258df75fc191585c",
+            "frontend": {
+              "evidence.py": "8b65ed17be3ed5d98d6e9f58c997529987563a67e470dc1e20a2370a536534a9"
+            }
+          }
+        ],
+        "tool_other_gates_open": {
+          "backend_agreement": 9,
+          "reachability": 3
+        },
+        "tool_supplemental_reviews_open": 9
+      },
+      "pair": 3,
+      "score": {
+        "points": 9,
+        "possible": 9,
+        "rows": [
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "scheduler-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "scheduler-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "scheduler-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "queue-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "queue-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "queue-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "document-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "document-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "document-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          }
+        ],
+        "unexpected_rows": 0
+      },
+      "system_cpu_seconds": 0.05831399999999999,
+      "user_cpu_seconds": 0.10742499999999999,
+      "wall_seconds": 0.163095564
+    },
+    {
+      "arm": "manual",
+      "cpu_seconds": 0.05415899999999996,
+      "exit_code": 0,
+      "observations": {
+        "common_review_items_open": {
+          "assumptions": 9,
+          "fidelity": 9,
+          "negative_control": 9
+        },
+        "control_witness_replays": 3,
+        "decisions": [
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-reference",
+            "paths": {
+              "idle": [],
+              "queued": [
+                "enqueue"
+              ],
+              "running": [
+                "enqueue",
+                "launch"
+              ]
+            },
+            "source_sha256": "edaacb1cc7b7fb7528e5e38ed1a018a2d26201c1831b1d9779c1d76bd59cf034",
+            "state_count": 3,
+            "status": "pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-changed",
+            "paths": {
+              "held": [
+                "enqueue",
+                "launch",
+                "finish"
+              ],
+              "idle": [],
+              "queued": [
+                "enqueue"
+              ],
+              "running": [
+                "enqueue",
+                "launch"
+              ]
+            },
+            "source_sha256": "905835d641d6321c25a6cc4e796010207823c3e44e63ea1d763879708812ffc4",
+            "state_count": 4,
+            "status": "failure",
+            "trigger_hits": 3,
+            "witness": [
+              "enqueue"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "scheduler-idle-only",
+            "paths": {
+              "idle": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-reference",
+            "paths": {
+              "empty": [],
+              "one": [
+                "enqueue"
+              ],
+              "paused-one": [
+                "enqueue",
+                "pause"
+              ],
+              "paused-two": [
+                "enqueue",
+                "enqueue",
+                "pause"
+              ],
+              "two": [
+                "enqueue",
+                "enqueue"
+              ]
+            },
+            "source_sha256": "32c3266b68260b3b756bb89a0452ddfc39f79148bf03c25204f74e6f6ec19bae",
+            "state_count": 5,
+            "status": "pass",
+            "trigger_hits": 4,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-changed",
+            "paths": {
+              "empty": [],
+              "one": [
+                "enqueue"
+              ],
+              "paused-one": [
+                "enqueue",
+                "pause"
+              ],
+              "paused-two": [
+                "enqueue",
+                "enqueue",
+                "pause"
+              ],
+              "stranded": [
+                "enqueue",
+                "enqueue",
+                "pause",
+                "resume"
+              ],
+              "two": [
+                "enqueue",
+                "enqueue"
+              ]
+            },
+            "source_sha256": "1c18c8c2322ed4c9702531996a818a97cb78a4fe746a7ef734e1ee86cff1dd69",
+            "state_count": 6,
+            "status": "failure",
+            "trigger_hits": 5,
+            "witness": [
+              "enqueue",
+              "enqueue",
+              "pause"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "queue-idle-only",
+            "paths": {
+              "empty": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-reference",
+            "paths": {
+              "editing": [
+                "edit"
+              ],
+              "pending": [
+                "edit",
+                "save"
+              ],
+              "synced": []
+            },
+            "source_sha256": "a3a0001bb83120e427c8737125b478c2c76eff8e3567e245604138845ba0a419",
+            "state_count": 3,
+            "status": "pass",
+            "trigger_hits": 2,
+            "witness": null
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-changed",
+            "paths": {
+              "editing": [
+                "edit"
+              ],
+              "local-draft": [
+                "edit",
+                "save",
+                "sync",
+                "edit"
+              ],
+              "local-only": [
+                "edit",
+                "save",
+                "sync"
+              ],
+              "pending": [
+                "edit",
+                "save"
+              ],
+              "synced": []
+            },
+            "source_sha256": "8989ce9e0cfe3a8c13de7b3a08684b2a4a3d01f110c99d550a8aba9abd0397a7",
+            "state_count": 5,
+            "status": "failure",
+            "trigger_hits": 4,
+            "witness": [
+              "edit",
+              "save"
+            ]
+          },
+          {
+            "claim": "settled-reachable",
+            "complete": true,
+            "model": "document-idle-only",
+            "paths": {
+              "synced": []
+            },
+            "source_sha256": "a20cceaee0741b9aba08ce53a1ba5f2e97f148d2e9922c807e0a29f65ce13b61",
+            "state_count": 1,
+            "status": "unexercised",
+            "trigger_hits": 0,
+            "witness": null
+          }
+        ],
+        "explicit_reviewer_decisions": 0,
+        "model_checkpoints": 9,
+        "programmed_model_rereads": 9
+      },
+      "pair": 3,
+      "score": {
+        "points": 9,
+        "possible": 9,
+        "rows": [
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "scheduler-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "scheduler-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "scheduler-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "queue-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "queue-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "queue-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "pass",
+            "model": "document-reference",
+            "observed": "pass",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "failure",
+            "model": "document-changed",
+            "observed": "failure",
+            "point": 1,
+            "reason": ""
+          },
+          {
+            "claim": "settled-reachable",
+            "expected": "unexercised",
+            "model": "document-idle-only",
+            "observed": "unexercised",
+            "point": 1,
+            "reason": ""
+          }
+        ],
+        "unexpected_rows": 0
+      },
+      "system_cpu_seconds": 0.011739,
+      "user_cpu_seconds": 0.04241999999999996,
+      "wall_seconds": 0.054346442
+    }
+  ]
+}
