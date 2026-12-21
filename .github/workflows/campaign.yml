@@ -28,6 +28,11 @@ jobs:
         run: |
           export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
           python -m unittest discover -s tests -v
+          python -m evaluation.conformance
+          python -m evaluation.coverage_study --native > "$RUNNER_TEMP/occurrence-study.json"
+          python -m examples.lru_cache.build "$RUNNER_TEMP/cache"
+          python -m scout campaign "$RUNNER_TEMP/cache/campaign.json" --model lru --model fifo --coverage --cross-check -o "$RUNNER_TEMP/cache/ledger.json"
+          python -m examples.lru_cache.replay "$RUNNER_TEMP/cache/ledger.json"
           python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
       - name: Verify the installed CLI outside the checkout
         shell: bash
@@ -36,6 +41,10 @@ jobs:
           python -m venv "$RUNNER_TEMP/scout-env"
           "$RUNNER_TEMP/scout-env/bin/pip" install --no-index "$RUNNER_TEMP/wheels/"*.whl
           cd "$RUNNER_TEMP"
+          for backend in "" "--dual"; do
+            "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_project.py" \
+              "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json" $backend
+          done
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_campaign.py" \
             "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/evaluation/requirements/compare.py"
