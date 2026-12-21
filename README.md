@@ -2,7 +2,7 @@
 
 Check a stated requirement against a finite model, replay the counterexample and
 decide what to check next. The **v2 campaign workflow** keeps a local history
-of model revisions, requirements and evidence. **2.1.0** supports
+of model revisions, requirements and evidence. **2.2.0** supports
 bounded verification of explicitly approved finite models. See the
 [release evidence and limits](docs/release.md).
 

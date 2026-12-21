@@ -34,7 +34,7 @@ jobs:
           path: prior
       - uses: actions/checkout@v4
         with:
-          ref: 902f1c6f3e26fb318b80486f1ec88d8bc5ad1da2
+          ref: 0dd34d3953189eb7a0c0a39e8514c02642111acc
           path: stable
       - name: Install wheel offline and test outside the checkout
         shell: python
@@ -59,7 +59,7 @@ jobs:
                   return json.loads(subprocess.check_output(
                       [*command, *args], cwd=root / 'prior' if prior else tmp, timeout=90))
 
-              # Continue a real 2.0.0 portable checkpoint with the installed 2.1 CLI.
+              # Continue a real 2.1.0 portable checkpoint with the installed 2.2 CLI.
               active = pathlib.Path(tmp) / 'active.db'
               def stable(*args):
                   return subprocess.check_output([python, '-m', 'scout', *args], cwd=root / 'stable')

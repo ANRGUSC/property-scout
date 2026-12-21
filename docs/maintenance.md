@@ -1,6 +1,6 @@
 # Install, diagnose and recover Property Scout
 
-Property Scout 2.1.0 supports Python 3.11 or newer.
+Property Scout 2.2.0 supports Python 3.11 or newer.
 The portable checker uses the Python standard library. From a checkout, build
 the source distribution and its wheel, then install the wheel in a fresh
 environment. These shell examples use POSIX paths.
@@ -11,7 +11,7 @@ build/tools/bin/python -m pip install build twine
 build/tools/bin/python -m build
 build/tools/bin/python -m twine check --strict dist/*
 python -m venv .venv
-.venv/bin/python -m pip install --no-index dist/property_scout-2.1.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index dist/property_scout-2.2.0-py3-none-any.whl
 .venv/bin/python -m pip check
 . .venv/bin/activate
 property-scout doctor
@@ -21,6 +21,13 @@ On Windows, use the executables in each environment's `Scripts` directory.
 The distribution workflow tests clean installs outside the checkout on Linux,
 macOS and Windows, including migration from the CLI at commit
 `2ac67c9e5fae06c3ebf16d131f1372cbd843532d`.
+
+## Upgrading from 2.1.0
+
+Back up your database before upgrading. The existing portable requirements
+workflow retains its command meanings. The distribution test builds the wheel,
+resumes a 2.1.0 checkpoint, and checks the old run history after migration.
+The pinned native engine is still Frontends v0.4.0.
 
 ## Upgrading from 2.0.0
 
