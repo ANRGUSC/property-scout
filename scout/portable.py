@@ -10,7 +10,7 @@ class _Abstain(Exception):
     pass
 
 
-def _compile(formula, atoms):
+def _compile(formula, atoms, fair):
     """Assign bottom-up IDs. A negative ID asks for the negated subformula."""
     nodes = [None]
     ids = {}
@@ -36,10 +36,28 @@ def _compile(formula, atoms):
         nodes.append(node)
         return ids[f]
 
-    return nodes, visit(formula)
+    # Encode fairness as an antecedent for each assumption. Enabledness
+    # has its own node type, so no user-supplied atom can shadow this fact.
+    def emit(*node):
+        nodes.append(node)
+        return len(nodes) - 1
+
+    root = visit(formula)
+    for step, strong in fair:
+        if atoms.get(step) != "step" or type(strong) is not bool:
+            raise ValueError("fairness requires a step atom and boolean strength")
+        enabled = emit("enabled", step)
+        if strong:
+            premise = emit("always", emit("eventually", enabled))
+        else:
+            premise = emit("eventually", emit("always", enabled))
+        recurring = emit("always", emit("eventually", visit(step)))
+        assumption = emit("implies", premise, recurring)
+        root = emit("implies", assumption, root)
+    return nodes, root
 
 
-def _successors(nodes, pending, truth, cursor, budget):
+def _successors(nodes, pending, truth, enabled, cursor, budget):
     """One tableau step. Each branch is a conjunction now and at the next step.
 
     Expand parents first, so all references to a child at this position are
@@ -65,8 +83,9 @@ def _successors(nodes, pending, truth, cursor, budget):
         rest = now - {term}
         positive = term > 0
         op, a, *args = nodes[abs(term)]
-        if op == "atom":
-            if (a in truth) == positive:
+        if op in ("atom", "enabled"):
+            facts = truth if op == "atom" else enabled
+            if (a in facts) == positive:
                 work.append((rest, future, delayed))
             continue
         if not positive:
@@ -205,8 +224,8 @@ def _actions(graph, state):
         yield dict(slot=-1, action="", to=state), truth
 
 
-def _ltl(graph, formula, budget):
-    nodes, root = _compile(formula, graph["atoms"])
+def _ltl(graph, formula, fair, budget):
+    nodes, root = _compile(formula, graph["atoms"], fair)
     # Reachable part of the graph x negated-formula Büchi product.
     states, edges, parents = [], [], []
     index = {}
@@ -225,8 +244,12 @@ def _ltl(graph, formula, budget):
     # The list grows in BFS order. Each product node gets one predecessor.
     for src, (state, pending, cursor) in enumerate(states):
         budget.check()
+        enabled = set()
+        if fair:
+            for action in graph["rows"][state]["actions"]:
+                enabled.update(action["truth"])
         for hop, truth in _actions(graph, state):
-            successors = _successors(nodes, pending, truth, cursor, budget)
+            successors = _successors(nodes, pending, truth, enabled, cursor, budget)
             for future, target, accepting in successors:
                 budget.edge()
                 dst = add((hop["to"], future, target), (src, hop))
@@ -286,7 +309,7 @@ def _recover(graph, goal, budget):
 
 
 def run(g, jobs, limit=100000, seconds=90, *, kind="ltl"):
-    """Check universal LTL without fairness or AG EF goal on an explicit graph."""
+    """Check universal LTL with optional action fairness or AG EF goal on an explicit graph."""
     if limit < 1 or seconds <= 0:
         raise ValueError("positive model resource limits required")
     deadline = monotonic() + seconds
@@ -297,11 +320,11 @@ def run(g, jobs, limit=100000, seconds=90, *, kind="ltl"):
         budget = _Budget(limit, deadline)
         try:
             budget.check()
-            if fair:
-                raise _Abstain("portable checker does not support fairness")
             if kind == "ltl":
-                trace = _ltl(g, formula, budget)
+                trace = _ltl(g, formula, fair, budget)
             elif kind == "recover":
+                if fair:
+                    raise _Abstain("recover does not accept fairness assumptions")
                 trace = _recover(g, formula, budget)
             else:
                 raise _Abstain(f"unsupported query kind: {kind}")

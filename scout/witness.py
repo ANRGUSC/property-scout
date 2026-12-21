@@ -97,7 +97,8 @@ def _evaluate(atoms, formula, path, loop):
     n = len(path)
 
     def evaluate(f, depth=0):
-        if depth > 48:
+        # Coverage replaces one atom in a depth-48 claim with two extra levels.
+        if depth > 50:
             raise ValueError("maximum formula depth exceeded")
         if isinstance(f, str) and f in atoms:
             field = "state_truth" if atoms[f] == "state" else "step_truth"

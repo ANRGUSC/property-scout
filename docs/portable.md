@@ -15,8 +15,28 @@ position. A dead end repeats its final state forever without any events.
 The checker accepts Boolean `not`, `and`, `or`, `implies` and arbitrary nesting
 of `next`, `always`, `eventually`, `until` and `weak_until`. In `p until q`,
 q must eventually occur and p must hold strictly before the first q.
-`weak_until` also accepts an execution where p holds forever. Fairness
-assumptions currently yield `Inconclusive`.
+`weak_until` also accepts an execution where p holds forever.
+
+### Fairness
+
+A step predicate is enabled at a state if some real outgoing action has
+that predicate. Taking a synthetic stutter never counts as taking the step.
+For every selected fairness assumption the checker adds a premise to the
+claim, evaluated on the same execution.
+
+| Assumption | Premise required of a fair path |
+|---|---|
+| Weak | If the step is eventually continuously enabled, it occurs infinitely often. |
+| Strong | If the step is enabled infinitely often, it occurs infinitely often. |
+
+For example, if the scheduler repeatedly leaves and re-enters states where
+a task is enabled, only strong fairness forces it to run. The checker encodes
+these premises as `FG enabled → GF taken` and `GF enabled → GF taken`,
+respectively. Enabledness is an internal state observation derived from
+the actual outgoing steps. Ordinary trigger counts still measure graph
+exposure, which can differ from exposure on fair executions.
+
+### Recovery
 
 For `kind: recover`, the formula is a single state atom. The question is
 **AG EF goal**, whether each reachable state admits some path to the goal,

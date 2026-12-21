@@ -10,6 +10,8 @@ from pathlib import Path
 
 from .adapters import fingerprint, from_record
 from .engine import check_graph, run
+from . import coverage as sensitivity, portable
+from .witness import explain
 
 IDENT = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]{0,63}\Z")
 HASH = re.compile(r"[a-f0-9]{64}\Z")
@@ -163,22 +165,19 @@ def compare_models(cells):
                            model_equivalence="not established")
 
 
-def execute(path, approved, *, seconds=90, product_limit=100000):
+def plan(path, approved):
     """Check selected models; inputs are data, never commands or Python modules."""
     path = Path(path).resolve()
     m = read_local(path.parent, path.name)
     obj(m, ("schema", "component", "models", "requirements"))
     if m["schema"] != "scout-campaign/1":
         raise ValueError("unrecognized campaign schema")
-    component = string(m["component"])
+    string(m["component"])
     models = unique(m["models"], ("path", "sha256", "revision", "bounds"))
     requirements = unique(m["requirements"], ("reference", "statement", "formula"),
                           ("trigger", "fairness", "kind"))
     if not approved or len(set(approved)) != len(approved) or set(approved) - models.keys():
         raise ValueError("explicit, unique --model approval is required")
-    if seconds < 1 or product_limit < 1:
-        raise ValueError("positive model resource limits required")
-    cells = []
     planned = []
     for name in approved:
         spec = models[name]
@@ -223,16 +222,79 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
                 adequacy = "trigger-reached" if trigger is not None else "no-trigger-declared"
             checks.append((key, r, kind, (ast, tuple(sorted(fair))), exposure, adequacy))
         planned.append((name, spec, bounds, rev, g, checks))
+    return m, planned
+
+
+def review_queue(cells):
+    priorities = {"Violated": 0, "Inconclusive": 1, "Verified": 2}
+    queue = []
+    for c in sorted(cells, key=lambda c: priorities[c["status"]]):
+        reasons = []
+        if c["status"] == "Violated":
+            reasons.append("replay-counterexample")
+        elif c["status"] == "Inconclusive":
+            reasons.append("resolve-inconclusive")
+        elif c["adequacy"] in ("unexercised", "fair-execution-exposure-unchecked"):
+            reasons.append(c["adequacy"])
+        if c.get("cross_check", {}).get("status") == "Inconclusive":
+            reasons.append("cross-check-inconclusive")
+        outcome = c.get("coverage", {}).get("status")
+        if outcome in ("inconclusive", "vacuous"):
+            reasons.append("coverage-" + outcome)
+        queue.extend(dict(requirement=c["requirement"], model=c["model"], reason=reason)
+                     for reason in reasons)
+    return queue
+
+
+def portable_identity():
+    """Fingerprint the Python checker source, independent of its install path."""
+    return hashlib.sha256(Path(portable.__file__).read_bytes()).hexdigest()
+
+
+def independent_result(g, kind, job, primary, secondary, digest):
+    verdict = secondary["verdict"]
+    if verdict != primary["verdict"] and "Inconclusive" not in (verdict, primary["verdict"]):
+        raise ValueError("native and portable verdicts disagree")
+    if verdict == "Violated":
+        explain(g, job, secondary, kind=kind)
+    return dict(backend="portable", engine_sha256=digest, status=verdict,
+                **{k: secondary[k] for k in ("reason", "trace") if k in secondary})
+
+
+def execute(path, approved, *, seconds=90, product_limit=100000,
+            backend="native", cross_check=False, coverage=False):
+    """Check a fully validated plan. Never fall back to a different checker."""
+    if backend not in ("native", "portable") or (cross_check and backend != "native"):
+        raise ValueError("select native for independent --cross-check")
+    if any(type(x) is not int or x <= 0 for x in (seconds, product_limit)):
+        raise ValueError("positive model resource limits required")
+    m, planned = plan(path, approved)
     kinds = {check[2] for _, _, _, _, _, checks in planned for check in checks}
-    engines = {kind: engine_identity(kind) for kind in sorted(kinds)}
-    engine_sha = engines.get("ltl")
+    use_python = backend == "portable"
+    python_sha = portable_identity() if use_python or cross_check else None
+    engines = {k: python_sha if use_python else engine_identity(k) for k in sorted(kinds)}
+    labels = {k: "portable" if use_python else
+              "stateright" if k == "recover" else "stateright-tl" for k in kinds}
+
+    def check(graph, jobs, kind="ltl", *, independent=False):
+        if use_python or independent:
+            return portable.run(graph, jobs, limit=product_limit, seconds=seconds, kind=kind)
+        options = {} if kind == "ltl" else {"kind": kind, "backend": "stateright"}
+        return run(graph, jobs, limit=product_limit, seconds=seconds, **options)
+
+    cells = []
     for name, spec, bounds, rev, g, checks in planned:
-        answers = {}
-        for kind in ("ltl", "recover"):
+        graph_sha = fingerprint(g)
+        answers, second = {}, {}
+        for kind in sorted(kinds):
             jobs = [c[3] for c in checks if c[2] == kind]
-            if jobs:
-                options = {} if kind == "ltl" else {"kind": kind, "backend": "stateright"}
-                answers[kind] = run(g, jobs, limit=product_limit, seconds=seconds, **options)
+            answers[kind] = check(g, jobs, kind)
+            if cross_check:
+                second[kind] = check(g, jobs, kind, independent=True)
+        if coverage:
+            verified = [j for j, res in answers.get("ltl", {}).items()
+                        if res["verdict"] == "Verified"]
+            probes = sensitivity.measure(g, verified, check)
         for key, r, kind, job, exposure, adequacy in checks:
             res = answers[kind][job]
             if kind == "recover":
@@ -241,89 +303,38 @@ def execute(path, approved, *, seconds=90, product_limit=100000):
                 if res["verdict"] not in (expected, "Inconclusive"):
                     raise ValueError("engine disagreed with independent recoverability check")
                 res = dict(res, trap_states=traps)
-            cells.append(dict(requirement=key, model=name, reference=r["reference"],
-                              statement=r["statement"], requirement_sha256=fingerprint(r),
-                              backend="stateright" if kind == "recover" else "stateright-tl",
-                              revision=rev, bounds=bounds, termination_mode=g["mode"],
-                              evidence_sha256=spec["sha256"], graph_sha256=fingerprint(g),
-                              graph_states=len(g["rows"]), status=res["verdict"],
-                              exposure=exposure, adequacy=adequacy, result=res))
-    if any(engine_identity(k) != sha for k, sha in engines.items()):
+            cell = dict(requirement=key, model=name, reference=r["reference"],
+                        statement=r["statement"], requirement_sha256=fingerprint(r),
+                        kind=kind, formula=r["formula"], trigger=r.get("trigger"),
+                        fairness=r.get("fairness", []), backend=labels[kind],
+                        revision=rev, bounds=bounds, termination_mode=g["mode"],
+                        evidence_sha256=spec["sha256"], graph_sha256=graph_sha,
+                        graph_states=len(g["rows"]), status=res["verdict"],
+                        exposure=exposure, adequacy=adequacy, result=res)
+            if res["verdict"] == "Violated":
+                cell["trace"] = explain(g, job, res, kind=kind)
+            if cross_check:
+                cell["cross_check"] = independent_result(
+                    g, kind, job, res, second[kind][job], python_sha)
+            if coverage:
+                cell["coverage"] = (probes[job] if kind == "ltl" and res["verdict"] == "Verified"
+                                    else dict(status="not-applicable", probes=[]))
+            cells.append(cell)
+    if ((python_sha and python_sha != portable_identity()) or
+            (not use_python and any(engine_identity(k) != sha for k, sha in engines.items()))):
         raise ValueError("engine changed during the campaign")
-    priorities = {"Violated": 0, "Inconclusive": 1, "Verified": 2}
-    queue = [dict(requirement=c["requirement"], model=c["model"],
-                  reason="replay-counterexample" if c["status"] == "Violated"
-                  else "resolve-inconclusive" if c["status"] == "Inconclusive"
-                  else c["adequacy"])
-             for c in sorted(cells, key=lambda c: priorities[c["status"]])
-             if c["status"] != "Verified" or c["adequacy"] in
-             ("unexercised", "fair-execution-exposure-unchecked")]
-    return dict(schema="scout-campaign-result/1", component=component,
-                manifest_sha256=fingerprint(m), backend=({"ltl": "stateright-tl", "recover": "stateright"}[next(iter(kinds))]
-                         if len(kinds) == 1 else "mixed"),
-                engine_sha256=engine_sha, engines=engines,
+    return dict(schema="scout-campaign-result/1", component=m["component"],
+                manifest_sha256=fingerprint(m),
+                backend=next(iter(labels.values())) if len(set(labels.values())) == 1 else "mixed",
+                engine_sha256=engines.get("ltl"), engines=engines,
                 limits=dict(seconds_per_model_query_kind=seconds, product_nodes=product_limit),
-                cells=cells, comparisons=list(compare_models(cells)), review_queue=queue,
-                scope="Verdicts concern supplied finite graphs only; reachability is not "
-                      "trace coverage or evidence of source/harness fidelity.")
+                cells=cells, comparisons=list(compare_models(cells)), review_queue=review_queue(cells),
+                scope="Verdicts concern supplied finite graphs only. Reachability does not "
+                      "establish trace coverage or fidelity to the implementation.")
 
 
 def compare_ledgers(baseline, candidate):
-    """Compare explicitly reviewed campaign results without re-running engines.
+    """Compare recorded campaigns and recompute the revision review queue."""
+    from .campaign_diff import compare
 
-    Reports are trusted local evidence, not independently authenticated proofs.
-    A changed checker, claim, termination mode or scope blocks regression
-    attribution. The model producer revision and graph digest may change: that
-    is exactly the change this command is intended to review.
-    """
-    if any(r.get("schema") != "scout-campaign-result/1" for r in (baseline, candidate)):
-        raise ValueError("expected two campaign result ledgers")
-    if baseline["component"] != candidate["component"]:
-        raise ValueError("cannot diff different component scopes")
-
-    def index(report):
-        out = {}
-        for cell in report["cells"]:
-            key = (cell["model"], cell["requirement"])
-            if key in out:
-                raise ValueError("duplicate model/requirement pair in result")
-            out[key] = cell
-        return out
-
-    old, new = index(baseline), index(candidate)
-    stable_checker = all(baseline.get(k) == candidate.get(k) for k in
-                         ("backend", "engine_sha256", "engines", "limits"))
-    rows = []
-    for key in sorted(old.keys() | new.keys()):
-        a, b = old.get(key), new.get(key)
-        if a is None:
-            status = "added"
-        elif b is None:
-            status = "removed"
-        elif not stable_checker:
-            status = "checker-or-limits-changed"
-        elif any(k not in a or k not in b or a[k] != b[k] for k in
-                 ("requirement_sha256", "bounds", "termination_mode")):
-            status = "claim-or-model-scope-changed"
-        elif a["status"] != b["status"]:
-            if b["status"] == "Violated" and a["status"] == "Verified":
-                status = ("new-violation" if a["adequacy"] == "trigger-reached"
-                          else "new-violation-baseline-exposure-unconfirmed")
-            else:
-                status = "verdict-changed"
-        elif a["adequacy"] != b["adequacy"]:
-            status = "exposure-changed"
-        elif a["graph_sha256"] != b["graph_sha256"]:
-            status = "graph-changed-same-verdict"
-        elif a["revision"] != b["revision"] or a["evidence_sha256"] != b["evidence_sha256"]:
-            status = "provenance-changed-same-graph"
-        else:
-            status = "unchanged"
-        rows.append(dict(model=key[0], requirement=key[1], change=status,
-                         baseline_status=a["status"] if a else None,
-                         candidate_status=b["status"] if b else None))
-    return dict(schema="scout-campaign-diff/1", component=baseline["component"],
-                baseline_manifest=baseline["manifest_sha256"],
-                candidate_manifest=candidate["manifest_sha256"],
-                changes=rows,
-                scope="Compares recorded evidence; it does not establish implementation equivalence.")
+    return compare(baseline, candidate)

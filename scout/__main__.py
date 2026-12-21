@@ -10,7 +10,7 @@ from .contrast import rank, immutable
 from .compare import compare
 from .relations import infer, verify
 from .patterns import Query, render
-from .campaign import compare_ledgers, execute as execute_campaign
+from .campaign import compare_ledgers, execute as execute_campaign, without_duplicates
 
 
 def read(path):
@@ -90,6 +90,50 @@ def emit_python(r, ids):
     return "\n".join(out + ["    ]", ""])
 
 
+def run_campaign_command(a, parser):
+    from .campaign_report import render
+
+    def ledger(path):
+        raw = path.read_bytes()
+        if path.suffix == ".gz":
+            raw = gzip.decompress(raw)
+        return json.loads(raw, object_pairs_hook=without_duplicates)
+
+    inputs = [getattr(a, field) for field in ("manifest", "ledger", "baseline", "candidate")
+              if hasattr(a, field)]
+    outputs = [p.resolve() for p in (a.output, getattr(a, "html", None)) if p]
+    if len(set(outputs)) != len(outputs) or set(outputs).intersection(p.resolve() for p in inputs):
+        raise ValueError("choose separate input and output paths")
+
+    def html(path, data):
+        page = render(data)
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text(page, encoding="utf-8")
+
+    if a.task == "campaign-report":
+        return html(a.output, ledger(a.ledger))
+    if a.task == "campaign-audit":
+        from .audit import audit
+
+        summary = audit(a.manifest, ledger(a.ledger), a.model)
+        if a.output:
+            write(a.output, summary)
+        else:
+            print(json.dumps(summary, indent=2))
+        return
+    if a.task == "campaign-diff":
+        result = compare_ledgers(ledger(a.baseline), ledger(a.candidate))
+    else:
+        result = execute_campaign(a.manifest, a.model, seconds=a.seconds,
+                                  product_limit=a.product_limit, backend=a.backend,
+                                  cross_check=a.cross_check, coverage=a.coverage)
+        if a.html:
+            html(a.html, result)
+    write(a.output, result)
+    if a.fail_on_review and result["review_queue"]:
+        parser.exit(1, f"{a.task}: review required, see JSON report\n")
+
+
 def main():
     ap = argparse.ArgumentParser(prog="python -m scout")
     sub = ap.add_subparsers(dest="task", required=True)
@@ -97,6 +141,13 @@ def main():
     campaign.add_argument("manifest", type=Path)
     campaign.add_argument("--model", action="append", required=True)
     campaign.add_argument("-o", "--output", type=Path, required=True)
+    campaign.add_argument("--backend", choices=("native", "portable"), default="native",
+                          help="use portable for a Python-only check of scout/1 graphs")
+    campaign.add_argument("--cross-check", action="store_true",
+                          help="also check native primary verdicts using the portable checker")
+    campaign.add_argument("--coverage", action="store_true",
+                          help="test every atomic occurrence of verified LTL requirements")
+    campaign.add_argument("--html", type=Path, help="also write a standalone offline review")
     campaign.add_argument("--seconds", type=int, default=90)
     campaign.add_argument("--product-limit", type=int, default=100000)
     campaign.add_argument("--fail-on-review", action="store_true",
@@ -105,6 +156,15 @@ def main():
     ledger_diff.add_argument("baseline", type=Path)
     ledger_diff.add_argument("candidate", type=Path)
     ledger_diff.add_argument("-o", "--output", type=Path, required=True)
+    ledger_diff.add_argument("--fail-on-review", action="store_true")
+    report = sub.add_parser("campaign-report", help="Render an offline review from saved results")
+    report.add_argument("ledger", type=Path)
+    report.add_argument("-o", "--output", type=Path, required=True)
+    audit = sub.add_parser("campaign-audit", help="Replay saved witnesses against approved models")
+    audit.add_argument("manifest", type=Path)
+    audit.add_argument("ledger", type=Path)
+    audit.add_argument("--model", action="append", required=True)
+    audit.add_argument("-o", "--output", type=Path)
     lift = sub.add_parser(
         "lean",
         help="Prove discovered local relations against the pinned SDDE extraction",
@@ -159,21 +219,12 @@ def main():
             p.add_argument("--top", type=int, default=10)
         p.add_argument("-o", "--output", type=Path, required=True)
     a = ap.parse_args()
-    if a.task == "campaign-diff":
+    if a.task in ("campaign", "campaign-diff", "campaign-report", "campaign-audit"):
         try:
-            write(a.output, compare_ledgers(read(a.baseline), read(a.candidate)))
-        except (ValueError, TypeError, KeyError, OSError) as exc:
-            ap.exit(2, f"campaign-diff: {exc}\n")
-        return
-    if a.task == "campaign":
-        try:
-            report = execute_campaign(a.manifest, a.model, seconds=a.seconds,
-                                      product_limit=a.product_limit)
-        except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
-            ap.exit(2, f"campaign: {exc}\n")
-        write(a.output, report)
-        if a.fail_on_review and report["review_queue"]:
-            ap.exit(1, "campaign: review required; see JSON report\n")
+            run_campaign_command(a, ap)
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError, IndexError,
+                AttributeError, OverflowError, EOFError) as exc:
+            ap.exit(2, f"{a.task}: {exc}\n")
         return
     if a.task == "lean":
         from .lean import lift

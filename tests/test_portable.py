@@ -93,6 +93,33 @@ class Portable(unittest.TestCase):
         self.assertEqual(check(g, "p", kind="recover")["trace"], dict(start=2, prefix=[], cycle=[]))
         self.assertEqual(check(g, "p")["trace"]["start"], 2)
 
+    def test_fairness(self):
+        jobs = [(F("p"), fair) for fair in ((), (("q", False),), (("q", True),))]
+
+        def outcomes(g):
+            return [result["verdict"] for result in run(g, jobs).values()]
+
+        continuous = graph([(False, [(0, False), (1, True)]), (True, [])])
+        self.assertEqual(outcomes(continuous), ["Violated", "Verified", "Verified"])
+        intermittent = graph([(False, [(1, False), (2, True)]),
+                              (False, [(0, False)]), (True, [])])
+        self.assertEqual(outcomes(intermittent), ["Violated", "Violated", "Verified"])
+        # With TLC stuttering the scheduler can stay where q is disabled.
+        intermittent["mode"] = "Tlc"
+        self.assertEqual(outcomes(intermittent), ["Violated"] * 3)
+        never = graph([(False, [])])
+        self.assertEqual(outcomes(never), ["Violated"] * 3)
+
+    def test_fair_walk_must_include_multiple_step_predicates(self):
+        g = graph([(False, [(0, True), (0, False)])])
+        g["atoms"]["r"] = "step"
+        g["rows"][0]["actions"][1]["truth"] = ["r"]
+        fair = (("q", False), ("r", True))
+        jobs = [(prop, fair) for prop in (F("p"), A(G(F("q")), G(F("r"))))]
+        results = run(g, jobs)
+        self.assertEqual(results[jobs[1]]["verdict"], "Verified")
+        self.assertEqual({h["slot"] for h in results[jobs[0]]["trace"]["cycle"]}, {0, 1})
+
     def test_abstentions(self):
         g = graph([(False, [(1, True)]), (True, [])])
         fair = (F("p"), (("q", True),))
@@ -104,7 +131,7 @@ class Portable(unittest.TestCase):
             (check(g, "p", kind="recover", limit=1), "node limit"),
             (check(graph([(False, [(0, True)] * 6)]), F("p"), limit=1), "edge limit"),
             (check(graph([(True, [(0, True)] * 65)]), F("p"), limit=1), "expansion limit"),
-            (run(g, [fair])[fair], "fairness"),
+            (run(g, [fair], kind="recover")[fair], "fairness"),
             (check(g, ("mystery", "p")), "unsupported"),
             (check(g, "q", kind="recover"), "state atom"),
         ]
