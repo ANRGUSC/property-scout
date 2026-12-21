@@ -100,22 +100,36 @@ def register(db, path, approved):
 
 
 @contextmanager
-def mounted(db, number=None):
-    """Use the same explicit approvals and path checks on a private snapshot."""
+def mounted(db, number=None, *, selected=None):
+    """Keep the full manifest for audit, optionally unpacking only selected packets."""
     revision, manifest = version(db, number)
+    wanted = None if selected is None else set(selected)
+    # Check the whole snapshot's path layout even when some files stay in SQLite.
+    # Distinct models may legitimately reference the same packet at one path.
+    paths = {}
+    files = {}
+    for spec in manifest["models"]:
+        name = Path(campaign.string(spec["path"]))
+        if name.is_absolute() or ".." in name.parts or not name.parts or "\0" in spec["path"]:
+            raise ValueError("invalid model path")
+        campaign.validate_digest(spec["sha256"])
+        if paths.setdefault(name, spec["sha256"]) != spec["sha256"]:
+            raise ValueError("conflicting model paths")
+        if wanted is None or campaign.string(spec["id"]) in wanted:
+            files[name] = spec["sha256"]
+    if any(parent in paths for name in paths for parent in name.parents):
+        raise ValueError("conflicting model paths")
+
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for spec in manifest["models"]:
-            name = Path(spec["path"])
-            if name.is_absolute() or ".." in name.parts or not name.parts:
-                raise ValueError("invalid model path")
+        for name, digest in files.items():
             dest = root / name
             dest.parent.mkdir(exist_ok=True, parents=True)
             packet = db.execute("SELECT packet FROM evidence WHERE digest=?",
-                                (spec["sha256"],)).fetchone()
+                                (digest,)).fetchone()
             if not packet:
                 raise ValueError("missing evidence")
-            _decode(spec["sha256"], packet[0])
+            _decode(digest, packet[0])
             dest.write_text(packet[0], encoding="utf-8")
         path = root / ".scout-manifest.json"
         while path.exists():
@@ -161,7 +175,7 @@ def run(db, selected, *, reviews, backend, seconds, product_limit, expected_vers
 
     if backend not in ("portable", "dual"):
         raise ValueError("expected portable or dual")
-    with mounted(db) as (revision, path, _):
+    with mounted(db, selected=selected) as (revision, path, _):
         if expected_version is not None and revision != expected_version:
             raise ValueError("campaign expanded since selection, please replan")
 
