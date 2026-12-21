@@ -45,6 +45,11 @@ def _reachability(cell, audited):
         return _gate("fail", "No reachable state or step exercises the trigger.")
     if cell["adequacy"] == "fair-execution-exposure-unchecked" and cell.get("trigger"):
         return _gate("unknown", "Graph exposure does not establish fair-path exposure.")
+    if cell["adequacy"] == "trigger-reached" and cell.get("exposure") and cell.get("fairness"):
+        result = cell.get("fair_exposure", {})
+        if result.get("verdict") == "Violated" and result.get("trace"):
+            return _gate("pass", "A replayed fair execution exercises the declared trigger.")
+        return _gate("unknown", "A fair trigger witness is required.")
     if cell["adequacy"] == "trigger-reached" and cell.get("exposure"):
         return _gate("pass", "The declared trigger occurs on the reachable graph.")
     if cell.get("trigger") is None and cell.get("exposure") is None:

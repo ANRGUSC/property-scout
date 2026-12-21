@@ -11,3 +11,11 @@ SHA256SUMS
 rerun-study/
 
 reference/
+
+# Local campaign databases contain evidence, traces and human reviews.
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*

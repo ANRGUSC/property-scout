@@ -54,9 +54,11 @@ See the [queue walkthrough](../examples/requirements/README.md).
   counterexamples, inconclusive verdicts, and missing exposure. Matching
   declared bounds and verdicts does not establish model equivalence.
 
-A reachable trigger appears somewhere in the graph. It does not establish
-exercise on a fair execution or rule out all vacuity. Fair queries explicitly
-flag that limitation. Review states, transitions, snapshots and scheduler
+A trigger count measures reachable positions. With fairness enabled and
+`--coverage`, Scout also asks if the trigger is absent on every fair run.
+A replayed counterexample to that auxiliary query confirms exposure. The
+`fair_exposure` field retains that witness. An inconclusive check keeps
+exposure unconfirmed. This test cannot rule out other forms of vacuity. Review states, transitions, snapshots and scheduler
 assumptions independently. Replay discrepancies against executable models
 before attributing them to source behavior. Do not publish private traces.
 

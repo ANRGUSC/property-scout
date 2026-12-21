@@ -114,7 +114,10 @@ def run_campaign_command(a, parser):
         return html(a.output, ledger(a.ledger))
     if a.task == "campaign-audit":
         from .audit import audit
+        from .campaign import guard_outputs
 
+        if outputs:
+            guard_outputs(a.manifest, outputs)
         summary = audit(a.manifest, ledger(a.ledger), a.model)
         if a.output:
             write(a.output, summary)

@@ -36,8 +36,20 @@ preserve raw verdicts. Inspect `gated_status`, `gated_verified`,
 `gated_violated` and `gated_inconclusive` for outcomes after evidence review.
 Missing or outdated reviews make gated verdicts inconclusive. Even a
 reproduced violation may pass evidence gates. Check `needs_attention`
-separately. Opposite conclusive verdicts
-on the same inputs remain visible. The checker revision and resource limits
+separately. Opposite conclusive verdicts on the same inputs block promotion
+until the conflict is resolved. For example, a newly verified observation
+cannot clear a violation on the identical model and requirement. The latest
+raw verdict remains visible alongside the conflict.
+
+Each project run records a first attempt and a repeat. The planner matches
+their cells by model and requirement ID. It accepts different valid traces
+for the same verdict. Inspect `repeat_status` and `repeat_only_violations`
+for counterexamples seen only in the second attempt. Retrieve them from
+the exported run's `repeat.cells`. The first-attempt counts stay separate.
+A plan that becomes stale because the project expanded during selection or
+execution cannot append evidence to the new revision.
+
+The checker revision and resource limits
 are properties of past runs. To compare them directly use the campaign diff.
 
 ## Spending a budget

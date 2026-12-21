@@ -124,7 +124,7 @@ def audit(manifest_path, ledger, approved):
     elif not legacy:
         raise ValueError("missing checker fingerprints")
 
-    cross_replays = probe_replays = 0
+    cross_replays = probe_replays = exposure_replays = 0
     for model, spec, bounds, revision, graph, checks in planned:
         graph_sha = fingerprint(graph)
         for key, req, kind, job, exposure, adequacy in checks:
@@ -134,6 +134,21 @@ def audit(manifest_path, ledger, approved):
                 raise ValueError(f"{label}: inconsistent evidence in {', '.join(issues)}")
             if checker[0] != kind:
                 raise ValueError(f"{label}: wrong query kind")
+            # Earlier ledgers marked even untriggered fair claims as unchecked.
+            if (job[1] and exposure is None
+                    and cell["adequacy"] == "fair-execution-exposure-unchecked"):
+                adequacy = cell["adequacy"]
+            if "fair_exposure" in cell:
+                if not (job[1] and exposure and "coverage" in cell):
+                    raise ValueError(f"{label}: unexpected fair exposure check")
+                evidence = cell["fair_exposure"]
+                outcome = _outcome(label, evidence)
+                if outcome == "Violated":
+                    explain(graph, campaign.absence_query(req["trigger"], job[1]), evidence)
+                    adequacy = "trigger-reached"
+                    exposure_replays += 1
+                elif outcome != "Inconclusive":
+                    raise ValueError(f"{label}: inconsistent fair exposure verdict")
             _expect(label, cell, requirement_sha256=fingerprint(req), reference=req["reference"],
                     statement=req["statement"], revision=revision, bounds=bounds,
                     termination_mode=graph["mode"], graph_sha256=graph_sha,
@@ -154,7 +169,7 @@ def audit(manifest_path, ledger, approved):
     counts = Counter(c["status"] for c in cells)
     return dict(schema="scout-campaign-audit/1", component=manifest["component"],
                 manifest_sha256=ledger["manifest_sha256"], ledger_sha256=fingerprint(ledger),
-                legacy=legacy, models=[m[0] for m in planned], cells=len(cells),
+                legacy=legacy, fair_exposures_replayed=exposure_replays, models=[m[0] for m in planned], cells=len(cells),
                 verdicts={v: counts[v] for v in VERDICTS}, violations_replayed=counts["Violated"],
                 coverage_violations_replayed=probe_replays,
                 cross_check_violations_replayed=cross_replays,

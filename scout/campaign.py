@@ -166,6 +166,20 @@ def compare_models(cells):
                            model_equivalence="not established")
 
 
+def guard_outputs(path, outputs, manifest=None):
+    """Keep output paths distinct from the manifest and its model files."""
+    path = Path(path).resolve()
+    if manifest is None:
+        manifest = read_local(path.parent, path.name)
+    inputs = [path, *((path.parent / string(spec["path"])).resolve() for spec in manifest["models"])]
+    for dest in outputs:
+        if dest is None:
+            continue
+        out = Path(dest).resolve()
+        if any(out == src or (out.exists() and src.exists() and out.samefile(src)) for src in inputs):
+            raise ValueError("cannot overwrite manifest or model evidence")
+
+
 def plan(path, approved, *, outputs=()):
     """Check selected models; inputs are data, never commands or Python modules."""
     path = Path(path).resolve()
@@ -183,10 +197,8 @@ def plan(path, approved, *, outputs=()):
                           ("trigger", "fairness", "kind"))
     if not approved or len(set(approved)) != len(approved) or set(approved) - models.keys():
         raise ValueError("explicit, unique --model approval is required")
-    for output in outputs:
-        if output and any(Path(output).resolve() == (path.parent / string(spec["path"])).resolve()
-                          for spec in models.values()):
-            raise ValueError("cannot overwrite model evidence")
+    if outputs:
+        guard_outputs(path, outputs, m)
     planned = []
     for name in approved:
         spec = models[name]
@@ -225,7 +237,7 @@ def plan(path, approved, *, outputs=()):
                 raise ValueError("duplicate fairness step")
             if trigger is not None and not exposure:
                 adequacy = "unexercised"
-            elif fair:
+            elif fair and trigger is not None:
                 adequacy = "fair-execution-exposure-unchecked"
             else:
                 adequacy = "trigger-reached" if trigger is not None else "no-trigger-declared"
@@ -270,6 +282,11 @@ def independent_result(g, kind, job, primary, secondary, digest):
                 **{k: secondary[k] for k in ("reason", "trace") if k in secondary})
 
 
+def absence_query(trigger, fairness):
+    """A counterexample is a fair execution that actually exercises the trigger."""
+    return (("always", ("not", trigger)), fairness)
+
+
 def execute(path, approved, *, seconds=90, product_limit=100000,
             backend="native", cross_check=False, coverage=False, outputs=()):
     """Check a fully validated plan. Never fall back to a different checker."""
@@ -304,6 +321,11 @@ def execute(path, approved, *, seconds=90, product_limit=100000,
             verified = [j for j, res in answers.get("ltl", {}).items()
                         if res["verdict"] == "Verified"]
             probes = sensitivity.measure(g, verified, check)
+            absences = list(dict.fromkeys(
+                absence_query(r["trigger"], job[1])
+                for _, r, _, job, hits_count, _ in checks if job[1] and hits_count
+            ))
+            fair_results = check(g, absences) if absences else {}
         for key, r, kind, job, exposure, adequacy in checks:
             res = answers[kind][job]
             if kind == "recover":
@@ -312,6 +334,15 @@ def execute(path, approved, *, seconds=90, product_limit=100000,
                 if res["verdict"] not in (expected, "Inconclusive"):
                     raise ValueError("engine disagreed with independent recoverability check")
                 res = dict(res, trap_states=traps)
+            fair_evidence = None
+            if coverage and exposure and job[1]:
+                absence = absence_query(r["trigger"], job[1])
+                fair_evidence = fair_results[absence]
+                if fair_evidence["verdict"] == "Violated":
+                    explain(g, absence, fair_evidence)
+                    adequacy = "trigger-reached"
+                elif fair_evidence["verdict"] != "Inconclusive":
+                    raise ValueError("checker failed to extend a reachable trigger to a fair path")
             cell = dict(requirement=key, model=name, reference=r["reference"],
                         statement=r["statement"], requirement_sha256=fingerprint(r),
                         kind=kind, formula=r["formula"], trigger=r.get("trigger"),
@@ -320,6 +351,8 @@ def execute(path, approved, *, seconds=90, product_limit=100000,
                         evidence_sha256=spec["sha256"], graph_sha256=graph_sha,
                         graph_states=len(g["rows"]), status=res["verdict"],
                         exposure=exposure, adequacy=adequacy, result=res)
+            if fair_evidence is not None:
+                cell["fair_exposure"] = fair_evidence
             cell.update({k: spec[k] for k in DIMENSIONS if k in spec})
             if res["verdict"] == "Violated":
                 cell["trace"] = explain(g, job, res, kind=kind)

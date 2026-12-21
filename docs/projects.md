@@ -38,7 +38,8 @@ and `plan` to inspect the ranking. An empty selection will not launch a run.
 
 1. Choose a component and requirements from a specification or other independent
    source. Build a finite harness and justify its state keys and bounds. The
-   [Python explorer](explore.md) can replay a mutable API. See the
+   [artifact bridge](bridge.md) can stage previously recorded Go or Rust scenarios.
+   The [Python explorer](explore.md) can replay a mutable API. See the
    [cache control](../examples/lru_cache/README.md) for an executable example.
 2. Follow the [manifest contract](campaign.md). Set the optional labels
    `machine`, `representation`, `configuration` on each model. The [inventory](inventory.md)
@@ -99,7 +100,7 @@ output failed after commit, check `history` before retrying.
 
 The inventory starts from reviewed models. Repository-wide discovery of all state
 machines, proofs of completeness of harness state and automatic evidence of
-source fidelity remain open. The existing source discovery commands are separate.
+source fidelity remain open. The existing source discovery commands feed the campaign through explicitly chosen recordings.
 The planner cannot infer an omitted requirement or a missing configuration from
 a passing run. The current SQLite implementation loads prior ledgers into memory
 during planning. Use it for bounded projects and keep a backup of the database.

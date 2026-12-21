@@ -76,6 +76,10 @@ def register(db, path, approved):
     if len(approved) != len(manifest["models"]):
         raise ValueError("approve every model in the snapshot with --model")
     digest = fingerprint(manifest)
+    # Serialize the comparison and append so concurrent imports cannot both
+    # pass the same "is this a new revision?" check.
+    if not db.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
     if db.execute("SELECT 1 FROM versions LIMIT 1").fetchone():
         _, previous = version(db)
         if manifest["component"] != previous["component"]:
@@ -138,20 +142,29 @@ def get_run(db, run_id=None):
 
 def _observations(ledger):
     """Compare outcomes, not which admissible witness each engine returned."""
-    return (ledger["engines"], ledger["manifest_sha256"], ledger["limits"], [
-        (c["model"], c["requirement"], c["status"], c["exposure"], c["graph_sha256"],
-         c.get("cross_check", {}).get("engine_sha256"), c.get("cross_check", {}).get("status"),
-         c["coverage"]["status"], [p["status"] for p in c["coverage"]["probes"]])
+    return (ledger["backend"], ledger["engines"], ledger["manifest_sha256"], ledger["limits"], {
+        (c["model"], c["requirement"]): (
+            c["kind"], c["backend"], c["status"], c["exposure"], c["graph_sha256"],
+            c["adequacy"], c.get("fair_exposure", {}).get("verdict"),
+            c.get("cross_check", {}).get("engine_sha256"), c.get("cross_check", {}).get("status"),
+            c["coverage"]["status"], [p["status"] for p in c["coverage"]["probes"]])
         for c in ledger["cells"]
-    ])
+    })
 
 
-def run(db, selected, *, reviews, backend, seconds, product_limit):
+def _repeat_status(run):
+    return {(c["model"], c["requirement"]): c["status"] for c in run["repeat"]["cells"]}
+
+
+def run(db, selected, *, reviews, backend, seconds, product_limit, expected_version=None):
     from .gates import assess
 
     if backend not in ("portable", "dual"):
         raise ValueError("expected portable or dual")
     with mounted(db) as (revision, path, _):
+        if expected_version is not None and revision != expected_version:
+            raise ValueError("campaign expanded since selection, please replan")
+
         def check():
             ledger = campaign.execute(path, selected, backend="native" if backend == "dual" else "portable",
                                       cross_check=backend == "dual", coverage=True, seconds=seconds,
@@ -164,8 +177,12 @@ def run(db, selected, *, reviews, backend, seconds, product_limit):
         gates = assess(first, reviews=reviews, audited=True, repeated=repeated)
         payload = dict(ledger=first, audit=summary, repeat=second, repeat_audit=repeat_summary,
                        repeated=repeated, reviews=reviews, gates=gates)
+        repeats = _repeat_status(payload)
+        for row in gates:
+            row["repeat_status"] = repeats[row["model"], row["requirement"]]
         # Never append an experiment to a different snapshot after a concurrent edit.
-        db.execute("BEGIN IMMEDIATE")
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
         if version(db)[0] != revision:
             raise ValueError("campaign expanded during run, please replan")
         run_id = db.execute("INSERT INTO runs(version,digest,payload) VALUES(?,?,?)",
@@ -179,10 +196,18 @@ def regress(before, after):
     def index(run):
         return {(c["model"], c["requirement"]): c for c in run["gates"]}
     old, new = index(before), index(after)
+    first_repeat, last_repeat = _repeat_status(before), _repeat_status(after)
     for entry in report["changes"]:
         key = entry["model"], entry["requirement"]
         entry["baseline_gated"] = old.get(key, {}).get("status")
         entry["candidate_gated"] = new.get(key, {}).get("status")
+        entry["baseline_repeat_status"] = first_repeat.get(key)
+        entry["candidate_repeat_status"] = last_repeat.get(key)
+        if last_repeat.get(key) == "Violated" and entry["candidate_status"] != "Violated":
+            entry["review_reasons"].append("repeat-violated")
+            report["review_queue"].append(dict(model=key[0], requirement=key[1],
+                change=entry["change"], reason="repeat-violated",
+                action="Replay the counterexample in the candidate repeat ledger."))
         if key in new and new[key]["status"] == "Inconclusive":
             entry["review_reasons"].append("gates-incomplete")
             report["review_queue"].append(dict(model=key[0], requirement=key[1],

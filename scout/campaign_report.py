@@ -245,6 +245,8 @@ def _check(i, cell, assessment):
         ("Revision", cell.get("revision")), ("Bounds", cell.get("bounds")),
         ("States", cell.get("graph_states")), ("Termination", cell.get("termination_mode")),
         ("Checker", cell.get("backend")),
+        *((axis.title(), cell[axis]) for axis in ("machine", "representation", "configuration")
+          if axis in cell),
     ])
     digests = [(key.title(), cell.get(key + "_sha256"))
                for key in ("requirement", "evidence", "graph")]
@@ -262,8 +264,18 @@ def _check(i, cell, assessment):
         if cross.get("reason"):
             extra += f' · {_text(cross["reason"])}'
         extra += "</p>"
+    if cell.get("fair_exposure"):
+        evidence = cell["fair_exposure"]
+        if evidence["verdict"] == "Violated":
+            extra += "<p>A fair execution exercises the trigger. The ledger includes its witness.</p>"
+        else:
+            extra += f'<p>Fair exposure inconclusive · {_text(evidence.get("reason"))}</p>'
     extra += _coverage(cell)
     if assessment:
+        repeat = assessment.get("repeat_status")
+        if repeat and repeat != status:
+            extra += (f"<p><strong>Repeat verdict differs · {_text(repeat)}</strong> "
+                      "Inspect the second ledger in the exported run.</p>")
         extra += _gate_table(assessment)
     return f"""
     <article id="check-{i}" tabindex="-1">
@@ -344,7 +356,7 @@ def render(ledger, *, gates=None, run_id=None):
 <div class="overview">{_matrix(index, models, requirements, review_keys, assessments)}{_queue(index, review)}</div>
 <p class="scope">Each verdict applies to the supplied finite graph within its bounds.
 Matching results do not establish model equivalence. Trigger hits count reachable states or
-transitions, which may never occur on a fair execution.</p>
+transitions. Look for a replayed fair witness when fairness is assumed.</p>
 <section id="evidence"><h2>Check details</h2>{checks}</section>
 <section id="provenance"><h2>Run provenance</h2>{provenance}
 <p>{_text(ledger.get("scope", "Check the harness and model assumptions before drawing conclusions about source behavior."))}</p>

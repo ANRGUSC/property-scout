@@ -25,6 +25,7 @@ complete. The raw failure remains available.
 |---|---|
 | Inventory the models and see which claims use each observable | [Discovery and candidate questions](docs/inventory.md) |
 | Persist runs, choose the next experiments and compare revisions | [Campaign guide](docs/projects.md) · [Planner](docs/planner.md) |
+| Import a generated Go or Rust scenario | [Artifact bridge](docs/bridge.md) · [Rust scheduler](examples/rust_campaign/README.md) |
 | Model a mutable API and replay a failure on actual objects | [OrderedDict cache experiment](examples/lru_cache/README.md) |
 | Check a single manifest with one or two engines | [Standalone checks](docs/campaign.md) · [Portable checker](docs/portable.md) |
 | Understand a verdict and what still needs review | [Eight gates](docs/gates.md) · [Witness replay](docs/witness.md) · [Offline audit](docs/audit.md) |

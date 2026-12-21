@@ -116,3 +116,26 @@ class Audit(unittest.TestCase):
         self.path.write_text(json.dumps(manifest))
         ledger = campaign.execute(self.path, self.models, backend="portable", coverage=True)
         self.assertEqual(self.check(ledger)["coverage_violations_replayed"], 6)
+
+    def test_fair_trigger_witness_required_for_confirmed_exposure(self):
+        manifest = json.loads(self.path.read_text())
+        manifest["requirements"][0]["fairness"] = [dict(step="stop", strong=True)]
+        self.path.write_text(json.dumps(manifest))
+        report = campaign.execute(self.path, self.models, backend="portable", coverage=True)
+        self.assertEqual(self.check(report)["fair_exposures_replayed"], 2)
+        cell = report["cells"][0]
+        self.assertEqual(cell["adequacy"], "trigger-reached")
+        self.assertEqual(cell["fair_exposure"]["verdict"], "Violated")
+        cell.pop("fair_exposure")
+        with self.assertRaisesRegex(ValueError, "adequacy"):
+            self.check(report)
+
+    def test_fair_claim_without_trigger_needs_no_exposure_witness(self):
+        spec = json.loads(self.path.read_bytes())
+        claim = spec["requirements"][0]
+        claim.pop("trigger")
+        claim["fairness"] = [dict(step="stop", strong=False)]
+        self.path.write_text(json.dumps(spec))
+        ledger = campaign.execute(self.path, self.models, backend="portable", coverage=True)
+        self.assertEqual(self.check(ledger)["fair_exposures_replayed"], 0)
+        self.assertEqual(ledger["cells"][0]["adequacy"], "no-trigger-declared")

@@ -25,6 +25,8 @@ ACTIONS = {
     "review-missing": "Assess the evidence gates for this result.",
     "inconclusive": "Review the checker reason and adjust limits or checker support.",
     "violated": "Replay the reported counterexample on the intended implementation.",
+    "repeat-changed": "Compare both ledgers to resolve the changed repeat verdict.",
+    "repeat-violated": "Replay the counterexample in the repeat ledger.",
     "conflict": "Resolve opposing verdicts on matching inputs before relying on either.",
     "unexercised": GATE_ACTIONS["reachability"],
     "fair-execution-exposure-unchecked": "Check exposure on a fair execution.",
@@ -55,19 +57,23 @@ def _history(history):
         if ledger.get("schema") != "scout-campaign-result/1":
             raise ValueError("expected campaign result history")
         cells = _index(ledger["cells"], ("model", "requirement"))
+        repeats = _index(run["repeat"]["cells"], ("model", "requirement")) if "repeat" in run else {}
+        if "repeat" in run and repeats.keys() != cells.keys():
+            raise ValueError("repeat selection differs from recorded result")
         gates = _index(run.get("gates", []), ("model", "requirement"))
         if gates.keys() - cells.keys():
             raise ValueError("orphan gate assessment")
         for pair, cell in cells.items():
             gate = gates.get(pair)
-            if cell["status"] not in VERDICTS:
+            repeat = repeats.get(pair, {}).get("status")
+            if ("repeat" in run and repeat not in VERDICTS) or cell["status"] not in VERDICTS:
                 raise ValueError("unknown verdict")
             if gate is not None:
                 for f, key in (("status", "raw_status"), ("evidence_sha256", "evidence_sha256"),
                                ("requirement_sha256", "requirement_sha256")):
                     if key in gate and cell.get(f) != gate[key]:
                         raise ValueError("gate assessment differs from recorded result")
-            records[pair].append((number, ledger, cell, gate))
+            records[pair].append((number, ledger, cell, gate, repeat))
     return records
 
 
@@ -114,6 +120,8 @@ def _review(ledger, cell, gate, digest):
         outcomes[name] = outcome
         if outcome != "pass":
             reasons.append(f"{name}:{outcome}")
+    if set(outcomes.values()) == {"pass"} and gate.get("status") != cell["status"]:
+        reasons.append("review-missing")
     return reasons, outcomes
 
 
@@ -123,7 +131,7 @@ def _assess(records, component, digest, spec, req):
     if not records:
         return row
     claim = fingerprint(req)
-    number, ledger, cell, gate = records[-1]
+    number, ledger, cell, gate, repeat = records[-1]
     row["run_id"] = number
     changed = _changes(ledger, cell, component, digest, spec, claim)
     if changed:
@@ -133,19 +141,28 @@ def _assess(records, component, digest, spec, req):
     # an assessment or alternating between two failed gates cannot defeat this.
     matching = 0
     verdicts = set()
-    for _, prior, old, review in records:
+    for _, prior, old, review, previous_repeat in records:
         if _changes(prior, old, component, digest, spec, claim):
             continue
-        if old["status"] != "Inconclusive":
-            verdicts.add(old["status"])
+        verdicts.update(s for s in (old["status"], previous_repeat) if s in ("Verified", "Violated"))
         if (prior.get("manifest_sha256") == digest and old["status"] == cell["status"]
+                and previous_repeat == repeat
                 and _review(prior, old, review, digest) == (reasons, outcomes)):
             matching += 1
     if len(verdicts) > 1:
         reasons.append("conflict")
-    gated = cell["status"] if set(outcomes.values()) == {"pass"} else "Inconclusive"
+    if repeat == "Violated" and cell["status"] != "Violated":
+        reasons.append("repeat-violated")
+    elif repeat is not None and repeat != cell["status"]:
+        reasons.append("repeat-changed")
+    # Preserve the latest raw answer, but never promote an unresolved
+    # disagreement or turn a withheld gate decision into a passing result.
+    promote = (set(outcomes.values()) == {"pass"} and gate.get("status") == cell["status"]
+               and len(verdicts) <= 1 and repeat in (None, cell["status"]))
+    gated = cell["status"] if promote else "Inconclusive"
     return dict(row, state="current", status=cell["status"], gated_status=gated, reasons=reasons,
-                gate_outcomes=outcomes, matching_runs=matching, paused=bool(reasons and matching >= 2))
+                gate_outcomes=outcomes, repeat_status=repeat, matching_runs=matching,
+                paused=bool(reasons and matching >= 2))
 
 
 def _counts(rows):
@@ -155,10 +172,10 @@ def _counts(rows):
     return dict(declared=len(rows), current=states["current"], stale=states["stale"],
                 missing=states["missing"], verified=statuses["Verified"],
                 violated=statuses["Violated"], inconclusive=statuses["Inconclusive"],
+                repeat_only_violations=sum("repeat-violated" in r["reasons"] for r in rows),
                 gated_verified=gated["Verified"], gated_violated=gated["Violated"],
                 gated_inconclusive=gated["Inconclusive"],
-                all_gates_pass=sum(bool(r.get("gate_outcomes")) and
-                                   set(r["gate_outcomes"].values()) == {"pass"} for r in rows),
+                all_gates_pass=sum(r["gated_status"] in ("Verified", "Violated") for r in rows),
                 needs_attention=sum(bool(r["reasons"]) for r in rows))
 
 

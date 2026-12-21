@@ -10,6 +10,7 @@ from .discovery import inventory
 
 
 COMMANDS = {
+    "stage": "Reconstruct reviewed analyze outputs as a fresh set of campaign inputs",
     "init": "Freeze approved graphs and claims in a new local campaign database",
     "discover": "Inventory selected machines, configurations and observable gaps",
     "expand": "Append a reviewed manifest revision to an existing database",
@@ -27,6 +28,10 @@ COMMANDS = {
 def register(sub):
     for name, description in COMMANDS.items():
         cmd = sub.add_parser(name, help=description, description=description)
+        if name == "stage":
+            cmd.add_argument("recipe", type=Path)
+            cmd.add_argument("-o", "--output", type=Path, required=True, help="new directory")
+            continue
         if name != "discover":
             cmd.add_argument("database", type=Path)
         if name in ("init", "expand", "discover"):
@@ -82,7 +87,7 @@ def _perform(a, db):
             return render(current["ledger"], gates=current["gates"], run_id=current["run_id"])
         return project.regress(project.get_run(db, a.baseline), current)
 
-    _, manifest = project.version(db)
+    revision, manifest = project.version(db)
     if a.task == "coverage":
         return summarize(manifest, list(project.history(db)))
     if a.task == "plan" or a.budget is not None:
@@ -96,11 +101,11 @@ def _perform(a, db):
         selected = a.model
     reviews = (json.loads(a.reviews.read_bytes(), object_pairs_hook=without_duplicates)
                if a.reviews else [])
-    result = project.run(db, selected, reviews=reviews, backend=a.backend,
+    result = project.run(db, selected, reviews=reviews, backend=a.backend, expected_version=revision,
                          seconds=a.seconds, product_limit=a.product_limit)
     return dict(run_id=result["run_id"], version=result["version"], selected=selected,
-                repeated=result["repeated"], audit=result["audit"],
-                decisions=[{k: row[k] for k in ("model", "requirement", "raw_status", "status")}
+                repeated=result["repeated"], audit=result["audit"], repeat_audit=result["repeat_audit"],
+                decisions=[{k: row[k] for k in ("model", "requirement", "raw_status", "repeat_status", "status")}
                            for row in result["gates"]],
                 review_queue=[dict(model=row["model"], requirement=row["requirement"],
                                    status=row["status"],
@@ -110,10 +115,19 @@ def _perform(a, db):
 
 def dispatch(a, parser):
     try:
+        if a.task == "stage":
+            from .bridge import stage
+
+            print(json.dumps(stage(a.recipe, a.output), indent=2))
+            return
         if a.output and any(path and a.output.resolve() == path.resolve()
                             for path in (getattr(a, field, None)
                                          for field in ("database", "manifest", "reviews"))):
             raise ValueError("choose separate input and output paths")
+        if a.output and hasattr(a, "manifest"):
+            from .campaign import guard_outputs
+
+            guard_outputs(a.manifest, [a.output])
         if a.task == "discover":
             data = inventory(a.manifest, a.model)
         else:
