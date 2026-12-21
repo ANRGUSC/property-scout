@@ -43,7 +43,7 @@ def environment():
     return env
 
 
-def replay(root, wheel):
+def replay(root, wheel, candidate_version="2.0.0rc1"):
     env = environment()
     root.mkdir(parents=True, exist_ok=False)
     archive = subprocess.check_output(
@@ -65,7 +65,7 @@ def replay(root, wheel):
                     "import scout.batch; print(version('property-scout'))"],
                    cwd=root, env=env, check=True, stdout=sys.stderr)
 
-    provenance = dict(legacy=LEGACY, wheel_sha256=digest(wheel) if wheel else None,
+    provenance = dict(legacy=LEGACY, candidate_version=candidate_version, wheel_sha256=digest(wheel) if wheel else None,
                       engines={key: digest(Path(env[key])) for key in ("SCOUT_ENGINE", "SCOUT_UPSTREAM")},
                       solvers={})
     paths = []
@@ -74,6 +74,13 @@ def replay(root, wheel):
         work.mkdir()
         script = work / "solve.py"
         shutil.copyfile(HERE / arm / "solve.py", script)
+        # Keep the four historical submissions unchanged in Git. The only
+        # adaptation for a later wheel is the explicit package version guard.
+        if arm in "CD" and candidate_version != "2.0.0rc1":
+            old = script.read_text(encoding="utf-8")
+            if 'version("property-scout") == "2.0.0rc1"' not in old:
+                raise ValueError("unexpected archived version guard")
+            script.write_text(old.replace("2.0.0rc1", candidate_version), encoding="utf-8")
         provenance["solvers"][arm] = digest(script)
         child = env.copy()
         command = [rc_python if arm in "CD" else sys.executable, "-I", "-B"]
@@ -106,9 +113,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="New working directory")
     parser.add_argument("--wheel", type=Path, help="RC wheel to install offline, defaults to installed RC")
+    parser.add_argument("--candidate-version", default="2.0.0rc1", choices=["2.0.0rc1", "2.0.0rc2"])
     args = parser.parse_args()
     try:
-        return replay(args.destination.resolve(), args.wheel.resolve() if args.wheel else None)
+        return replay(args.destination.resolve(), args.wheel.resolve() if args.wheel else None, args.candidate_version)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.error(f"{error} (see any replay.log under {args.destination})")
 

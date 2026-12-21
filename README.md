@@ -2,8 +2,12 @@
 
 Check a stated requirement against a finite model, replay the counterexample and
 decide what to check next. The **v2 campaign workflow** keeps a local history
-of model revisions, requirements and evidence. **2.0.0rc1** is a release
+of model revisions, requirements and evidence. **2.0.0rc2** is a release
 candidate. See the [release evidence and open criteria](docs/release.md).
+
+The [container benchmark](evaluation/real/README.md) compares 900 claims
+across Python, C++ and Rust. It includes the previous campaign runner and a
+separate control that explicitly checkpoints each model.
 
 ## Start with the installed wheel
 

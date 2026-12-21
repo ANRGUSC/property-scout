@@ -14,17 +14,19 @@ available. Set up [both native engines](../../../README.md) and point
 `94417d7d7a6c2ba6d3488f12ac5584562983e4d9`. Put both engine executables on
 `PATH` or set `SCOUT_ENGINE` and `SCOUT_UPSTREAM` to their paths.
 
-Use the supplied 2.0.0rc1 wheel, or build a wheel from the RC checkout using
+Use the 2.0.0rc2 wheel, or build a wheel from the RC checkout using
 a local Python environment with the build dependencies in `pyproject.toml`.
 
 ```sh
 work=$(mktemp -d)
 python -m pip wheel --no-index --no-deps --no-build-isolation -w "$work" .
 python evaluation/v2/pilot/replay.py "$work/replay" \
-  --wheel "$work"/property_scout-2.0.0rc1-*.whl
+  --candidate-version 2.0.0rc2 --wheel "$work"/property_scout-2.0.0rc2-*.whl
 ```
 
-The wrapper installs the wheel into a new environment offline. If the RC wheel
+The candidate flag adjusts only the expected package version in temporary
+copies of the two RC solvers. Omit the flag to replay the original RC1
+wheel. Archived source stays unchanged. The wrapper installs the wheel into a new environment offline. If the RC wheel
 is already installed in the invoking virtual environment, omit `--wheel`.
 Every replay needs an unused destination. No downloads or uploads are required.
 

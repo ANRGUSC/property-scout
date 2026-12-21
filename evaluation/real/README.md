@@ -1,0 +1,88 @@
+# Does resuming a batch save useful work?
+
+A worker receives nine models, completes both checker passes for some and
+loses its process. How much independently validated evidence survives?
+The [protocol](PROTOCOL.md) fixes the workload, interruptions, scoring and
+controls. The [contract](CONTRACT.txt) specifies the five properties. The
+[oracle predictions](predictions.json) were committed before scoring.
+
+## Main result
+
+At the same budget of 360 model passes, saving each model yielded **50.4%
+more validated decisions** and **92.9% fewer duplicate passes** than the
+previous multi-model project workflow. Both pass-budget targets hold for
+this schedule. An operator already using one-model transactions gets the
+same result as the batch. Without interruptions both runners finish.
+
+| Workflow | Validated / 900 | Collapsed / 300 | Duplicate passes |
+|---|---:|---:|---:|
+| Previous project, one commit per work order | 585 | 195 | 112 |
+| Candidate batch | 880 | 300 | 8 |
+| Previous project with external per-model checkpoints | 880 | 300 | 8 |
+| Previous project, uninterrupted | 900 | 300 | 0 |
+| Candidate batch, uninterrupted | 900 | 300 | 0 |
+
+A duplicate repeats a model and phase. The mandatory second phase is
+useful work. Committed decisions include verified and refuted requirements.
+Each cell must agree with the oracle, exercise its trigger and survive two
+checks with each engine. Every violation trace must replay. The full sweep
+gave 636 verified and 264 violated requirements with 1,056 violation
+replays. A policy that rejects A when full intentionally violates keepsA.
+These are decisions about bounded policies. They do not establish defects
+in the libraries. No human review is inferred from checker agreement.
+
+The [historical comparison](results/historical.json) also scores 880 with
+8 duplicates using the earlier LTL executable, an added reachability
+traversal and external checkpoints. Its evidence differs from dual checking
+and its cost is not interchangeable. The [earlier pilot](../v2/pilot/README.md)
+saturated in all four arms. Neither experiment shows a general productivity
+gain over the original workflow.
+
+## What was tested
+
+Three teaching implementations use Python, C++17 and Rust containers. The
+[capture](CAPTURE.md) repeats all 140,580 input histories through depth four
+in reverse order. The adjudicator checks every observation against an
+independently written state transition function and reconstructs 2,544
+states and 12,720 transitions. Every configuration has a complete outgoing
+action set under the ordered-contents abstraction. Histories beyond depth
+four and hidden implementation state are outside the empirical check.
+
+There are 20 combinations of insertion and overflow policy, three capacities
+and five requirements. Collapsing the implementation language counts a
+policy/capacity/claim once if at least one runtime covered it. The 900
+implementation decisions share structure. Authors worked separately on the
+oracle, implementations and worker in a shared workspace. There was no
+physical isolation or external human adjudication.
+
+## Reproduce
+
+Use Linux, Python 3.11+, g++, rustc, the [pinned native tools](../../docs/projects.md)
+and a full Git checkout containing the previous commit. Use fresh paths.
+The sweep starts a single batch, stops after five models, resumes and
+independently scores every committed cell. The paired runs also force
+process exits and record every allocation.
+
+```sh
+python -m unittest evaluation.real.test_oracle evaluation.real.test_score
+python -m evaluation.real.sweep
+python -m evaluation.real.capture data
+python -m evaluation.real.adjudicate data
+python -m evaluation.real.trials data paired
+python -m evaluation.real.report data paired -o paired/report.json
+python -m evaluation.real.retest data rounds
+```
+
+Preserve the window logs and databases. CPU and wall times vary by machine.
+
+## CPU sensitivity
+
+The [first trial](results/initial.json) validated 395 vs 585 at equal worker
+CPU, or 355 vs 585 after charging review. A profiling job overlapped that
+measurement. After optimizing snapshot loading and simple local invariants,
+[three paired rounds](results/optimized.json) gave a median coverage gain of
+41.0% (40.2–50.4%) at equal worker CPU and 28.2% (26.5–37.6%) after reserving
+the entire review time. Duplicate passes fell 92.9% across all three rounds.
+The latter median misses the 30% coverage target. These runs could have read
+cached Python bytecode only for the candidate. Current workers isolate cache
+paths for both workflows.

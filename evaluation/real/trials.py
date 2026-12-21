@@ -70,7 +70,10 @@ def execute_arm(data, output, arm, windows):
                    data / "campaign.json", work / "db", str(limit)]
         start = time.monotonic(), cpu(True)
         with TemporaryDirectory(dir=work) as staging:
-            child = subprocess.run(command, cwd=work, env=dict(env, TMPDIR=staging),
+            # -B alone allows cache reads from the checkout. Neither worker
+            # should benefit from the parent interpreter's existing bytecode.
+            isolated = dict(env, TMPDIR=staging, PYTHONPYCACHEPREFIX=str(Path(staging) / "cold"))
+            child = subprocess.run(command, cwd=work, env=isolated,
                                    stdout=subprocess.PIPE, timeout=600)
         elapsed, used = time.monotonic()-start[0], cpu(True)-start[1]
         records = [json.loads(line) for line in child.stdout.splitlines()]

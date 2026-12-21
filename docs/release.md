@@ -1,6 +1,6 @@
 # Property Scout 2.0 release assessment
 
-**Candidate 2.0.0rc1 · Stable release on hold**
+**Candidate 2.0.0rc2 · Stable release on hold**
 
 The previous release identified candidate properties. The project workflow
 already on main introduced explicit requirements, portable checking, an
@@ -8,6 +8,10 @@ audited SQLite ledger and review gates. This candidate adds durable
 model-by-model execution, handoffs, a coverage denominator independent of
 the available models, full-history comparisons, paired control qualification,
 and an offline installation with migration and recovery tools.
+
+RC2 also reduces repeated manifest parsing and checks simple local invariants
+with a bounded edge scan. Ineligible or inconclusive scans fall back to the
+tableau. Read the [upgrade notes](maintenance.md) for active batches.
 
 ## Evidence
 
@@ -20,6 +24,7 @@ and an offline installation with migration and recovery tools.
 | Do unreviewed claims stay open? | [Qualification tests](../tests/test_qualification.py) cover absent controls, pending reviewers, synthetic acceptance, ambiguous assignments and later evidence | Test-only decisions never count as release approvals |
 | Can a new operator use the wheel? | [Offline installation, migration and restore](maintenance.md) exercised on Linux with Python 3.11 through 3.14 | Check hosted CI on the exact proposed release commit for other platforms |
 | Does the RC improve workflow outcomes? | [Four pilots](../evaluation/v2/pilot/README.md) each scored 60/60. The second operator reproduced all 64 recorded violation traces in D. | Equal assigned tasks. Different implementations and overhead. No measurement of inference cost |
+| Does checkpointing change useful coverage? | [Container study](../evaluation/real/README.md) with 360 passes per arm. 880 vs 585 validated decisions and 8 vs 112 duplicated passes | Interrupted nine-model transactions. External single-model checkpoints tie the candidate. Both uninterrupted arms score 900. |
 
 The frozen benchmark contains four application domains over one common graph
 format. They are not four independent implementation families. The fixture
@@ -43,7 +48,14 @@ questions. Their counts must not be added together as distinct validations.
 - Publish the resulting evidence and obtain independent release review
   before tagging or distributing a stable package.
 
-The controlled interruption study repeated 60 uncommitted submissions
+The new container study covers three standard-library implementations of
+a single bounded contract. The oracle and implementations were written
+separately by agents with a shared workspace. This provides a reproducible
+stress test of process interruption. It leaves open total-cost gains against
+the original workflow with operator and inference work, generalization to
+different application families and independent release acceptance.
+
+The earlier controlled interruption study repeated 60 uncommitted submissions
 versus 280 hypothetical duplicates from discarding every checkpoint.
 That is a 78.6% reduction against a synthetic restart policy. Both original
 pilot workflows already avoided resubmitting committed checks. The observed
@@ -56,6 +68,8 @@ Python 3.11+, Node.js 18+, and a [fresh wheel](maintenance.md). Use new output p
 
 ```sh
 python -m unittest discover -s tests -v
+python -m unittest evaluation.real.test_oracle evaluation.real.test_score -v
+python -m evaluation.real.sweep
 python -m evaluation.conformance --full
 python -m evaluation.v2 run --native --evidence suite-output
 python -m evaluation.v2.recovery -o portable.json
@@ -63,7 +77,7 @@ python -m evaluation.v2.recovery --native -o dual.json
 python -m examples.lru_cache.rehearse cache-run --backend dual
 python -m examples.lru_cache.cross_runtime
 python -m examples.rust_campaign.fidelity scheduler-run --backend dual
-python evaluation/v2/pilot/replay.py pilot-output --wheel dist/property_scout-2.0.0rc1-py3-none-any.whl
+python evaluation/v2/pilot/replay.py pilot-output --candidate-version 2.0.0rc2 --wheel dist/property_scout-2.0.0rc2-py3-none-any.whl
 ```
 
 The [pilot](../evaluation/v2/pilot/README.md) needs the original Git history.

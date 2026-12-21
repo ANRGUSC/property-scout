@@ -91,3 +91,18 @@ effects and report the range. Also include a sensitivity check that charges
 the full independent scoring time before awarding any credit. Do not reset
 the first measurement or claim an advantage over per-model orchestration.
 A second unchanged-data measurement with no interruptions is required.
+
+## Startup and review sensitivity
+
+The original workers used -B, which inhibits bytecode writes while permitting
+reads. The working checkout could have bytecode absent from a fresh archive.
+Run one additional batch-first pair with an empty Python bytecode cache path
+per allocation for both arms. Keep the previous results intact. This controls
+Python bytecode reuse only. The filesystem cache is shared.
+
+If changing offline replay performance, preserve the worker timelines. Recheck
+the same stored databases for both primary arms of each optimized pair and
+the extra pair with the same new auditor. Use the median of three reviews
+per database, alternating order, and reserve each entire review cost at
+the matched budget. Require all event counts, verdicts and replays to
+agree. Report separately from the original timings as a post hoc test.
