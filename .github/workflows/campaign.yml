@@ -34,6 +34,7 @@ jobs:
           export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
           python -m unittest discover -s tests -v
           python -m unittest evaluation.real.test_oracle evaluation.real.test_score -v
+          python -m evaluation.real.timing audit evaluation/real/results/timing.json
           python -m evaluation.real.sweep > "$RUNNER_TEMP/container-sweep.json"
           python -m evaluation.conformance
           python -m evaluation.v2 run --native > "$RUNNER_TEMP/frozen-suite.json"

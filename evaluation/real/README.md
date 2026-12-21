@@ -86,3 +86,17 @@ the entire review time. Duplicate passes fell 92.9% across all three rounds.
 The latter median misses the 30% coverage target. These runs could have read
 cached Python bytecode only for the candidate. Current workers isolate cache
 paths for both workflows.
+
+The [additional cold pair](results/cold.json) validated 675 vs 585 at equal
+worker CPU (+15.4%) and 630 vs 585 with review (+7.7%). This run used separate
+empty bytecode cache directories for each worker, including the standard
+library. Both coverage comparisons miss the target. The pass-budget result
+is unchanged. The records include the entire worker startup and termination
+CPU per window. Times for the shared capture and contract audit are separate.
+
+Run `python -m evaluation.real.timing audit evaluation/real/results/timing.json`
+to reconstruct the schedules, CPU cutoffs and effect sizes for all five
+measurements without running the checkers. The [event file](results/timing.json)
+contains each phase start, committed group and total worker CPU. The audit
+relies on recorded clock and review values. It cannot authenticate the host
+clock or validate the contents of the databases.
