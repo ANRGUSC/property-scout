@@ -6,7 +6,6 @@ import os
 import re
 import shutil
 from collections import deque
-from copy import deepcopy
 from pathlib import Path
 
 from .adapters import fingerprint, from_record
@@ -22,7 +21,9 @@ ARITY = dict(not_=1, always=1, eventually=1, next=1, and_=2, or_=2,
 
 
 def obj(v, required, optional=()):
-    if not isinstance(v, dict) or set(v) - set(required) - set(optional) or set(required) - set(v):
+    if (not isinstance(v, dict) or len(v) < len(required)
+            or any(k not in v for k in required)
+            or (len(v) != len(required) and any(k not in required and k not in optional for k in v))):
         raise ValueError(f"expected keys {', '.join(required)}")
     return v
 
@@ -137,14 +138,17 @@ def validate_graph_packet(packet):
     if not isinstance(packet["rows"], list) or len(packet["rows"]) > 100000:
         raise ValueError("expected at most 100,000 finite graph rows")
     for row in packet["rows"]:
-        obj(row, ("truth", "actions"))
+        if not (isinstance(row, dict) and len(row) == 2 and "truth" in row and "actions" in row):
+            raise ValueError("expected keys truth, actions")
         if not isinstance(row["truth"], list) or not isinstance(row["actions"], list):
             raise ValueError("invalid state valuation or actions")
         for name in row["truth"]:
             if packet["atoms"].get(string(name)) != "state":
                 raise ValueError("row valuation must identify a declared state atom")
         for edge in row["actions"]:
-            obj(edge, ("name", "to", "truth"))
+            if not (isinstance(edge, dict) and len(edge) == 3 and
+                    "name" in edge and "to" in edge and "truth" in edge):
+                raise ValueError("expected keys name, to, truth")
             string(edge["name"])
             if not isinstance(edge["truth"], list):
                 raise ValueError("invalid edge valuation")
@@ -231,7 +235,7 @@ def plan(path, approved, *, outputs=(), _snapshot=None):
         models = _snapshot.models
         # Ledgers retain mutable formula and fairness lists. Keep those private
         # to each invocation, including both independent audits.
-        requirements = deepcopy(_snapshot.requirements)
+        requirements = json.loads(_snapshot.requirements_json)
     if not approved or len(set(approved)) != len(approved) or set(approved) - models.keys():
         raise ValueError("explicit, unique --model approval is required")
     if outputs:

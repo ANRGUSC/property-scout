@@ -46,9 +46,8 @@ def _positive(**options):
             raise ValueError(f"{key} must be a positive integer")
 
 
-def _selection(manifest, selected):
-    if not selected or len(selected) != len(set(selected)) or (
-            set(selected) - {s["id"] for s in manifest["models"]}):
+def _selection(approved, selected):
+    if not selected or len(selected) != len(set(selected)) or any(k not in approved for k in selected):
         raise ValueError("select unique approved models or inspect coverage for pending work")
 
 
@@ -68,14 +67,13 @@ def _load(db, name, snapshot_for=project._Snapshot):
     version, digest, data, completed = row
     plan = project._decode(digest, data)
     snapshot = snapshot_for(project._version_row(db, version))
-    manifest = snapshot.manifest
     if (plan["schema"] != "scout-batch/1" or plan["name"] != name
             or plan["version"] != version or plan["manifest_sha256"] != snapshot.digest
             or not 0 <= completed <= len(plan["selected"])):
         raise ValueError("invalid batch plan or cursor")
-    _selection(manifest, plan["selected"])
+    _selection(snapshot.models, plan["selected"])
     gates._reviews(plan["reviews"])
-    return plan, snapshot, completed
+    return plan, snapshot, completed, digest
 
 
 def _check_run(plan, manifest, ordinal, run):
@@ -98,17 +96,21 @@ def _check_run(plan, manifest, ordinal, run):
             raise ValueError("checkpoint portable checker differs from frozen plan")
 
 
-def _report(db, name):
-    plan, snapshot, count = _load(db, name)
+def _report(db, name, snapshot_for=project._Snapshot):
+    plan, snapshot, count, plan_digest = _load(db, name, snapshot_for)
     manifest = snapshot.manifest
     completed, queue = [], []
-    for index, run_id, digest in db.execute(
-            "SELECT ordinal,run_id,digest FROM scout_checkpoints WHERE name=? ORDER BY ordinal",
-            (name,)):
+    # Stream one row at a time. A dangling checkpoint must remain visible.
+    for index, run_id, digest, version, run_digest, payload in db.execute(
+            """SELECT c.ordinal,c.run_id,c.digest,r.version,r.digest,r.payload
+               FROM scout_checkpoints AS c LEFT JOIN runs AS r ON r.id=c.run_id
+               WHERE c.name=? ORDER BY c.ordinal""", (name,)):
         if index != len(completed) or index >= count:
             raise ValueError("invalid batch checkpoint order")
-        run = project.get_run(db, run_id)
-        if db.execute("SELECT digest FROM runs WHERE id=?", (run_id,)).fetchone()[0] != digest:
+        if payload is None:
+            raise ValueError("no such run")
+        run = dict(project._decode(run_digest, payload), version=version)
+        if run_digest != digest:
             raise ValueError("checkpoint run digest mismatch")
         _check_run(plan, manifest, index, run)
         decisions = []
@@ -123,9 +125,12 @@ def _report(db, name):
     if len(completed) != count:
         raise ValueError("missing batch checkpoint")
     pending = plan["selected"][count:]
-    current = project.version(db)[0]
+    latest = project._version_row(db)
+    if latest != snapshot.row:
+        project._decode(*latest[1:])
+    current = latest[0]
     return dict({k: v for k, v in plan.items() if k not in ("schema", "reviews")},
-                schema="scout-handoff/1", plan_sha256=fingerprint(plan),
+                schema="scout-handoff/1", plan_sha256=plan_digest,
                 reviews_sha256=fingerprint(plan["reviews"]), current_version=current,
                 stale=current != plan["version"], completed=completed, pending=pending,
                 progress=dict(completed=count, total=len(plan["selected"]), reviews=len(queue)),
@@ -137,8 +142,9 @@ def _report(db, name):
 def validate(db):
     """Check all retained batch references offline, including old versions."""
     if _exists(db):
+        snapshot_for = lru_cache(maxsize=1)(project._Snapshot)
         for name, in db.execute("SELECT name FROM scout_batches"):
-            _report(db, name)
+            _report(db, name, snapshot_for)
 
 
 def handoff(database, name=None):
@@ -148,8 +154,9 @@ def handoff(database, name=None):
             return _report(db, name)
         batches = []
         if _exists(db):
+            snapshot_for = lru_cache(maxsize=1)(project._Snapshot)
             for key, in db.execute("SELECT name FROM scout_batches ORDER BY name"):
-                report = _report(db, key)
+                report = _report(db, key, snapshot_for)
                 batches.append({k: report[k] for k in ("name", "version", "plan_sha256", "stale",
                                                        "status", "progress", "next_model")})
         return dict(schema="scout-batches/1", batches=batches)
@@ -160,7 +167,7 @@ def _step(database, name, deadline, snapshot_for=project._Snapshot):
     # BOTH rows or preserves BOTH even when the caller missed the response.
     with project.connect(database) as db:
         db.execute("BEGIN IMMEDIATE")
-        plan, snapshot, index = _load(db, name, snapshot_for)
+        plan, snapshot, index, _ = _load(db, name, snapshot_for)
         manifest = snapshot.manifest
         if index == len(plan["selected"]):
             return "complete"
@@ -221,16 +228,17 @@ def start(database, name, *, models=None, budget=None, reviews=None, backend="po
         _install(db)
         if db.execute("SELECT 1 FROM scout_batches WHERE name=?", (name,)).fetchone():
             raise ValueError("batch name exists, use resume")
-        revision, manifest = project.version(db)
+        revision, manifest_digest, data = project._version_row(db)
+        manifest = project._decode(manifest_digest, data)
         selected = (planner.prioritize(manifest, project.history(db), budget)["selected"]
                     if budget is not None else list(models))
-        _selection(manifest, selected)
+        _selection({s["id"] for s in manifest["models"]}, selected)
         plan = dict(schema="scout-batch/1", name=name, version=revision,
-                    manifest_sha256=fingerprint(manifest), selected=selected, budget=budget,
+                    manifest_sha256=manifest_digest, selected=selected, budget=budget,
                     reviews=reviews, backend=backend, seconds=seconds, product_limit=product_limit,
                     **_identities(manifest, backend))
         db.execute("INSERT INTO scout_batches(name,version,digest,plan) VALUES(?,?,?,?)",
-                   (name, revision, fingerprint(plan), project._encode(plan)))
+                   (name, revision, *project._record(plan)))
     if plan_only:
         return handoff(database, name)
     return _drive(database, name, max_models, end)

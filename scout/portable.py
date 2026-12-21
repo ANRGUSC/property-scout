@@ -293,10 +293,49 @@ def _local_invariant(graph, nodes, root, budget):
     return True
 
 
+# Per-formula only. The tableau depends on enabledness and truth of the
+# referenced atoms, not on the other observations or destination row.
+_CACHE_SIZE = 512
+
+
+def _steps(nodes, budget):
+    relevant = {node[1] for node in nodes[1:] if node[0] in ("atom", "enabled")}
+    cache = {}
+
+    def advance(pending, truth, enabled, cursor):
+        key = (pending, cursor, frozenset(relevant.intersection(truth)),
+               frozenset(relevant.intersection(enabled)) if enabled else None)
+        cached = cache.get(key)
+        if cached is not None:
+            cost, outcomes = cached
+            # When resources are tight, execute normally. This preserves
+            # the ordering of expansion, node and edge limit failures.
+            if (budget.expansions >= cost and budget.nodes >= len(outcomes)
+                    and budget.edges >= len(outcomes)):
+                budget.check()
+                budget.expansions -= cost
+                yield from outcomes
+                return
+        before = budget.expansions
+        keep = cached is None and len(cache) < _CACHE_SIZE and len(pending) <= 32
+        saved = []
+        for outcome in _successors(nodes, pending, truth, enabled, cursor, budget):
+            if keep:
+                if len(saved) < 16 and len(outcome[0]) <= 32:
+                    saved.append(outcome)
+                else:
+                    keep = False
+            yield outcome
+        if keep:
+            cache[key] = (before - budget.expansions, tuple(saved))
+    return advance
+
+
 def _ltl(graph, formula, fair, budget):
     nodes, root = _compile(formula, graph["atoms"], fair)
     if not fair and _local_invariant(graph, nodes, root, budget):
         return None
+    advance = _steps(nodes, budget)
     # Reachable part of the graph x negated-formula Büchi product.
     states, edges, parents = [], [], []
     index = {}
@@ -320,7 +359,7 @@ def _ltl(graph, formula, fair, budget):
             for action in graph["rows"][state]["actions"]:
                 enabled.update(action["truth"])
         for hop, truth in _actions(graph, state):
-            successors = _successors(nodes, pending, truth, enabled, cursor, budget)
+            successors = advance(pending, truth, enabled, cursor)
             for future, target, accepting in successors:
                 budget.edge()
                 dst = add((hop["to"], future, target), (src, hop))

@@ -1,6 +1,7 @@
 """Versioned campaign snapshots and atomic runs in a local SQLite file."""
 
 from contextlib import contextmanager
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -23,6 +24,12 @@ PRAGMA user_version = 1;
 
 def _encode(data):
     return json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":"))
+
+
+def _record(value):
+    """Fingerprint the exact canonical JSON being saved, serializing only once."""
+    data = _encode(value)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest(), data
 
 
 def _decode(digest, data):
@@ -80,25 +87,27 @@ def register(db, path, approved):
     manifest, _ = campaign.plan(path, approved)
     if len(approved) != len(manifest["models"]):
         raise ValueError("approve every model in the snapshot with --model")
-    digest = fingerprint(manifest)
+    digest, data = _record(manifest)
     # Serialize the comparison and append so concurrent imports cannot both
     # pass the same "is this a new revision?" check.
     if not db.in_transaction:
         db.execute("BEGIN IMMEDIATE")
     if db.execute("SELECT 1 FROM versions LIMIT 1").fetchone():
-        _, previous = version(db)
+        _, prior_digest, prior_data = _version_row(db)
+        previous = _decode(prior_digest, prior_data)
         if manifest["component"] != previous["component"]:
             raise ValueError("use a new project for a different component")
-        if digest == fingerprint(previous):
+        if digest == prior_digest:
             raise ValueError("the current snapshot already matches the manifest")
     for spec in manifest["models"]:
         packet = campaign.read_local(path.parent, spec["path"])
-        if fingerprint(packet) != spec["sha256"]:
+        packet_digest, encoded = _record(packet)
+        if packet_digest != spec["sha256"]:
             raise ValueError("evidence changed during import")
         db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)",
-                   (spec["sha256"], _encode(packet)))
+                   (packet_digest, encoded))
     number = db.execute("INSERT INTO versions(digest,manifest) VALUES(?,?)",
-                        (digest, _encode(manifest))).lastrowid
+                        (digest, data)).lastrowid
     return dict(version=number, manifest_sha256=digest, component=manifest["component"],
                 models=[s["id"] for s in manifest["models"]],
                 requirements=[r["id"] for r in manifest["requirements"]])
@@ -113,6 +122,8 @@ class _Snapshot:
         self.manifest = _decode(self.digest, data)
         self.encoded = _encode(self.manifest).encode("utf-8")
         self.models, self.requirements = campaign._index_manifest(self.manifest)
+        # Preserve the manifest order and produce fresh nested lists per audit.
+        self.requirements_json = json.dumps(self.requirements, allow_nan=False)
         paths = {}
         self.files = {}
         for key, spec in self.models.items():
@@ -225,7 +236,7 @@ def run(db, selected, *, reviews, backend, seconds, product_limit, expected_vers
         if _version_row(db) != snapshot.row:
             raise ValueError("campaign expanded during run, please replan")
         run_id = db.execute("INSERT INTO runs(version,digest,payload) VALUES(?,?,?)",
-                            (revision, fingerprint(payload), _encode(payload))).lastrowid
+                            (revision, *_record(payload))).lastrowid
     return dict(run_id=run_id, version=revision, **payload)
 
 

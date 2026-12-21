@@ -116,3 +116,16 @@ checks, full review, independent replay, approvals, scheduling and inputs
 unchanged. Previous project runs first, then batch first, then previous
 project first. Report the median and range with and without full review
 and retain all prior measurements. Use the same adjudicator on both arms.
+
+## Post-RC2 replication
+
+Repeat the cache-isolated confirmation exactly once on the review and
+checkpoint optimizations following 521d80e. Use the same data, three
+paired trials, fixed order, CPU accounting and review-inclusive cutoffs as
+the previous confirmation. The decision statistic is the median relative
+change including full independent review. Require at least 30% more
+validated cells and at least 50% fewer duplicate passes. Keep the RC2
+results visible alongside the replication. Do not select among trials.
+A positive result is limited to the previous multi-model project workflow.
+Report separately the effect of expanding a manifest under the original
+operator script, including the stable partition control.
