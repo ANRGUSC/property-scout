@@ -70,4 +70,4 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           gh release create v2.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title 'Property Scout 2.0.0' --notes-file release-notes.md \
-            property_scout-2.0.0-py3-none-any.whl property_scout-2.0.0.tar.gz benchmark.html SHA256SUMS
+            property_scout-2.0.0-py3-none-any.whl property_scout-2.0.0.tar.gz benchmark.html release-notes.md SHA256SUMS
