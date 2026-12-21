@@ -224,8 +224,79 @@ def _actions(graph, state):
         yield dict(slot=-1, action="", to=state), truth
 
 
+def _local_invariant(graph, nodes, root, budget):
+    """Prove G(predicate) directly or defer the entire decision to the tableau."""
+    if nodes[root][0] != "always":
+        return False
+    branches, next_count = 1, 0
+    for i in range(1, root):
+        if i % 256 == 0:
+            budget.check()
+        op, arg = nodes[i][:2]
+        if op == "next":
+            child = nodes[arg]
+            if child[0] != "atom" or graph["atoms"][child[1]] != "state":
+                return False
+            next_count += 1
+        elif op in ("and", "or", "implies"):
+            # Descending ID expansion visits each distinct operator at
+            # most once on a branch, even for shared subexpressions.
+            branches *= 2
+            if branches > budget.expansions:
+                return False
+        elif op not in ("atom", "not"):
+            return False
+
+    # Bound the original product on a passing invariant. Each row has at
+    # most two pending -G nodes (initial and postponed cursor positions).
+    # Apart from postponement, only next literals can survive one step.
+    # Each such conjunction must fail at its destination, producing no
+    # further edges. Count every occurrence as a separate product node.
+    rows = graph["rows"]
+    edge_count = max_degree = 0
+    for row in rows:
+        budget.check()
+        degree = len(row["actions"])
+        degree += int(not degree or graph["mode"] == "Tlc")
+        edge_count += degree
+        max_degree = max(max_degree, degree)
+    pending = 2 * edge_count * branches if next_count else 0
+    work = 2 * edge_count * (2 + root * branches) + pending * max_degree * (1 + next_count)
+    if (2 * len(rows) + pending > budget.nodes or 2 * edge_count + pending > budget.edges
+            or work > budget.expansions):
+        return False
+
+    values = [False] * root
+    for state in range(len(rows)):
+        for hop, truth in _actions(graph, state):
+            budget.check()
+            after = rows[hop["to"]]["truth"]
+            for i in range(1, root):
+                if i % 256 == 0:
+                    budget.check()
+                node = nodes[i]
+                op, arg = node[0], node[1]
+                if op == "atom":
+                    values[i] = arg in truth
+                elif op == "next":
+                    values[i] = nodes[arg][1] in after
+                elif op == "not":
+                    values[i] = not values[arg]
+                elif op == "and":
+                    values[i] = values[arg] and values[node[2]]
+                elif op == "or":
+                    values[i] = values[arg] or values[node[2]]
+                elif op == "implies":
+                    values[i] = not values[arg] or values[node[2]]
+            if not values[nodes[root][1]]:
+                return False
+    return True
+
+
 def _ltl(graph, formula, fair, budget):
     nodes, root = _compile(formula, graph["atoms"], fair)
+    if not fair and _local_invariant(graph, nodes, root, budget):
+        return None
     # Reachable part of the graph x negated-formula Büchi product.
     states, edges, parents = [], [], []
     index = {}

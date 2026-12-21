@@ -38,7 +38,7 @@ def save(path, value):
         print(file=f)
 
 
-def execute(data, output, windows=WINDOWS):
+def execute(data, output, windows=WINDOWS, *, arms=None):
     if digest(HERE / "predictions.json") != PREDICTIONS:
         raise ValueError("changed oracle predictions")
     before = time.monotonic(), cpu()
@@ -50,7 +50,7 @@ def execute(data, output, windows=WINDOWS):
     with ZipFile(io.BytesIO(archive)) as z:
         z.extractall(output / "previous")
     # A fresh process for every allocation, including both uninterrupted controls.
-    for arm in ("project", "batch", "single", "project-full", "batch-full"):
+    for arm in arms or ("project", "batch", "single", "project-full", "batch-full"):
         execute_arm(data, output, arm, (BUDGET,) if arm.endswith("-full") else windows)
 
 

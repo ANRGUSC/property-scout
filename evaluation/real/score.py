@@ -68,14 +68,16 @@ def _replay(policy, cap, states, trace, claim=None):
     _require(claim is None or failed, f"no actual {claim} violation on witness")
 
 
-def score(database, manifest_path):
+def score(database, manifest_path, *, previous=False):
     """Count each model/claim once after both attempts and both checkers agree."""
     manifest, axes, states, expected = _contract(Path(manifest_path))
     order = [model for policy in sorted(oracle.policies(), key=lambda p: sha256(p.encode()).digest())
              for model in sorted(axes) if axes[model][1] == policy]
     models, collapsed, counts = [], set(), Counter()
     engines = None
-    portable = campaign.portable_identity()
+    # Pin the original checker separately from the candidate under test.
+    portable = ("229855e81e9c51c1bd92cd222b5c68d744c1ba6dbce11c2016e81281d6bc0de4"
+                if previous else campaign.portable_identity())
     with project.connect(database) as db:
         db.execute("BEGIN")
         _require(db.execute("SELECT id FROM versions").fetchall() == [(1,)], "version history")

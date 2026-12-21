@@ -1,5 +1,6 @@
 """Persistent whole-model batches for approved local campaign snapshots."""
 
+from functools import lru_cache
 import json
 from pathlib import Path
 import sqlite3
@@ -59,21 +60,22 @@ def _exists(db):
     return bool(tables)
 
 
-def _load(db, name):
+def _load(db, name, snapshot_for=project._Snapshot):
     row = _exists(db) and db.execute(
         "SELECT version,digest,plan,completed FROM scout_batches WHERE name=?", (name,)).fetchone()
     if not row:
         raise ValueError("unknown batch name")
     version, digest, data, completed = row
     plan = project._decode(digest, data)
-    _, manifest = project.version(db, version)
+    snapshot = snapshot_for(project._version_row(db, version))
+    manifest = snapshot.manifest
     if (plan["schema"] != "scout-batch/1" or plan["name"] != name
-            or plan["version"] != version or plan["manifest_sha256"] != fingerprint(manifest)
+            or plan["version"] != version or plan["manifest_sha256"] != snapshot.digest
             or not 0 <= completed <= len(plan["selected"])):
         raise ValueError("invalid batch plan or cursor")
     _selection(manifest, plan["selected"])
     gates._reviews(plan["reviews"])
-    return plan, manifest, completed
+    return plan, snapshot, completed
 
 
 def _check_run(plan, manifest, ordinal, run):
@@ -97,7 +99,8 @@ def _check_run(plan, manifest, ordinal, run):
 
 
 def _report(db, name):
-    plan, manifest, count = _load(db, name)
+    plan, snapshot, count = _load(db, name)
+    manifest = snapshot.manifest
     completed, queue = [], []
     for index, run_id, digest in db.execute(
             "SELECT ordinal,run_id,digest FROM scout_checkpoints WHERE name=? ORDER BY ordinal",
@@ -152,15 +155,16 @@ def handoff(database, name=None):
         return dict(schema="scout-batches/1", batches=batches)
 
 
-def _step(database, name, deadline):
+def _step(database, name, deadline, snapshot_for=project._Snapshot):
     # Select, execute and checkpoint under the same lock. A crash rolls back
     # BOTH rows or preserves BOTH even when the caller missed the response.
     with project.connect(database) as db:
         db.execute("BEGIN IMMEDIATE")
-        plan, manifest, index = _load(db, name)
+        plan, snapshot, index = _load(db, name, snapshot_for)
+        manifest = snapshot.manifest
         if index == len(plan["selected"]):
             return "complete"
-        if project.version(db)[0] != plan["version"]:
+        if project._version_row(db) != snapshot.row:
             raise ValueError("stale batch after expansion, freeze a new plan")
         identities = _identities(manifest, plan["backend"])
         if any(plan[key] != value for key, value in identities.items()):
@@ -168,6 +172,7 @@ def _step(database, name, deadline):
         if deadline is not None and time.monotonic() >= deadline:
             return "deadline"
         run = project.run(db, [plan["selected"][index]], expected_version=plan["version"],
+                          _snapshot=snapshot,
                           **{key: plan[key] for key in ("reviews", "backend", "seconds", "product_limit")})
         _check_run(plan, manifest, index, run)
         digest = db.execute("SELECT digest FROM runs WHERE id=?", (run["run_id"],)).fetchone()[0]
@@ -177,9 +182,12 @@ def _step(database, name, deadline):
 
 
 def _drive(database, name, max_models, deadline):
+    # Bound reuse to one invocation and the exact (version, digest, JSON)
+    # re-read under each writer lock. Never memoize the cursor or evidence.
+    snapshot_for = lru_cache(maxsize=1)(project._Snapshot)
     processed = 0
     while max_models is None or processed < max_models:
-        reason = _step(database, name, deadline)
+        reason = _step(database, name, deadline, snapshot_for)
         if reason:
             break
         processed += 1

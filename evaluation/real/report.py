@@ -101,7 +101,7 @@ def effect(before, after):
                 both_met=coverage is not None and coverage >= .30 and reduction is not None and reduction >= .50)
 
 
-def summarize(data, root):
+def summarize(data, root, *, selected=ARMS):
     require(trials.digest(trials.HERE / "predictions.json") == trials.PREDICTIONS, "prediction drift")
     audited = adjudicate.audit(data)
     start_audit = adjudicate.read(root / "audit.json")
@@ -109,14 +109,14 @@ def summarize(data, root):
     manifest_path = data / "campaign.json"
     groups = orders(adjudicate.read(manifest_path))
     arms, timelines = {}, {}
-    for arm in ARMS:
+    for arm in selected:
         directory = root / arm
         database = directory / "db"
         logs = sorted(directory.glob("window-*.json"))
         windows = list(map(adjudicate.read, logs))
         committed, timeline, timing = reconcile(groups, arm, windows)
         start = time.monotonic(), trials.cpu()
-        result = score.score(database, manifest_path)
+        result = score.score(database, manifest_path, previous=not arm.startswith("batch"))
         if arm.startswith("batch"):
             with project.connect(database) as db:
                 batch.validate(db)
@@ -135,16 +135,17 @@ def summarize(data, root):
     def sensitivity(include_review):
         # Conservative accounting: reserve each arm's entire measured audit,
         # even when the CPU cutoff would stop that arm early.
-        audit = {a: arms[a]["review_cpu"] if include_review else 0 for a in ARMS}
+        audit = {a: arms[a]["review_cpu"] if include_review else 0 for a in selected}
         budget = min(arms[a]["cpu"] + audit[a] for a in ("project", "batch"))
-        rows = {a: totals(timelines[a], budget-audit[a]) for a in ("project", "batch", "single")}
+        rows = {a: totals(timelines[a], budget-audit[a]) for a in ("project", "batch", "single") if a in selected}
         return dict(cpu_budget=budget, arms=rows, effect=effect(rows["project"], rows["batch"]))
 
     return dict(schema="scout-real-results/1", baseline=trials.BASE,
                 predictions_sha256=trials.PREDICTIONS, campaign_sha256=trials.digest(manifest_path),
                 audit=start_audit, arms=arms, equal_pass=effect(arms["project"], arms["batch"]),
-                external_control=effect(arms["single"], arms["batch"]),
-                uninterrupted=effect(arms["project-full"], arms["batch-full"]),
+                external_control=effect(arms["single"], arms["batch"]) if "single" in arms else None,
+                uninterrupted=(effect(arms["project-full"], arms["batch-full"])
+                               if "project-full" in arms else None),
                 equal_cpu=sensitivity(False), equal_cpu_with_review=sensitivity(True))
 
 

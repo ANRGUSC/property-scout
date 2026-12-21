@@ -46,6 +46,17 @@ eventual delivery.
 
 ## Decision procedure and evidence
 
+Without fairness assumptions the checker can prove `always P` directly when
+P combines current state and step facts and `next` of individual state facts
+with Boolean operators. It evaluates P on every reachable edge, including
+synthetic stutters, reading each next fact from the destination. Every
+execution consists of these edges, so a complete passing scan proves the
+invariant. A failed predicate sends the original query to the tableau for
+a counterexample. Nested next, next of a step fact and all other temporal
+operators inside P also use the tableau. No results persist across queries.
+
+The general decision procedure follows these steps.
+
 1. The temporal checker searches for an execution satisfying the **negation**
    of the claim. It numbers subformulas bottom up. An obligation stores a
    subformula ID with a sign indicating its desired truth value.
@@ -80,6 +91,24 @@ checker allows N product nodes, 5N product edges and 64N tableau expansion
 steps. Recovery allows N rows and 5N real actions. The cooperative timeout
 covers the batch for one model and query kind. Exceeding a budget yields
 `Inconclusive` with a reason. No partial search gives a passing verdict.
+
+Before a direct proof, the checker bounds what the tableau would spend on
+a passing invariant. Let V count rows, E count edges including stutters,
+D be the maximum outdegree, L count distinct formula nodes, K count distinct
+next nodes and B be two raised to the number of distinct binary operators.
+Expanding in descending node order visits each operator at most once on a
+branch, so at most B branches test the body. Each row has at most two
+product nodes waiting to falsify the invariant (initial and postponed).
+Besides postponement, a branch can only pass a conjunction of next literals
+to the destination. On a passing invariant each such conjunction fails at
+that destination and creates no further successors.
+
+With H equal to 2EB if K is positive and zero otherwise, conservative
+bounds are 2V + H nodes, 2E + H edges and 2E(2 + LB) + HD(1 + K)
+expansions. The last bound counts the root and postponed branch, each
+body branch, then at most K literals and one completion per destination
+action. If any bound exceeds its budget the checker runs the tableau
+with the original limits. The same deadline applies throughout.
 
 The tableau can grow exponentially in the formula size. A verdict concerns
 only the supplied graph and its observables. An omitted transition, an

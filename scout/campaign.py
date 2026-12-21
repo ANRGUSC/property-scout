@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 from collections import deque
+from copy import deepcopy
 from pathlib import Path
 
 from .adapters import fingerprint, from_record
@@ -45,7 +46,7 @@ def unique(v, required, optional=()):
     return result
 
 
-def read_local(root, name):
+def _local_bytes(root, name):
     path = Path(string(name))
     if path.is_absolute() or ".." in path.parts:
         raise ValueError("inputs must be approved relative paths under the manifest directory")
@@ -54,7 +55,11 @@ def read_local(root, name):
         raise ValueError(f"not a local input: {name}")
     if path.stat().st_size > 64 * 1024 * 1024:
         raise ValueError(f"input exceeds 64 MiB: {name}")
-    return json.loads(path.read_bytes(), object_pairs_hook=without_duplicates)
+    return path.read_bytes()
+
+
+def read_local(root, name):
+    return json.loads(_local_bytes(root, name), object_pairs_hook=without_duplicates)
 
 
 def without_duplicates(pairs):
@@ -180,10 +185,7 @@ def guard_outputs(path, outputs, manifest=None):
             raise ValueError("cannot overwrite manifest or model evidence")
 
 
-def plan(path, approved, *, outputs=()):
-    """Check selected models; inputs are data, never commands or Python modules."""
-    path = Path(path).resolve()
-    m = read_local(path.parent, path.name)
+def _index_manifest(m):
     obj(m, ("schema", "component", "models", "requirements"))
     if m["schema"] != "scout-campaign/1":
         raise ValueError("unrecognized campaign schema")
@@ -195,6 +197,23 @@ def plan(path, approved, *, outputs=()):
                 string(spec[axis])
     requirements = unique(m["requirements"], ("reference", "statement", "formula"),
                           ("trigger", "fairness", "kind"))
+    return models, requirements
+
+
+def plan(path, approved, *, outputs=(), _snapshot=None):
+    """Check selected models; inputs are data, never commands or Python modules."""
+    path = Path(path).resolve()
+    if _snapshot is None:
+        m = read_local(path.parent, path.name)
+        models, requirements = _index_manifest(m)
+    else:
+        if _local_bytes(path.parent, path.name) != _snapshot.encoded:
+            raise ValueError("mounted campaign manifest changed")
+        m = _snapshot.manifest
+        models = _snapshot.models
+        # Ledgers retain mutable formula and fairness lists. Keep those private
+        # to each invocation, including both independent audits.
+        requirements = deepcopy(_snapshot.requirements)
     if not approved or len(set(approved)) != len(approved) or set(approved) - models.keys():
         raise ValueError("explicit, unique --model approval is required")
     if outputs:
@@ -288,13 +307,13 @@ def absence_query(trigger, fairness):
 
 
 def execute(path, approved, *, seconds=90, product_limit=100000,
-            backend="native", cross_check=False, coverage=False, outputs=()):
+            backend="native", cross_check=False, coverage=False, outputs=(), _snapshot=None):
     """Check a fully validated plan. Never fall back to a different checker."""
     if backend not in ("native", "portable") or (cross_check and backend != "native"):
         raise ValueError("select native for independent --cross-check")
     if any(type(x) is not int or x <= 0 for x in (seconds, product_limit)):
         raise ValueError("positive model resource limits required")
-    m, planned = plan(path, approved, outputs=outputs)
+    m, planned = plan(path, approved, outputs=outputs, _snapshot=_snapshot)
     kinds = {check[2] for _, _, _, _, _, checks in planned for check in checks}
     use_python = backend == "portable"
     python_sha = portable_identity() if use_python or cross_check else None
@@ -367,7 +386,7 @@ def execute(path, approved, *, seconds=90, product_limit=100000,
             (not use_python and any(engine_identity(k) != sha for k, sha in engines.items()))):
         raise ValueError("engine changed during the campaign")
     return dict(schema="scout-campaign-result/1", component=m["component"],
-                manifest_sha256=fingerprint(m),
+                manifest_sha256=_snapshot.digest if _snapshot is not None else fingerprint(m),
                 backend=next(iter(labels.values())) if len(set(labels.values())) == 1 else "mixed",
                 engine_sha256=engines.get("ltl"), engines=engines,
                 limits=dict(seconds_per_model_query_kind=seconds, product_nodes=product_limit),

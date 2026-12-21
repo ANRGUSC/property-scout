@@ -92,12 +92,12 @@ def _check_coverage(label, graph, job, kind, cell):
     return sum(probe["result"]["verdict"] == "Violated" for probe in probes)
 
 
-def audit(manifest_path, ledger, approved):
+def audit(manifest_path, ledger, approved, *, _snapshot=None):
     """Check primary evidence consistency without invoking a model checker."""
-    manifest, planned = campaign.plan(manifest_path, approved)
+    manifest, planned = campaign.plan(manifest_path, approved, _snapshot=_snapshot)
     rows = _index(ledger)
     _expect("campaign", ledger, component=manifest["component"],
-            manifest_sha256=fingerprint(manifest))
+            manifest_sha256=_snapshot.digest if _snapshot is not None else fingerprint(manifest))
     expected = {(name, check[0]) for name, *_, checks in planned for check in checks}
     if rows.keys() != expected:
         raise ValueError("ledger must cover exactly the approved model/requirement pairs")

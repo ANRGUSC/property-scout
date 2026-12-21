@@ -59,13 +59,18 @@ def connect(path, *, create=False):
             db.close()
 
 
-def version(db, number=None):
+def _version_row(db, number=None):
     if number is None:
         row = db.execute("SELECT id,digest,manifest FROM versions ORDER BY id DESC LIMIT 1").fetchone()
     else:
         row = db.execute("SELECT id,digest,manifest FROM versions WHERE id=?", (number,)).fetchone()
     if row is None:
         raise ValueError("no such campaign version")
+    return row
+
+
+def version(db, number=None):
+    row = _version_row(db, number)
     return row[0], _decode(*row[1:])
 
 
@@ -99,27 +104,41 @@ def register(db, path, approved):
                 requirements=[r["id"] for r in manifest["requirements"]])
 
 
+class _Snapshot:
+    """Index one verified version row. Never retain graph data or results."""
+
+    def __init__(self, row):
+        self.row = row
+        self.revision, self.digest, data = row
+        self.manifest = _decode(self.digest, data)
+        self.encoded = _encode(self.manifest).encode("utf-8")
+        self.models, self.requirements = campaign._index_manifest(self.manifest)
+        paths = {}
+        self.files = {}
+        for key, spec in self.models.items():
+            name = Path(campaign.string(spec["path"]))
+            if name.is_absolute() or ".." in name.parts or not name.parts or "\0" in spec["path"]:
+                raise ValueError("invalid model path")
+            campaign.validate_digest(spec["sha256"])
+            if paths.setdefault(name, spec["sha256"]) != spec["sha256"]:
+                raise ValueError("conflicting model paths")
+            self.files[key] = (name, spec["sha256"])
+        if any(parent in paths for name in paths for parent in name.parents):
+            raise ValueError("conflicting model paths")
+
+
 @contextmanager
 def mounted(db, number=None, *, selected=None):
     """Keep the full manifest for audit, optionally unpacking only selected packets."""
-    revision, manifest = version(db, number)
-    wanted = None if selected is None else set(selected)
-    # Check the whole snapshot's path layout even when some files stay in SQLite.
-    # Distinct models may legitimately reference the same packet at one path.
-    paths = {}
-    files = {}
-    for spec in manifest["models"]:
-        name = Path(campaign.string(spec["path"]))
-        if name.is_absolute() or ".." in name.parts or not name.parts or "\0" in spec["path"]:
-            raise ValueError("invalid model path")
-        campaign.validate_digest(spec["sha256"])
-        if paths.setdefault(name, spec["sha256"]) != spec["sha256"]:
-            raise ValueError("conflicting model paths")
-        if wanted is None or campaign.string(spec["id"]) in wanted:
-            files[name] = spec["sha256"]
-    if any(parent in paths for name in paths for parent in name.parents):
-        raise ValueError("conflicting model paths")
+    snapshot = _Snapshot(_version_row(db, number))
+    with _mount(db, snapshot, selected) as path:
+        yield snapshot.revision, path, snapshot.manifest
 
+
+@contextmanager
+def _mount(db, snapshot, selected):
+    keys = snapshot.files if selected is None else selected
+    files = dict(snapshot.files[k] for k in keys if k in snapshot.files)
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         for name, digest in files.items():
@@ -134,8 +153,8 @@ def mounted(db, number=None, *, selected=None):
         path = root / ".scout-manifest.json"
         while path.exists():
             path = path.with_name("_" + path.name)
-        path.write_text(_encode(manifest), encoding="utf-8")
-        yield revision, path, manifest
+        path.write_bytes(snapshot.encoded)
+        yield path
 
 
 def history(db):
@@ -170,20 +189,26 @@ def _repeat_status(run):
     return {(c["model"], c["requirement"]): c["status"] for c in run["repeat"]["cells"]}
 
 
-def run(db, selected, *, reviews, backend, seconds, product_limit, expected_version=None):
+def run(db, selected, *, reviews, backend, seconds, product_limit, expected_version=None,
+        _snapshot=None):
     from .gates import assess
 
     if backend not in ("portable", "dual"):
         raise ValueError("expected portable or dual")
-    with mounted(db, selected=selected) as (revision, path, _):
+    row = _version_row(db)
+    snapshot = _Snapshot(row) if _snapshot is None else _snapshot
+    if row != snapshot.row:
+        raise ValueError("campaign changed since selection, please replan")
+    revision = snapshot.revision
+    with _mount(db, snapshot, selected) as path:
         if expected_version is not None and revision != expected_version:
             raise ValueError("campaign expanded since selection, please replan")
 
         def check():
             ledger = campaign.execute(path, selected, backend="native" if backend == "dual" else "portable",
                                       cross_check=backend == "dual", coverage=True, seconds=seconds,
-                                      product_limit=product_limit)
-            return ledger, audit(path, ledger, selected)
+                                      product_limit=product_limit, _snapshot=snapshot)
+            return ledger, audit(path, ledger, selected, _snapshot=snapshot)
 
         first, summary = check()
         second, repeat_summary = check()
@@ -197,7 +222,7 @@ def run(db, selected, *, reviews, backend, seconds, product_limit, expected_vers
         # Never append an experiment to a different snapshot after a concurrent edit.
         if not db.in_transaction:
             db.execute("BEGIN IMMEDIATE")
-        if version(db)[0] != revision:
+        if _version_row(db) != snapshot.row:
             raise ValueError("campaign expanded during run, please replan")
         run_id = db.execute("INSERT INTO runs(version,digest,payload) VALUES(?,?,?)",
                             (revision, fingerprint(payload), _encode(payload))).lastrowid
