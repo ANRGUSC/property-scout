@@ -78,3 +78,12 @@ a false positive. Conversely, the tautology and duplicate conjunct show why
 sensitivity alone cannot certify a useful requirement. The cases were
 chosen to illustrate these distinctions. They provide no population estimate
 of precision, recall, or developer productivity.
+
+## Follow-up after inspecting the misses
+
+The inventory and the persistent non-vacuity gate now also flag syntactically
+identical operands of conjunction, disjunction and implication, and complementary
+Boolean operands of conjunction or disjunction. These local rules flag both
+missed controls. They were added after observing the outcomes. The table above
+retains the original occurrence-only results. Test these additions on independent
+inputs before drawing broader conclusions.

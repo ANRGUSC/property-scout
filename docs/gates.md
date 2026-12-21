@@ -80,3 +80,8 @@ of those assertions. Protect the review file and review changes separately
 from generated evidence. Callers of `scout.gates.assess` must supply actual
 rerun and audit results as booleans. These values cannot be set by a review
 entry.
+
+The persistent non-vacuity gate also checks for simple syntactic redundancies
+in verified formulas. Inspect self-implications, repeated conjuncts or disjuncts,
+and complementary Boolean operands even when every individual occurrence
+was sensitive. These local checks cannot establish general logical independence.

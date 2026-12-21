@@ -5,7 +5,35 @@ It separates the component scope, alternative finite models, and properties
 you actually intend to check. It does not discover targets, execute imported
 code, or scan projects on its own. Prior exploratory commands remain separate.
 
-## Installation and test run
+## Check one approved snapshot
+
+For [persistent projects](projects.md) use `init` and `run`. To save a standalone
+ledger without creating a database, run from the checkout
+
+```sh
+python -m scout campaign examples/requirements/campaign.json --model drain --model stalled --backend portable --coverage --html review.html -o ledger.json
+python -m scout campaign-audit examples/requirements/campaign.json ledger.json --model drain --model stalled
+python -m scout campaign-report ledger.json -o regenerated.html
+```
+
+The standalone command retains its native default. For two independent primary
+checks replace `--backend portable` with `--cross-check`. All violated claims
+must pass [independent witness replay](witness.md). One inconclusive checker
+leaves a review item. Contradictory conclusive verdicts stop the command.
+The [HTML report](campaign-report.md) is fully offline. The standalone ledger
+records bounded checker results. The eight evidence gates apply to persistent runs.
+
+With `--coverage`, a separate batch strengthens each atomic occurrence in each
+verified LTL formula, one at a time. Paths are array indices starting at the
+formula root. Replace positive occurrences with false and negative occurrences
+with true. Negation and the premise of an implication reverse polarity.
+A stronger claim that still verifies is insensitive at that occurrence on this
+graph. Inspect its binding and whether the environment exercises the full
+condition. This test is limited to 128 occurrences per verified formula.
+The [coverage study](../evaluation/coverage-study.md) illustrates false alarms
+and missed cases. Budgets and timeouts apply separately to the probe batch.
+
+## Native installation and test run
 
 Install the Scout package in Python 3.11+. Install the Stateright Frontends
 engine and use the matching Frontends checkout for its independent evidence

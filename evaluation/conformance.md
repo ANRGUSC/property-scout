@@ -55,3 +55,11 @@ follow fixed rules. It also adds 32 seeded graphs of three to nine states and
 64 seeded formulas up to depth four. These cases provide regression evidence
 for finite graphs. They do not establish general equivalence of the checkers
 or fidelity of a model to an application.
+
+## Recorded full run
+
+With Python 3.12.16 and the pinned Frontends v0.3.0 Linux engines, the two
+checkers agreed on 28,724 verified and 50,336 violated pairs. Both witnesses
+for each violated pair replayed, giving 100,672 successful validations.
+Two full runs produced the same input and verdict digest
+`a75b87ca3e4c85ebcde3512c822bbb92d1ae2dd939d21d2c728bfdd388166c0f`.
