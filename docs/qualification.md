@@ -19,6 +19,8 @@ are A, B, A. A request for C forces eviction. LRU retains A, while FIFO
 retains B. The independent [list oracle](../examples/lru_cache/oracle.py)
 derives the expected contents from each input sequence. It never reads
 the implementation's age counters to decide which keys should remain.
+The optional [Node Map comparison](cross-runtime.md) checks a separate
+implementation on all 2,730 prefixes.
 
 The rehearsal starts from a charter for two policy-sensitive contracts
 on two configurations. It reports the missing FIFO model, registers the

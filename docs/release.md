@@ -16,14 +16,14 @@ and an offline installation with migration and recovery tools.
 | Do checkers agree? | [79,060 paired queries](../evaluation/conformance.md), 100,672 witness replays | Generated finite queries |
 | Do known controls give the predicted answers? | [300/300 per checker configuration](../evaluation/v2/results.json), 220 positive and 80 negative, 20 equivalent pairs | 100 authored scenarios, 20 finite machines in four application domains, three recurring contract forms |
 | Can the worker survive interruption? | [100/100 portable and 100/100 dual](../evaluation/v2/RECOVERY.md), 500 checkpoints per backend, zero committed resubmissions | Process exits at five transaction boundaries on local SQLite |
-| Does a real API distinguish policies? | [Python cache](qualification.md), 1,365 prefixes per policy with independent list oracle. [Compiled Rust scheduler](../examples/rust_campaign/FIDELITY.md), 43 per policy | Depth five, two teaching implementations |
+| Does a real API distinguish policies? | [Python cache](qualification.md), 1,365 prefixes per policy with independent list oracle and [matching Node Map observations](cross-runtime.md). [Compiled Rust scheduler](../examples/rust_campaign/FIDELITY.md), 43 per policy | Depth five, three implementations of two teaching examples |
 | Do unreviewed claims stay open? | [Qualification tests](../tests/test_qualification.py) cover absent controls, pending reviewers, synthetic acceptance, ambiguous assignments and later evidence | Test-only decisions never count as release approvals |
 | Can a new operator use the wheel? | [Offline installation, migration and restore](maintenance.md) exercised on Linux with Python 3.11 through 3.14 | Check hosted CI on the exact proposed release commit for other platforms |
 | Does the RC improve workflow outcomes? | [Four pilots](../evaluation/v2/pilot/README.md) each scored 60/60. The second operator reproduced all 64 recorded violation traces in D. | Equal assigned tasks. Different implementations and overhead. No measurement of inference cost |
 
 The frozen benchmark contains four application domains over one common graph
 format. They are not four independent implementation families. The fixture
-suite, the two implementation studies and the agent pilot answer different
+suite, the cache and scheduler studies and the agent pilot answer different
 questions. Their counts must not be added together as distinct validations.
 
 ## Conditions for a stable release
@@ -52,7 +52,7 @@ comparison cannot establish either productivity threshold.
 ## Reproduce the checks
 
 Use a clean checkout with the [pinned native tools](projects.md), Rust 1.90,
-Python 3.11+, and a [fresh wheel](maintenance.md). Use new output paths.
+Python 3.11+, Node.js 18+, and a [fresh wheel](maintenance.md). Use new output paths.
 
 ```sh
 python -m unittest discover -s tests -v
@@ -61,6 +61,7 @@ python -m evaluation.v2 run --native --evidence suite-output
 python -m evaluation.v2.recovery -o portable.json
 python -m evaluation.v2.recovery --native -o dual.json
 python -m examples.lru_cache.rehearse cache-run --backend dual
+python -m examples.lru_cache.cross_runtime
 python -m examples.rust_campaign.fidelity scheduler-run --backend dual
 python evaluation/v2/pilot/replay.py pilot-output --wheel dist/property_scout-2.0.0rc1-py3-none-any.whl
 ```
