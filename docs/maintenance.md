@@ -1,6 +1,6 @@
 # Install, diagnose and recover Property Scout
 
-Property Scout 2.0.0 supports Python 3.11 or newer.
+Property Scout 2.1.0 supports Python 3.11 or newer.
 The portable checker uses the Python standard library. From a checkout, build
 the source distribution and its wheel, then install the wheel in a fresh
 environment. These shell examples use POSIX paths.
@@ -11,7 +11,7 @@ build/tools/bin/python -m pip install build twine
 build/tools/bin/python -m build
 build/tools/bin/python -m twine check --strict dist/*
 python -m venv .venv
-.venv/bin/python -m pip install --no-index dist/property_scout-2.0.0-py3-none-any.whl
+.venv/bin/python -m pip install --no-index dist/property_scout-2.1.0-py3-none-any.whl
 .venv/bin/python -m pip check
 . .venv/bin/activate
 property-scout doctor
@@ -22,12 +22,20 @@ The distribution workflow tests clean installs outside the checkout on Linux,
 macOS and Windows, including migration from the CLI at commit
 `2ac67c9e5fae06c3ebf16d131f1372cbd843532d`.
 
+## Upgrading from 2.0.0
+
+Back up the database first. The schema and the portable checker are unchanged.
+The new native tools use Stateright Frontends v0.4.0. Finish any active
+native or dual batch with the original binaries before switching, or start
+a fresh batch after the switch. Keep the original evidence for review.
+The existing `history DATABASE` command is unchanged.
+
 ## Upgrading from rc1 or rc2
 
 The portable checker changed after each release candidate. Before upgrading, back up the project
 and finish any active portable or dual batch with its original wheel and
 native binaries. An interrupted batch pins checker identities and refuses
-to mix versions. To rerun with 2.0.0, keep the old records, choose a fresh
+to mix versions. To rerun with 2.1.0, keep the old records, choose a fresh
 batch name and explicitly select the models to check.
 
 ## Run the bundled example offline

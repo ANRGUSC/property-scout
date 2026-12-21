@@ -1,10 +1,11 @@
-Property Scout 2.0.0 brings resumable, requirements-first checking to finite models.
+Property Scout 2.1.0 adds optional branching and client-history checks to the resumable 2.0 workflow.
 
-- Approve explicit models and bounds. Track missing coverage independently of the models present.
-- Pause after a model, transfer a verified SQLite snapshot and resume on the original checker version.
-- Replay counterexamples against an implementation, compare a control and keep human qualification separate.
-- Install the dependency-free portable wheel offline on Python 3.11+ and run the bundled queue example. Native cross-checks require separately installed Stateright tools.
+- Run `branch` to ask whether recovery remains possible from every reachable state. Use `branch-diff` to replay the same formulas on a revised graph.
+- Use `check-history` with an explicit event mapping to check bounded register, session and transaction histories. The existing `history DATABASE` command still lists retained campaign runs.
+- Export richer fault models from compatible Go Raft and Rust prepare/vote sources with `fault-graph`. Audit a proposed state partition with `quotient`.
 
-In three interrupted comparisons against the previous nine-model project transactions, median validated coverage grew 44.4% at equal CPU including full review, with 92.9% fewer duplicate passes. Per-model checkpoints matched the batch at equal pass budgets. During incremental approval of queue capacities, the original script with stable per-model manifests was faster than Scout. These results concern the specified automated workloads.
+The portable wheel still requires only Python 3.11+. The extended native checks need Stateright Frontends v0.4.0. Finish active native batches with the original binaries before upgrading. See the [upgrade guide](https://github.com/ANRGUSC/property-scout/blob/v2.1.0/docs/maintenance.md) and [worked example](https://github.com/ANRGUSC/property-scout/blob/v2.1.0/docs/extended.md).
 
-Read the [installation and upgrade guide](https://github.com/ANRGUSC/property-scout/blob/v2.0.0/docs/maintenance.md) before upgrading an active batch. See [release evidence and limitations](https://github.com/ANRGUSC/property-scout/blob/v2.0.0/docs/release.md) for the scope and the counterexamples. Download the HTML report for offline use.
+In controlled examples, branching distinguished two pairs with identical visible traces. The history checker distinguished all nine changed histories and accepted all nine legal renamings. Adding branching left the original 16-case benchmark at 9 cases distinguished. These examples measure finite model behavior. A discovered hypothesis still needs review before anyone treats it as a requirement.
+
+The attached JSON contains the 2.1 replay. The HTML report covers the earlier 2.0 interruption benchmark. See [evidence and limitations](https://github.com/ANRGUSC/property-scout/blob/v2.1.0/docs/release.md).

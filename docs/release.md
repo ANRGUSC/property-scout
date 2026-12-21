@@ -1,4 +1,27 @@
-# Property Scout 2.0 release assessment
+# Property Scout 2.1 release assessment
+
+Optional [branching and history checks](extended.md) produce evidence for
+review. They do not confer approval or extend the campaign requirement language.
+
+With Frontends v0.4.0 the [2.1 replay](../evaluation/extended-replay-2.1.json)
+reproduced the [original study](../evaluation/extended-benchmark.md) on all
+four default panels. CI excludes timing and environment fields from comparison.
+
+| Question | Result |
+|---|---|
+| Does branching improve detection on the original 16 cases? | All ranked LTL checks distinguished 9. Adding branching still distinguished 9. |
+| Can branching distinguish equal visible traces? | Both controlled pairs were distinguished and the equivalent controls passed. |
+| Do the mapped history contracts distinguish event values correctly? | All 9 changed histories flagged, no flags on the 9 legal renamings. The cases were designed for those contracts. |
+| Did the native upgrade change checker agreement? | 79,060 agreements and 100,672 witness replays. Each of three configurations matched 300 expected decisions. |
+| Can interrupted work survive? | Dual checking recovered after 100 forced exits across five transaction boundaries, with zero committed submissions repeated. The upgrade test resumes a 2.0.0 portable batch using the installed 2.1 wheel. |
+
+Run `python -m evaluation.extended_benchmark -o replay.json` from a checkout
+after the [native setup](../README.md#native-setup). The original driver
+measurements and engine timings remain historical. The default replay uses
+frozen graphs and controlled examples. It does not rerun those two optional
+panels or establish a new throughput gain.
+
+## Archived Property Scout 2.0 release assessment
 
 **2.0.0 · Automated bounded verification**
 

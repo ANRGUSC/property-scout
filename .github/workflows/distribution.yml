@@ -32,6 +32,10 @@ jobs:
         with:
           ref: 2ac67c9e5fae06c3ebf16d131f1372cbd843532d
           path: prior
+      - uses: actions/checkout@v4
+        with:
+          ref: 902f1c6f3e26fb318b80486f1ec88d8bc5ad1da2
+          path: stable
       - name: Install wheel offline and test outside the checkout
         shell: python
         run: |
@@ -55,6 +59,16 @@ jobs:
                   return json.loads(subprocess.check_output(
                       [*command, *args], cwd=root / 'prior' if prior else tmp, timeout=90))
 
+              # Continue a real 2.0.0 portable checkpoint with the installed 2.1 CLI.
+              active = pathlib.Path(tmp) / 'active.db'
+              def stable(*args):
+                  return subprocess.check_output([python, '-m', 'scout', *args], cwd=root / 'stable')
+              stable('init', active, manifest, '--model', 'drain', '--model', 'stalled')
+              stable('batch', active, '--name', 'upgrade', '--budget', '2', '--max-models', '1')
+              before = json.loads(stable('history', active))
+              assert invoke('history', active) == before
+              invoke('resume', active, '--name', 'upgrade')
+              assert invoke('doctor', active)['database']['runs'] == 2
               project = pathlib.Path(tmp) / 'prior.db'
               models = ['--model', 'drain', '--model', 'stalled']
               invoke('example', 'queue')

@@ -228,6 +228,24 @@ def main():
         if cmd in ("mine", "emit"):
             p.add_argument("--top", type=int, default=10)
         p.add_argument("-o", "--output", type=Path, required=True)
+    run.add_argument("--branching", action="store_true", help="Also discover branching-time hypotheses")
+    for cmd in ("branch", "branch-diff", "check-history", "fault-graph", "quotient"):
+        p = sub.add_parser(cmd)
+        p.add_argument("input", type=Path)
+        p.add_argument("-o", "--output", type=Path, required=True)
+        if cmd == "branch-diff":
+            p.add_argument("baseline", type=Path)
+        if cmd == "branch":
+            p.add_argument("--profile", type=Path)
+            p.add_argument("--budget", type=int, default=30)
+        if cmd == "check-history":
+            p.add_argument("--mapping", type=Path, required=True)
+            p.add_argument("--max-depth", type=int, default=64)
+            p.add_argument("--max-paths", type=int, default=1000)
+        elif cmd == "quotient":
+            p.add_argument("--classes", type=Path, required=True)
+        elif cmd != "fault-graph":
+            p.add_argument("--product-limit", type=int, default=100000)
     a = ap.parse_args()
     if a.task in handlers:
         return handlers[a.task](a, ap)
@@ -238,6 +256,59 @@ def main():
                 AttributeError, OverflowError, EOFError) as exc:
             ap.exit(2, f"{a.task}: {exc}\n")
         return
+    if a.task in ("branch", "branch-diff", "check-history", "fault-graph", "quotient"):
+        from .branching import discover, recheck
+        from .engine import frontend
+        import os, subprocess
+        try:
+            # A mistyped output must never replace an input or retained evidence.
+            outputs = [a.output]
+            suffix = {"check-history": ".summary.json", "fault-graph": ".driver.json",
+                      "quotient": ".mapping.json"}.get(a.task)
+            if suffix:
+                outputs.append(Path(str(a.output) + suffix))
+            for dest in outputs:
+                if dest.exists() or dest.is_symlink():
+                    raise ValueError(f"choose a new output path: {dest}")
+            if a.task == "fault-graph":
+                from .fault_driver import generate
+                g, meta = generate(a.input, a.output)
+                write(a.output, g)
+                write(Path(str(a.output) + ".driver.json"), meta)
+                print(meta)
+                return 0
+            g, p = model(a.input)
+            if a.task == "quotient":
+                from .adapters import quotient, fingerprint
+                h, mapping = quotient(g, read(a.classes))
+                write(a.output, h)
+                write(Path(str(a.output) + ".mapping.json"), dict(source=fingerprint(g), mapping=mapping))
+                return 0
+            if a.task == "check-history":
+                frontend()
+                try:
+                    from histories import run as histories, status
+                except ImportError as exc:
+                    raise RuntimeError("check-history requires Frontends v0.4.0 in SR_HOME") from exc
+                a.output.parent.mkdir(parents=True, exist_ok=True)
+                import tempfile
+                mapping = read(a.mapping)
+                with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as out:
+                    counts = histories(g, mapping, a.max_depth, a.max_paths, out,
+                                       os.environ.get("SCOUT_HISTORY", "stateright-history"))
+                    out.seek(0)
+                    with a.output.open("x", encoding="utf-8") as dest:
+                        import shutil
+                        shutil.copyfileobj(out, dest)
+                write(Path(str(a.output) + ".summary.json"), counts)
+                print(counts)
+                return status(counts)
+            result = (discover(g, read(a.profile) if a.profile else p, a.budget, a.product_limit)
+                      if a.task == "branch" else recheck(g, read(a.baseline), a.product_limit))
+            write(a.output, result)
+            return 3 if any(c["result"]["verdict"] == "Inconclusive" for c in result["cards"]) else 0
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, IndexError, subprocess.SubprocessError) as err:
+            ap.error(str(err))
     if a.task == "lean":
         from .lean import lift
 

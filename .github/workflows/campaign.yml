@@ -21,14 +21,16 @@ jobs:
         shell: bash
         run: |
           git clone --no-checkout https://github.com/ANRGUSC/stateright-frontends "$RUNNER_TEMP/frontends"
-          git -C "$RUNNER_TEMP/frontends" checkout --detach 94417d7d7a6c2ba6d3488f12ac5584562983e4d9
+          git -C "$RUNNER_TEMP/frontends" checkout --detach 0f71a036a204efaf4f9470151e1e750e59e365b8
           mkdir -p "$RUNNER_TEMP/native"
           cd "$RUNNER_TEMP/native"
-          base=https://github.com/ANRGUSC/stateright-frontends/releases/download/v0.3.0
+          base=https://github.com/ANRGUSC/stateright-frontends/releases/download/v0.4.0
           curl --fail --location --retry 3 "$base/SHA256SUMS" -o SHA256SUMS
           curl --fail --location --retry 3 "$base/stateright-linux-x86_64.zip" -o stateright-linux-x86_64.zip
           grep '  stateright-linux-x86_64.zip$' SHA256SUMS | sha256sum -c
+          echo "9922ec96442a61dac52e45cd7215f4608f097bca3667ec367fcb328ea1fe389b  stateright-linux-x86_64.zip" | sha256sum -c
           unzip -q stateright-linux-x86_64.zip
+          echo "$RUNNER_TEMP/native" >> "$GITHUB_PATH"
       - name: Test the repository and build a wheel
         run: |
           export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
@@ -45,6 +47,7 @@ jobs:
           python -m unittest evaluation.apis.test_capture evaluation.apis.test_verify -v
           python -m evaluation.apis.verify "$RUNNER_TEMP/api-study"
           diff -u evaluation/apis/results.json "$RUNNER_TEMP/api-study/results.json"
+          python -m evaluation.extended_benchmark -o "$RUNNER_TEMP/extended.json"
           python -m evaluation.conformance
           python -m evaluation.v2 run --native > "$RUNNER_TEMP/frozen-suite.json"
           python -m examples.lru_cache.rehearse "$RUNNER_TEMP/qualification" --backend dual
@@ -88,4 +91,4 @@ jobs:
             --output-directory "$RUNNER_TEMP/arm-b"
           python -B "$source/adjudicate.py" "$RUNNER_TEMP/arm-a.json" \
             "$RUNNER_TEMP/arm-b/receipt.json" "$RUNNER_TEMP/independent-oracle.json" \
-            | diff -u "$source/results.json" -
+            | python -B "$source/verify_replay.py"

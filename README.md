@@ -2,7 +2,7 @@
 
 Check a stated requirement against a finite model, replay the counterexample and
 decide what to check next. The **v2 campaign workflow** keeps a local history
-of model revisions, requirements and evidence. **2.0.0** supports
+of model revisions, requirements and evidence. **2.1.0** supports
 bounded verification of explicitly approved finite models. See the
 [release evidence and limits](docs/release.md).
 
@@ -15,6 +15,15 @@ than the previous nine-model transactions. Pre-existing per-model
 checkpoints tied the batch on pass count. The [expanding-scope study](evaluation/growth/README.md)
 shows when stable single-model manifests are faster. The [API study](evaluation/apis/README.md)
 replays violations against SQLite, byte streams and bounded semaphores.
+
+## New in 2.1
+
+Ask whether recovery is still possible from every reachable state, even
+if some executions never recover. Compare a frozen set of branching
+hypotheses across revisions, or check explicitly mapped client histories.
+These [native extensions](docs/extended.md) require Frontends v0.4.0.
+The portable campaign and its evidence review remain separate.
+The command `history` still lists runs. Use `check-history` for client events.
 
 ## Start with the installed wheel
 
@@ -98,7 +107,7 @@ Run a bounded verification experiment from a source checkout. Property Scout det
 
 ### Native setup
 
-Use a trusted checkout on Linux with Python 3.11+, Git, Rust 1.90 with Cargo and, for the Go experiment, Go 1.24.6. The CLI has no Python runtime dependencies. Build the engine once. The pinned frontend engine depends on Stateright-TL revision `0dd29efec94915701699186725b6426235737f91`.
+Use a trusted checkout on Linux with Python 3.11+, Git, Rust 1.90 with Cargo and, for the Go experiment, Go 1.24.6. The CLI has no Python runtime dependencies. Build the engine once. The pinned frontend engine depends on Stateright-TL revision `15a1d9b36decf867338e4113f81462b2a5670391`.
 
 ```bash
 python3 -m venv .venv
@@ -106,9 +115,9 @@ source .venv/bin/activate
 python3 -m pip install .
 git clone https://github.com/ANRGUSC/stateright-frontends ../stateright-frontends
 export SR_HOME="$(cd ../stateright-frontends && pwd)"
-git -C "$SR_HOME" checkout 94417d7d7a6c2ba6d3488f12ac5584562983e4d9
-cargo build --release --locked --manifest-path "$SR_HOME/engine/Cargo.toml"
-export PATH="$SR_HOME/engine/target/release:$PATH"
+git -C "$SR_HOME" checkout 0f71a036a204efaf4f9470151e1e750e59e365b8
+make -C "$SR_HOME" engines
+export PATH="$SR_HOME/engine/target/release:$SR_HOME/engine-upstream/target/release:$PATH"
 
 git clone --branch v3.6.0 --depth 1 https://github.com/etcd-io/raft ../raft
 property-scout analyze ../raft --plan -o plan
@@ -118,6 +127,19 @@ property-scout analyze ../raft --storage-fault -o experiment
 Open `experiment/README.md` and `experiment/review.html`. Select the storage-fault comparison and the queue of properties that distinguish a variant. Follow the restart in the failing trace. The injected change rewrites A to X in simulated storage. Use `property-scout analyze ../raft` for a normal analysis without fault injection. The default output is `scout-run`. Use a fresh directory per run. The equivalent source entry point is `python3 -m scout`.
 
 The command compiles and executes the selected project. Use `--plan` for read-only discovery first. Run only trusted code and reports. An unsupported repository gets a source inventory and a nonzero exit. Multiple detected APIs require narrowing the input path. A general codebase may need the [manual workflow](docs/discovery.md).
+
+### Extended verification (issue #2)
+
+The new opt-in workflow adds branching-time recoverability and CTL* hypotheses, bounded client-history checking, audited graph quotients, and richer source-bound fault harnesses. Existing LTL experiments and frozen study pins remain unchanged.
+
+```bash
+property-scout analyze ../raft --branching -o extended
+property-scout fault-graph ../raft -o raft-faults.json.gz
+property-scout branch raft-faults.json.gz -o branching.json
+property-scout mine raft-faults.json.gz -o temporal.json
+```
+
+See [extended verification](docs/extended.md) for supported APIs, history mappings, regression checks, and limits.
 
 ### What gets generated
 

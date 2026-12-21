@@ -49,3 +49,10 @@ details sanitized. The original solver receipts were independently adjudicated,
 then the archived projection was regenerated with these copies and compared
 byte-for-byte. No model call is needed for this replay. The fixture is now
 public and no longer suitable as an unseen benchmark.
+
+## Replay with Property Scout 2.1
+
+CI uses the Linux Frontends v0.4.0 release. Pipe the adjudicator output
+to `python verify_replay.py` to check the two pinned v0.4.0 binary digests
+and every other field against the original v0.3.0 result. The original
+pilot data remains unchanged.
