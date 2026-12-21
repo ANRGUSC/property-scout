@@ -13,11 +13,12 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 import tomllib
 
-from . import campaign, engine, portable, project
+from . import assurance, batch, campaign, engine, portable, project
 from .adapters import fingerprint
 
 
 COMMANDS = {
+    "example": "Unpack the bundled queue campaign and coverage charter in a new directory",
     "doctor": "Test the installation and optionally audit a project in read-only mode",
     "backup": "Save a consistent standalone SQLite snapshot of a live project",
     "restore": "Verify a standalone snapshot and restore it to a new database",
@@ -27,7 +28,9 @@ COMMANDS = {
 def register(sub):
     for name, description in COMMANDS.items():
         cmd = sub.add_parser(name, help=description, description=description)
-        if name == "doctor":
+        if name == "example":
+            cmd.add_argument("directory", type=Path, help="new directory for the queue example")
+        elif name == "doctor":
             cmd.add_argument("database", nargs="?", type=Path)
             cmd.add_argument("--require-native", action="store_true",
                              help="execute smoke tests on both configured native engines")
@@ -36,6 +39,25 @@ def register(sub):
             cmd.add_argument("destination", type=Path, help="new file in an existing directory")
             if name == "restore":
                 cmd.add_argument("--sha256", help="expected SHA-256 from the backup receipt")
+
+
+def _example_assets():
+    root = resources.files("scout").joinpath("queue")
+    if not root.is_dir():
+        # The wheel uses setuptools package-dir to reuse the checked-in fixtures.
+        root = Path(__file__).resolve().parents[1] / "examples" / "requirements"
+    names = ("campaign.json", "charter.json", "drain.json", "stalled.json", "README.md", "build.py")
+    return {name: root.joinpath(name).read_bytes() for name in names}
+
+
+def example(directory):
+    assets = _example_assets()
+    directory = Path(directory)
+    directory.mkdir()
+    for name, data in assets.items():
+        with (directory / name).open("xb") as out:
+            out.write(data)
+    return dict(directory=str(directory), files=list(assets), models=["drain", "stalled"])
 
 
 def _reader(path):
@@ -50,21 +72,28 @@ def _schema(db):
         raise ValueError("expected Property Scout database schema 1")
     if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
         raise ValueError("SQLite integrity check failed")
-    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    tables = dict(db.execute("SELECT name,type FROM sqlite_master WHERE type IN ('table','view')"))
+    batch_tables = {"scout_batches", "scout_checkpoints"}
+    required = {"versions", "evidence", "runs"}
+    if batch_tables.intersection(name.lower() for name in tables):
+        required |= batch_tables
     with closing(sqlite3.connect(":memory:")) as reference:
         reference.executescript(project._SCHEMA)
-        for table in ("versions", "evidence", "runs"):
+        batch._install(reference)
+        for table in sorted(required):
+            if tables.get(table) != "table":
+                raise ValueError(f"missing database table {table}")
             for pragma in ("table_xinfo", "foreign_key_list"):
                 query = f"PRAGMA {pragma}({table})"
-                if table not in tables or db.execute(query).fetchall() != reference.execute(query).fetchall():
+                if db.execute(query).fetchall() != reference.execute(query).fetchall():
                     raise ValueError(f"incompatible database table {table}")
     if db.execute("PRAGMA foreign_key_check").fetchone():
         raise ValueError("broken database reference")
-    return tables
+    return batch_tables & required
 
 
 def _inspect(db, *, replay=False):
-    tables = _schema(db)
+    batch_tables = _schema(db)
     evidence = set()
     for digest, packet in db.execute("SELECT digest,packet FROM evidence"):
         project._decode(digest, packet)
@@ -83,12 +112,10 @@ def _inspect(db, *, replay=False):
 
     for number, run_ids in revisions.items():
         if replay:
-            from .assurance import _audit_run
-
             with project.mounted(db, number) as (_, path, manifest):
                 campaign.plan(path, [s["id"] for s in manifest["models"]])
                 for run_id in run_ids:
-                    _audit_run(path, project.get_run(db, run_id))
+                    assurance._audit_run(path, project.get_run(db, run_id))
         else:
             _, manifest = project.version(db, number)
             if manifest["schema"] != "scout-campaign/1":
@@ -100,14 +127,9 @@ def _inspect(db, *, replay=False):
                 check_links(project.get_run(db, run_id), digest)
     counts = dict(schema_version=1, versions=len(revisions), evidence=len(evidence),
                   runs=sum(map(len, revisions.values())))
-    batch_tables = {"scout_batches", "scout_checkpoints"}
-    if tables & batch_tables:
-        if not batch_tables <= tables:
-            raise ValueError("incomplete batch schema")
-        from . import batch
-
+    if batch_tables:
         batch.validate(db)
-        for table in batch_tables:
+        for table in sorted(batch_tables):
             counts[table] = db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
     return counts
 
@@ -121,7 +143,7 @@ def _copy(source, destination, *, restoring, sha256=None):
     target = Path(destination)
     if not source.is_file():
         raise ValueError("expected a regular SQLite file")
-    if target.name.endswith(("-wal", "-shm", "-journal")):
+    if target.name.lower().endswith(("-wal", "-shm", "-journal")):
         raise ValueError("reserved SQLite sidecar filename")
     if os.path.lexists(target) or _sidecars(target):
         raise FileExistsError(f"choose a new filename without SQLite sidecars: {target}")
@@ -180,6 +202,8 @@ def _smoke(check):
 
 
 def doctor(database=None, *, require_native=False):
+    if not all(_example_assets().values()):
+        raise RuntimeError("empty queue example asset")
     root = resources.files("scout")
     for data in ("viewer.html", "templates/export.rs.in", "templates/network.rs.in", "templates/raft.go.in"):
         if not root.joinpath(data).read_bytes():
@@ -209,7 +233,9 @@ def doctor(database=None, *, require_native=False):
 
 def dispatch(a, parser):
     try:
-        if a.task == "doctor":
+        if a.task == "example":
+            result = example(a.directory)
+        elif a.task == "doctor":
             result = doctor(a.database, require_native=a.require_native)
         elif a.task == "backup":
             result = backup(a.source, a.destination)

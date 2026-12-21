@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scout import maintenance, project
+from scout import batch, gates, maintenance, project
 from scout.adapters import fingerprint
 
 
@@ -36,6 +36,18 @@ class Maintenance(unittest.TestCase):
             project.run(db, MODELS, reviews=[], backend="portable", seconds=10,
                         product_limit=100000)
 
+    def test_bundled_example_is_complete_and_never_overwrites(self):
+        directory = self.root / "queue"
+        report = maintenance.example(directory)
+        self.assertEqual(report["models"], MODELS)
+        for name in ("campaign.json", "charter.json", "drain.json", "stalled.json", "README.md", "build.py"):
+            self.assertEqual((directory / name).read_bytes(), (EXAMPLE.parent / name).read_bytes())
+        charter = directory / "charter.json"
+        charter.write_bytes(b"local edit")
+        with self.assertRaises(FileExistsError):
+            maintenance.example(directory)
+        self.assertEqual(charter.read_bytes(), b"local edit")
+
     def test_backup_while_writing_in_wal_mode(self):
         with project.connect(self.source) as db:
             self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone(), ("wal",))
@@ -58,9 +70,40 @@ class Maintenance(unittest.TestCase):
             self.assertEqual(list(project.history(db)), list(project.history(original)))
         self.assertEqual(maintenance.doctor(self.target)["database"]["runs"], 1)
 
-    def test_resumable_restore_and_invalid_checkpoint(self):
-        from scout import batch
+    def test_revisions_and_digest_bound_reviews_survive(self):
+        self.append_run()
+        with project.connect(self.source) as db:
+            ledger = project.get_run(db)["ledger"]
+            cell = ledger["cells"][0]
+            review = {key: cell[key] for key in (
+                "model", "requirement", "evidence_sha256", "requirement_sha256")}
+            review.update(reviewer="test reviewer", manifest_sha256=ledger["manifest_sha256"])
+            for key in gates.HUMAN:
+                review[key] = {"decision": "reject", "evidence": "review test fixture"}
+            project.run(db, MODELS, reviews=[review], backend="portable", seconds=10,
+                        product_limit=100000)
+            with project.mounted(db) as (_, path, manifest):
+                manifest["models"][0]["revision"] = "queue-demo/2"
+                path.write_text(json.dumps(manifest), encoding="utf-8")
+                project.register(db, path, MODELS)
+        self.append_run()
+        maintenance.backup(self.source, self.snapshot)
+        maintenance.restore(self.snapshot, self.target)
+        with project.connect(self.target) as db, project.connect(self.source) as original:
+            self.assertEqual(list(project.history(original)), list(project.history(db)))
+            self.assertEqual(project.get_run(db, 2)["reviews"], [review])
+        self.assertEqual(maintenance.doctor(self.target)["database"],
+                         dict(schema_version=1, versions=2, evidence=2, runs=3))
 
+    def test_empty_checkpoint_tables_still_require_a_valid_schema(self):
+        with project.connect(self.source) as db:
+            db.execute("CREATE TABLE scout_batches(name)")
+            db.execute("CREATE TABLE scout_checkpoints(name)")
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            maintenance.backup(self.source, self.snapshot)
+        self.assertFalse(self.snapshot.exists())
+
+    def test_resumable_restore_and_invalid_checkpoint(self):
         batch.start(self.source, "night", models=MODELS, max_models=1)
         before = batch.handoff(self.source, "night")
         receipt = maintenance.backup(self.source, self.snapshot)

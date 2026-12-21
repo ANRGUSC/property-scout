@@ -95,3 +95,19 @@ charters contain answers, requirement pins and reasons for negative controls.
 The answer keys and generator are public in this checkout. Any blinded exercise
 requires separating the solver from them. The checker comparison above includes
 both splits.
+
+## Score paired submissions
+
+```sh
+python -m evaluation.v2.score A.json B.json C.json D.json
+```
+
+Each input is a JSON array with at most one row per held-out decision.
+A row has exactly four string fields, for example
+`{"machine":"garden","model":"case1","requirement":"post","status":"Inconclusive"}`.
+Allowed statuses are `Verified`, `Violated` and `Inconclusive`. The scorer
+reports correct, incorrect, missing and inconclusive counts out of 60 per arm
+and lists all mismatches. It exits 0 for complete agreement with the freeze,
+1 for unmatched decisions and 2 for invalid input, including duplicates or
+out-of-scope keys. This score covers raw verdicts only. Assess replay, reviewer
+work, repeated runs and timing separately.

@@ -112,3 +112,30 @@ class FrozenBenchmark(unittest.TestCase):
 
         with patch("scout.engine.run", side_effect=bad_engine), self.assertRaises(ValueError):
             measure.direct(manifest, graphs)
+
+    def test_paired_pilot_score_requires_every_decision_once(self):
+        rows = [dict(machine=machine, model=model, requirement=claim, status=status)
+                for machine, task in suite.verify().items() if task["split"] == "heldout"
+                for model, claims in task["expected"].items() for claim, status in claims.items()]
+        perfect, partial = self.root / "perfect", self.root / "partial"
+        perfect.write_text(json.dumps(rows))
+
+        def run(submission, code):
+            partial.write_text(json.dumps(submission))
+            result = subprocess.run([sys.executable, "-m", "evaluation.v2.score",
+                                     perfect, partial, perfect, perfect],
+                                    text=True, capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, code, result.stderr)
+            if code != 2:
+                return json.loads(result.stdout)
+
+        self.assertTrue(run(rows, 0)["passed"])
+        rows.pop()
+        rows[0]["status"] = "Inconclusive"
+        rows[1]["status"] = "Verified" if rows[1]["status"] == "Violated" else "Violated"
+        result = run(rows, 1)
+        self.assertEqual(result["arms"]["B"], dict(correct=57, incorrect=1, missing=1, inconclusive=1))
+        self.assertEqual(len(result["mismatches"]), 3)
+        run(rows + [rows[0]], 2)
+        run([dict(rows[0], machine="unknown")], 2)
+        run([dict(rows[0], status="unknown")], 2)

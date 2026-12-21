@@ -19,7 +19,9 @@ Issues = "https://github.com/ANRGUSC/property-scout/issues"
 property-scout = "scout.__main__:main"
 
 [tool.setuptools]
-packages = ["scout", "scout.templates"]
+packages = ["scout", "scout.templates", "scout.queue"]
+package-dir = {"scout.queue" = "examples/requirements"}
 
 [tool.setuptools.package-data]
 scout = ["templates/*.in", "viewer.html"]
+"scout.queue" = ["campaign.json", "charter.json", "drain.json", "stalled.json", "README.md"]

@@ -1,5 +1,12 @@
 name: Distribution and compatibility
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -20,10 +27,15 @@ jobs:
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
+      - name: Get pre-upgrade CLI for real schema-1 migration checks
+        uses: actions/checkout@v4
+        with:
+          ref: 2ac67c9e5fae06c3ebf16d131f1372cbd843532d
+          path: prior
       - name: Install wheel offline and test outside the checkout
         shell: python
         run: |
-          import contextlib, os, pathlib, subprocess, tempfile
+          import contextlib, json, os, pathlib, subprocess, tempfile
           root = pathlib.Path.cwd()
           manifest = root / 'examples' / 'requirements' / 'campaign.json'
           wheel, = root.glob('dist/*.whl')
@@ -35,3 +47,36 @@ jobs:
               subprocess.check_call([python, '-m', 'pip', 'install', '--no-index', wheel])
               subprocess.check_call([python, '-m', 'pip', 'check'])
               subprocess.check_call([python, root / 'tests' / 'installed_project.py', scout, manifest])
+              subprocess.check_call([python, '-m', 'unittest', 'discover', '-s', root / 'tests',
+                                     '-p', 'test_maintenance.py', '-v'])
+
+              def invoke(*args, prior=False):
+                  command = [python, '-m', 'scout'] if prior else [scout]
+                  return json.loads(subprocess.check_output(
+                      [*command, *args], cwd=root / 'prior' if prior else tmp, timeout=90))
+
+              project = pathlib.Path(tmp) / 'prior.db'
+              models = ['--model', 'drain', '--model', 'stalled']
+              invoke('example', 'queue')
+              invoke('init', 'demo.db', 'queue/campaign.json', *models)
+              invoke('batch', 'demo.db', '--name', 'example', '--budget', '2')
+              evidence = invoke('charter', 'demo.db', 'queue/charter.json')['coverage']
+              assert evidence['current'] == 4 and evidence['raw_violated'] == 1
+              assert evidence['missing'] == 2 and evidence['needs_review'] == 6
+
+              invoke('init', project, root / 'prior' / 'examples' / 'requirements' / 'campaign.json',
+                     *models, prior=True)
+              invoke('run', project, *models, prior=True)
+              original = invoke('export', project, prior=True)
+              assert invoke('doctor', project)['database']['runs'] == 1
+              checksum = invoke('backup', project, 'prior.snapshot')['sha256']
+              invoke('restore', 'prior.snapshot', 'current.db', '--sha256', checksum)
+              assert invoke('export', 'current.db') == original
+              invoke('batch', 'current.db', '--name', 'canary', *models, '--max-models', '1')
+              checksum = invoke('backup', 'current.db', 'partial.snapshot')['sha256']
+              invoke('restore', 'partial.snapshot', 'resumed.db', '--sha256', checksum)
+              invoke('resume', 'resumed.db', '--name', 'canary')
+              report = invoke('doctor', 'resumed.db')['database']
+              assert report['runs'] == 3 and report['scout_checkpoints'] == 2
+              assert invoke('export', 'resumed.db', '--run-id', '1') == original
+              assert invoke('export', project, prior=True) == original

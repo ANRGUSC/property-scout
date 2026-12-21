@@ -222,8 +222,11 @@ def verify(receipt, *, graph_sha256=None):
                 mismatch=mismatch)
 
 
+COMMANDS = {"fidelity": "Check a bounded full-history receipt offline"}
+
+
 def register(sub):
-    p = sub.add_parser("fidelity", help="check a bounded full-history receipt offline")
+    p = sub.add_parser("fidelity", help=COMMANDS["fidelity"])
     p.add_argument("receipt", type=Path)
     p.add_argument("--graph-sha256", help="require this canonical graph digest")
     p.add_argument("-o", "--output", type=Path)

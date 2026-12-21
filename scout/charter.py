@@ -189,8 +189,11 @@ def compare(manifest, history, charter):
                       "matches labels and does not establish equivalence or implementation fidelity.")
 
 
+COMMANDS = {"charter": "Compare a project against an independent scope inventory"}
+
+
 def register(sub):
-    cmd = sub.add_parser("charter", help="Compare a project against an independent scope inventory")
+    cmd = sub.add_parser("charter", help=COMMANDS["charter"])
     cmd.add_argument("database", type=Path)
     cmd.add_argument("charter", type=Path)
     cmd.add_argument("-o", "--output", type=Path)

@@ -1,7 +1,12 @@
 name: Requirements campaign
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -29,6 +34,9 @@ jobs:
           export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
           python -m unittest discover -s tests -v
           python -m evaluation.conformance
+          python -m evaluation.v2 run --native > "$RUNNER_TEMP/frozen-suite.json"
+          python -m examples.lru_cache.rehearse "$RUNNER_TEMP/qualification" --backend dual
+          python -m scout doctor "$RUNNER_TEMP/qualification/resumed.db" --require-native
           python -m evaluation.coverage_study --native > "$RUNNER_TEMP/occurrence-study.json"
           python -m examples.lru_cache.build "$RUNNER_TEMP/cache"
           python -m scout campaign "$RUNNER_TEMP/cache/campaign.json" --model lru --model fifo --coverage --cross-check -o "$RUNNER_TEMP/cache/ledger.json"
