@@ -1,0 +1,71 @@
+# Property Scout 2.0 release assessment
+
+**Candidate 2.0.0rc1 · Stable release on hold**
+
+The previous release identified candidate properties. The project workflow
+already on main introduced explicit requirements, portable checking, an
+audited SQLite ledger and review gates. This candidate adds durable
+model-by-model execution, handoffs, a coverage denominator independent of
+the available models, full-history comparisons, paired control qualification,
+and an offline installation with migration and recovery tools.
+
+## Evidence
+
+| Question | Recorded outcome | Boundary |
+|---|---|---|
+| Do checkers agree? | [79,060 paired queries](../evaluation/conformance.md), 100,672 witness replays | Generated finite queries |
+| Do known controls give the predicted answers? | [300/300 per checker configuration](../evaluation/v2/results.json), 220 positive and 80 negative, 20 equivalent pairs | 100 authored scenarios, 20 finite machines in four application domains, three recurring contract forms |
+| Can the worker survive interruption? | [100/100 portable and 100/100 dual](../evaluation/v2/RECOVERY.md), 500 checkpoints per backend, zero committed resubmissions | Process exits at five transaction boundaries on local SQLite |
+| Does a real API distinguish policies? | [Python cache](qualification.md), 1,365 prefixes per policy with independent list oracle. [Compiled Rust scheduler](../examples/rust_campaign/FIDELITY.md), 43 per policy | Depth five, two teaching implementations |
+| Do unreviewed claims stay open? | [Qualification tests](../tests/test_qualification.py) cover absent controls, pending reviewers, synthetic acceptance, ambiguous assignments and later evidence | Test-only decisions never count as release approvals |
+| Can a new operator use the wheel? | [Offline installation, migration and restore](maintenance.md) exercised on Linux with Python 3.11 through 3.14 | Check hosted CI on the exact proposed release commit for other platforms |
+| Does the RC improve workflow outcomes? | [Four pilots](../evaluation/v2/pilot/README.md) each scored 60/60. The second operator reproduced all 64 recorded violation traces in D. | Equal assigned tasks. Different implementations and overhead. No measurement of inference cost |
+
+The frozen benchmark contains four application domains over one common graph
+format. They are not four independent implementation families. The fixture
+suite, the two implementation studies and the agent pilot answer different
+questions. Their counts must not be added together as distinct validations.
+
+## Conditions for a stable release
+
+- Reproduce all controls and traces, require zero unexplained checker
+  disagreements and incorrect promotions, and recover every tested interruption.
+  Require green CI on the candidate commit and three independent clean installs.
+- Evaluate at least three implementation families with independent contract
+  review. Use a newly sequestered suite with multiple representations or
+  configurations per machine. Keep existing predictions frozen.
+- Measure at least 30% more independently validated coverage and 50% less
+  repeated work against the original workflow at matched total cost.
+  Use a fresh task set with enough headroom for improvement. Count model
+  calls, operator time, checker time, compute and review work. Record each
+  change of assumptions. Predefine incomplete, unsupported and duplicate
+  work and retain unsuccessful submissions.
+- Publish the resulting evidence and obtain independent release review
+  before tagging or distributing a stable package.
+
+The controlled interruption study repeated 60 uncommitted submissions
+versus 280 hypothetical duplicates from discarding every checkpoint.
+That is a 78.6% reduction against a synthetic restart policy. Both original
+pilot workflows already avoided resubmitting committed checks. The observed
+comparison cannot establish either productivity threshold.
+
+## Reproduce the checks
+
+Use a clean checkout with the [pinned native tools](projects.md), Rust 1.90,
+Python 3.11+, and a [fresh wheel](maintenance.md). Use new output paths.
+
+```sh
+python -m unittest discover -s tests -v
+python -m evaluation.conformance --full
+python -m evaluation.v2 run --native --evidence suite-output
+python -m evaluation.v2.recovery -o portable.json
+python -m evaluation.v2.recovery --native -o dual.json
+python -m examples.lru_cache.rehearse cache-run --backend dual
+python -m examples.rust_campaign.fidelity scheduler-run --backend dual
+python evaluation/v2/pilot/replay.py pilot-output --wheel dist/property_scout-2.0.0rc1-py3-none-any.whl
+```
+
+The [pilot](../evaluation/v2/pilot/README.md) needs the original Git history.
+Compare parsed JSON with the archived reports. Verify tool identities before
+comparing runs. Record the source commit and installed wheel digest alongside
+your results.

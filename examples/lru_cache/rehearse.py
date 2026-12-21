@@ -7,7 +7,8 @@ from pathlib import Path
 from scout import batch, campaign_report, charter, maintenance, project, qualification
 from scout.adapters import fingerprint
 from scout.fidelity import verify
-from . import build, fidelity, replay
+from scout.qualification_report import render
+from . import build, fidelity, oracle, replay
 
 
 def save(path, data):
@@ -67,8 +68,11 @@ def run(root, backend):
         raise RuntimeError("wrong number of recorded runs")
     receipts = root / "receipts"
     receipts.mkdir()
+    prefixes = {}
     for name in ("lru", "fifo"):
-        save(receipts / f"{name}.json", fidelity.cache(name == "lru"))
+        receipt = fidelity.cache(name == "lru")
+        prefixes[name] = oracle.verify(receipt, name == "lru")
+        save(receipts / f"{name}.json", receipt)
     bad = verify(fidelity.incomplete())
     if bad["status"] != "fail":
         raise RuntimeError("incomplete key went undetected")
@@ -76,6 +80,7 @@ def run(root, backend):
     with project.connect(database) as db:
         report = qualification.assess(db, scope, receipts, charter_sha256=pin)
         save(root / "qualification.json", report)
+        (root / "index.html").write_text(render(report), encoding="utf-8")
         ledgers = []
         for completed in final["completed"]:
             record = project.get_run(db, completed["run_id"])
@@ -86,11 +91,13 @@ def run(root, backend):
         reproduced = replay.run({"cells": [c for ledger in ledgers for c in ledger["cells"]]})
     checks = {p["requirement"]: p["status"] for p in report["pairs"]}
     expected = "pass" if backend == "dual" else "unknown"
-    if (checks != {"membership": expected, "eviction": expected}
+    if (any(p["shared_history"]["status"] != "pass" for p in report["pairs"])
+            or checks != {"membership": expected, "eviction": expected}
             or any(p["flip"] != "pass" for p in report["pairs"])
             or report["status"] != "review" or report["inventory"]["coverage"]["satisfied"]):
         raise RuntimeError("unexpected evidence or unreviewed promotion")
     result = dict(backend=backend, resumed_without_repetition=True, qualification=report["status"],
+                  independently_checked_prefixes=prefixes,
                   mechanical=checks, replay=reproduced, coverage=report["inventory"]["coverage"],
                   pending="Independent fidelity, control and assumption review required.")
     save(root / "summary.json", result)

@@ -86,6 +86,11 @@ def replay(root, wheel):
                 print(arm, *step, file=sys.stderr)
                 subprocess.run([*command, script, *step], cwd=work, env=child, check=True,
                                stdout=log, stderr=subprocess.STDOUT)
+            if arm == "D":
+                reviewer = HERE / arm / "independent_review.py"
+                provenance["independent_review_sha256"] = digest(reviewer)
+                subprocess.run([sys.executable, "-I", "-B", reviewer], cwd=work, env=child,
+                               check=True, stdout=log, stderr=subprocess.STDOUT)
         paths.append(work / "results.json")
 
     (root / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")

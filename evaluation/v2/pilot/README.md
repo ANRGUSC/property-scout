@@ -51,3 +51,25 @@ Any missing, incorrect or inconclusive decision fails the replay. The output
 omits wall times, which depend on the host. This procedure replays scripts and
 saved evidence checks. It cannot reproduce the original solver authors'
 reasoning, independent reviewer judgment, or measure a productivity advantage.
+
+## Initial execution
+
+Four separate solver authors received only the exported tasks and their
+assigned toolchain. A second operator installed the RC in another environment
+and resumed D after two configurations. That operator independently checked
+64 violation traces across both passes and both checkers. No decision changed.
+All four submissions produced 44 Verified and 16 Violated decisions.
+All skipped the first two completed configurations after restart. The later
+script replay reproduced all four result files byte for byte. One earlier
+external replay attempt timed out in A during host contention.
+
+The initial RC wheel came from the tree at
+[223c7d3](https://github.com/ANRGUSC/property-scout/commit/223c7d3170d36f8c0971a0c960584ff0a8b6b44c)
+plus the batch regression tests and export command, before final integration.
+The initial wheel SHA-256 was
+`739277736e2f26e0b382a6571a2c41c5e46831b46fe21d3862cd6302cc3c666d`.
+The authored solutions had access to the same shared filesystem under
+instructions to keep tasks separate. There was no enforced isolation.
+There is no independent measurement of model inference cost. The saturated
+scores and zero observed duplicate submissions in A and B leave no evidence
+of improved agent yield or reduced duplicate work in this trial.

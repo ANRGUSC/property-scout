@@ -70,3 +70,7 @@ completed the remaining 280. Resume repeated zero committed submissions and
 280 duplicates, consisting of the same 60 plus all 220 committed submissions.
 Compare parsed JSON when reproducing these records. The checked-in file stores
 each trial on a single line.
+
+The [dual-engine run](recovery-dual.json) exercised the same 100 interruptions
+with native and portable checking. All 100 recovered and the trial records
+matched the portable run exactly. The two runs share their inputs.

@@ -138,7 +138,7 @@ def run_campaign_command(a, parser):
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="python -m scout")
+    ap = argparse.ArgumentParser(prog="property-scout")
     sub = ap.add_subparsers(dest="task", required=True)
     from . import assurance, batch, charter, fidelity, maintenance, project_cli, qualification
     extensions = (project_cli, batch, assurance, charter, fidelity, maintenance, qualification)
