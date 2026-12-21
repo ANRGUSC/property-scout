@@ -121,13 +121,14 @@ def queue_reference(graph):
         _truth(graph, state, "all_items_delivered", received == 3)
         _truth(graph, state, "waiting", phase == "waiting")
     goal = "all_items_delivered"
-    traps = sum(not _can_finish(graph, i, goal) for i in values)
+    traps = {i for i in values if not _can_finish(graph, i, goal)}
+    waiting = {i for i, (_, _, phase) in values.items() if phase == "waiting"}
     return {
         "claims": {"queue-fifo-capacity": max(filling) <= 2,
-                   "delivery-remains-possible": traps == 0,
+                   "delivery-remains-possible": not traps,
                    "delivery-is-inevitable": _eventual(graph, goal)},
-        "details": {"peak_buffer": max(filling), "trap_states": traps,
-                    "waiting_states": sum(phase == "waiting" for _, _, phase in values)},
+        "details": {"peak_buffer": max(filling), "trap_states": len(traps),
+                    "waiting_states": len(waiting), "waiting_trap_states": len(traps & waiting)},
     }
 
 

@@ -48,6 +48,8 @@ jobs:
           python -m evaluation.apis.verify "$RUNNER_TEMP/api-study"
           diff -u evaluation/apis/results.json "$RUNNER_TEMP/api-study/results.json"
           python -m evaluation.extended_benchmark -o "$RUNNER_TEMP/extended.json"
+          python -m examples.v22_adoption "$RUNNER_TEMP/adoption-22" --verify-reference
+          python -m evaluation.v22.measure "$RUNNER_TEMP/evaluation-22"
           python -m evaluation.conformance
           python -m evaluation.v2 run --native > "$RUNNER_TEMP/frozen-suite.json"
           python -m examples.lru_cache.rehearse "$RUNNER_TEMP/qualification" --backend dual
@@ -72,6 +74,8 @@ jobs:
             "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_project.py" \
               "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json" $backend
           done
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_v22.py" \
+            "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_campaign.py" \
             "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
           "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/evaluation/requirements/compare.py"
