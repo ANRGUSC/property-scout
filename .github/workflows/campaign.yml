@@ -1,0 +1,58 @@
+name: Requirements campaign
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  clean-campaign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned Frontends evidence validator and native engine
+        shell: bash
+        run: |
+          git clone --no-checkout https://github.com/ANRGUSC/stateright-frontends "$RUNNER_TEMP/frontends"
+          git -C "$RUNNER_TEMP/frontends" checkout --detach 94417d7d7a6c2ba6d3488f12ac5584562983e4d9
+          mkdir -p "$RUNNER_TEMP/native"
+          cd "$RUNNER_TEMP/native"
+          base=https://github.com/ANRGUSC/stateright-frontends/releases/download/v0.3.0
+          curl --fail --location --retry 3 "$base/SHA256SUMS" -o SHA256SUMS
+          curl --fail --location --retry 3 "$base/stateright-linux-x86_64.zip" -o stateright-linux-x86_64.zip
+          grep '  stateright-linux-x86_64.zip$' SHA256SUMS | sha256sum -c
+          unzip -q stateright-linux-x86_64.zip
+      - name: Test the repository and build a wheel
+        run: |
+          export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
+          python -m unittest discover -s tests -v
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+      - name: Verify the installed CLI outside the checkout
+        shell: bash
+        run: |
+          export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
+          python -m venv "$RUNNER_TEMP/scout-env"
+          "$RUNNER_TEMP/scout-env/bin/pip" install --no-index "$RUNNER_TEMP/wheels/"*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_campaign.py" \
+            "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/evaluation/requirements/compare.py"
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/examples/asyncio-queue/reproduce.py" "$RUNNER_TEMP/scout-env/bin/property-scout" >/dev/null
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/evidence_campaign.py" \
+            "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
+      - name: Replay both archived blind-pilot solvers
+        shell: bash
+        run: |
+          ln -s "$RUNNER_TEMP/frontends" "$RUNNER_TEMP/stateright-frontends"
+          ln -s "$RUNNER_TEMP/scout-env" "$RUNNER_TEMP/installed"
+          source="$GITHUB_WORKSPACE/evaluation/blind-scheduler"
+          python -B "$source/oracle.py" > "$RUNNER_TEMP/independent-oracle.json"
+          python -B "$source/direct.py" --reference "$RUNNER_TEMP" \
+            --output "$RUNNER_TEMP/arm-a.json"
+          python -B "$source/campaign.py" --reference "$RUNNER_TEMP" \
+            --output-directory "$RUNNER_TEMP/arm-b"
+          python -B "$source/adjudicate.py" "$RUNNER_TEMP/arm-a.json" \
+            "$RUNNER_TEMP/arm-b/receipt.json" "$RUNNER_TEMP/independent-oracle.json" \
+            | diff -u "$source/results.json" -

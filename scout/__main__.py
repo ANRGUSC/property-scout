@@ -10,6 +10,7 @@ from .contrast import rank, immutable
 from .compare import compare
 from .relations import infer, verify
 from .patterns import Query, render
+from .campaign import compare_ledgers, execute as execute_campaign
 
 
 def read(path):
@@ -92,6 +93,18 @@ def emit_python(r, ids):
 def main():
     ap = argparse.ArgumentParser(prog="python -m scout")
     sub = ap.add_subparsers(dest="task", required=True)
+    campaign = sub.add_parser("campaign", help="Check explicit requirements on approved local models")
+    campaign.add_argument("manifest", type=Path)
+    campaign.add_argument("--model", action="append", required=True)
+    campaign.add_argument("-o", "--output", type=Path, required=True)
+    campaign.add_argument("--seconds", type=int, default=90)
+    campaign.add_argument("--product-limit", type=int, default=100000)
+    campaign.add_argument("--fail-on-review", action="store_true",
+                          help="write report and exit 1 if any result needs review")
+    ledger_diff = sub.add_parser("campaign-diff", help="Compare two reviewed campaign results")
+    ledger_diff.add_argument("baseline", type=Path)
+    ledger_diff.add_argument("candidate", type=Path)
+    ledger_diff.add_argument("-o", "--output", type=Path, required=True)
     lift = sub.add_parser(
         "lean",
         help="Prove discovered local relations against the pinned SDDE extraction",
@@ -146,6 +159,22 @@ def main():
             p.add_argument("--top", type=int, default=10)
         p.add_argument("-o", "--output", type=Path, required=True)
     a = ap.parse_args()
+    if a.task == "campaign-diff":
+        try:
+            write(a.output, compare_ledgers(read(a.baseline), read(a.candidate)))
+        except (ValueError, TypeError, KeyError, OSError) as exc:
+            ap.exit(2, f"campaign-diff: {exc}\n")
+        return
+    if a.task == "campaign":
+        try:
+            report = execute_campaign(a.manifest, a.model, seconds=a.seconds,
+                                      product_limit=a.product_limit)
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
+            ap.exit(2, f"campaign: {exc}\n")
+        write(a.output, report)
+        if a.fail_on_review and report["review_queue"]:
+            ap.exit(1, "campaign: review required; see JSON report\n")
+        return
     if a.task == "lean":
         from .lean import lift
 
