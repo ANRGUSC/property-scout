@@ -1,0 +1,315 @@
+"""Explicit-state campaign checker. See docs/portable.md for semantics and limits."""
+
+from collections import deque
+from time import monotonic
+
+from .engine import check_graph
+
+
+class _Abstain(Exception):
+    pass
+
+
+def _compile(formula, atoms):
+    """Assign bottom-up IDs. A negative ID asks for the negated subformula."""
+    nodes = [None]
+    ids = {}
+
+    def visit(f):
+        if f in ids:
+            return ids[f]
+        if isinstance(f, str):
+            if f not in atoms:
+                raise ValueError(f"unknown observable: {f}")
+            node = ("atom", f)
+        else:
+            if not isinstance(f, tuple) or not f:
+                raise _Abstain("unsupported formula")
+            op, *args = f
+            if op in ("not", "always", "eventually", "next") and len(args) == 1:
+                node = (op, visit(args[0]))
+            elif op in ("and", "or", "implies", "until", "weak_until") and len(args) == 2:
+                node = (op, visit(args[0]), visit(args[1]))
+            else:
+                raise _Abstain(f"unsupported operator or arity: {op}")
+        ids[f] = len(nodes)
+        nodes.append(node)
+        return ids[f]
+
+    return nodes, visit(formula)
+
+
+def _successors(nodes, pending, truth, cursor, budget):
+    """One tableau step. Each branch is a conjunction now and at the next step.
+
+    Expand parents first, so all references to a child at this position are
+    combined before it is expanded. Track postponed least fixed points only.
+    """
+    work = [(pending, frozenset(), 0)]
+    while work:
+        budget.expand()
+        now, future, delayed = work.pop()
+        if not now:
+            # The cursor asks for the next least fixed point to be absent
+            # or discharged. Crossing the end marks an accepting transition.
+            waiting = delayed >> cursor
+            if waiting:
+                target = cursor + (waiting & -waiting).bit_length() - 1
+                yield future, target, False
+            else:
+                yield future, 0, True
+            continue
+        term = max(now, key=abs)
+        if -term in now:
+            continue
+        rest = now - {term}
+        positive = term > 0
+        op, a, *args = nodes[abs(term)]
+        if op == "atom":
+            if (a in truth) == positive:
+                work.append((rest, future, delayed))
+            continue
+        if not positive:
+            a = -a
+        if args:
+            b = args[0] if positive else -args[0]
+        if op == "not":
+            work.append((rest | {-a}, future, delayed))
+        elif op == "next":
+            work.append((rest, future | {a}, delayed))
+        elif op in ("and", "or", "implies"):
+            if op == "implies":
+                a = -a
+            if (op == "and") == positive:
+                work.append((rest | {a, b}, future, delayed))
+            else:
+                work.append((rest | {b}, future, delayed))
+                work.append((rest | {a}, future, delayed))
+        elif op in ("eventually", "always"):
+            if (op == "eventually") == positive:
+                work.append((rest, future | {term}, delayed | (1 << abs(term))))
+                work.append((rest | {a}, future, delayed))
+            else:
+                work.append((rest | {a}, future | {term}, delayed))
+        else:
+            # U and W unfold as b or (a and X self). Their duals unfold
+            # as !b and (!a or X self). U and !W must eventually finish.
+            if (op == "until") == positive:
+                delayed_next = delayed | (1 << abs(term))
+            else:
+                delayed_next = delayed
+            if positive:
+                work.append((rest | {a}, future | {term}, delayed_next))
+                work.append((rest | {b}, future, delayed))
+            else:
+                work.append((rest | {b}, future | {term}, delayed_next))
+                work.append((rest | {a, b}, future, delayed))
+
+
+class _Budget:
+    def __init__(self, limit, deadline):
+        self.deadline = deadline
+        self.nodes = limit
+        self.edges = 5 * limit
+        self.expansions = 64 * limit
+
+    def check(self):
+        if monotonic() >= self.deadline:
+            raise _Abstain("portable checker timed out")
+
+    def node(self):
+        self.check()
+        self.nodes -= 1
+        if self.nodes < 0:
+            raise _Abstain("portable node limit exceeded")
+
+    def edge(self):
+        self.edges -= 1
+        if self.edges < 0:
+            raise _Abstain("portable edge limit exceeded")
+
+    def expand(self):
+        self.expansions -= 1
+        if self.expansions < 0:
+            raise _Abstain("portable tableau expansion limit exceeded")
+        if self.expansions % 256 == 0:
+            self.check()
+
+
+def _path(parents, target):
+    hops = []
+    while parents[target] is not None:
+        target, hop = parents[target]
+        hops.append(hop)
+    return target, list(reversed(hops))
+
+
+def _components(edges, budget):
+    """Iterative Kosaraju decomposition, including graphs deeper than Python's stack."""
+    incoming = [[] for _ in edges]
+    seen = set()
+    order = []
+    for root in range(len(edges)):
+        if root in seen:
+            continue
+        stack = [(root, iter(edges[root]))]
+        seen.add(root)
+        while stack:
+            budget.check()
+            src, arcs = stack[-1]
+            arc = next(arcs, None)
+            if arc is None:
+                order.append(src)
+                stack.pop()
+                continue
+            dst = arc[0]
+            incoming[dst].append(src)
+            if dst not in seen:
+                seen.add(dst)
+                stack.append((dst, iter(edges[dst])))
+    component = {}
+    for root in reversed(order):
+        if root in component:
+            continue
+        todo = [root]
+        component[root] = root
+        while todo:
+            budget.check()
+            for src in incoming[todo.pop()]:
+                if src not in component:
+                    component[src] = root
+                    todo.append(src)
+    return component
+
+
+def _cycle(edges, component, src, dst, hop, budget):
+    """Close an accepting edge along a shortest return path in its component."""
+    parents = {dst: None}
+    todo = deque([dst])
+    while src not in parents:
+        budget.check()
+        node = todo.popleft()
+        for neighbor, step, _ in edges[node]:
+            if neighbor not in parents and component[neighbor] == component[src]:
+                parents[neighbor] = node, step
+                todo.append(neighbor)
+    return [hop] + _path(parents, src)[1]
+
+
+def _actions(graph, state):
+    row = graph["rows"][state]
+    truth = set(row["truth"])
+    for slot, action in enumerate(row["actions"]):
+        yield dict(slot=slot, action=action["name"], to=action["to"]), truth.union(action["truth"])
+    if not row["actions"] or graph["mode"] == "Tlc":
+        yield dict(slot=-1, action="", to=state), truth
+
+
+def _ltl(graph, formula, budget):
+    nodes, root = _compile(formula, graph["atoms"])
+    # Reachable part of the graph x negated-formula Büchi product.
+    states, edges, parents = [], [], []
+    index = {}
+
+    def add(key, parent):
+        if key not in index:
+            budget.node()
+            index[key] = len(states)
+            states.append(key)
+            edges.append([])
+            parents.append(parent)
+        return index[key]
+
+    for state in graph["initial"]:
+        add((state, frozenset({-root}), 0), None)
+    # The list grows in BFS order. Each product node gets one predecessor.
+    for src, (state, pending, cursor) in enumerate(states):
+        budget.check()
+        for hop, truth in _actions(graph, state):
+            successors = _successors(nodes, pending, truth, cursor, budget)
+            for future, target, accepting in successors:
+                budget.edge()
+                dst = add((hop["to"], future, target), (src, hop))
+                edges[src].append((dst, hop, accepting))
+
+    component = _components(edges, budget)
+    for src, arcs in enumerate(edges):
+        budget.check()
+        for dst, hop, accepting in arcs:
+            if accepting and component[src] == component[dst]:
+                first, prefix = _path(parents, src)
+                cycle = _cycle(edges, component, src, dst, hop, budget)
+                return dict(start=states[first][0], prefix=prefix, cycle=cycle)
+    return None
+
+
+def _recover(graph, goal, budget):
+    if not isinstance(goal, str) or graph["atoms"].get(goal) != "state":
+        raise _Abstain("recover requires one state atom")
+    # Compute the states with a finite path to the goal. Implicit self
+    # loops cannot change this set. All rows are reachable by check_graph.
+    incoming = []
+    for _ in graph["rows"]:
+        budget.node()
+        incoming.append([])
+    good = set()
+    for state, row in enumerate(graph["rows"]):
+        budget.check()
+        if goal in row["truth"]:
+            good.add(state)
+        for action in row["actions"]:
+            budget.edge()
+            incoming[action["to"]].append(state)
+    todo = deque(good)
+    while todo:
+        budget.check()
+        for src in incoming[todo.popleft()]:
+            if src not in good:
+                good.add(src)
+                todo.append(src)
+    if len(good) == len(incoming):
+        return None
+    parents = dict.fromkeys(graph["initial"])
+    todo = deque(parents)
+    while todo:
+        budget.check()
+        src = todo.popleft()
+        if src not in good:
+            start, prefix = _path(parents, src)
+            return dict(start=start, prefix=prefix, cycle=[])
+        for slot, action in enumerate(graph["rows"][src]["actions"]):
+            dst = action["to"]
+            if dst not in parents:
+                parents[dst] = src, dict(slot=slot, action=action["name"], to=dst)
+                todo.append(dst)
+    raise AssertionError("unreachable graph row")
+
+
+def run(g, jobs, limit=100000, seconds=90, *, kind="ltl"):
+    """Check universal LTL without fairness or AG EF goal on an explicit graph."""
+    if limit < 1 or seconds <= 0:
+        raise ValueError("positive model resource limits required")
+    deadline = monotonic() + seconds
+    check_graph(g)
+    answers = {}
+    for job in dict.fromkeys(jobs):
+        formula, fair = job
+        budget = _Budget(limit, deadline)
+        try:
+            budget.check()
+            if fair:
+                raise _Abstain("portable checker does not support fairness")
+            if kind == "ltl":
+                trace = _ltl(g, formula, budget)
+            elif kind == "recover":
+                trace = _recover(g, formula, budget)
+            else:
+                raise _Abstain(f"unsupported query kind: {kind}")
+            budget.check()
+            if trace is None:
+                answers[job] = dict(verdict="Verified")
+            else:
+                answers[job] = dict(verdict="Violated", trace=trace)
+        except _Abstain as exc:
+            answers[job] = dict(verdict="Inconclusive", reason=str(exc))
+    return answers
