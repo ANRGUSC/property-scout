@@ -31,6 +31,17 @@ format. They are not four independent implementation families. The fixture
 suite, the cache and scheduler studies and the agent pilot answer different
 questions. Their counts must not be added together as distinct validations.
 
+## Effect of interruptions
+
+Against the previous nine-model transactions, the batch reduced duplicate
+passes by **92.9%**. It increased validated decisions by **50.4%** at a
+fixed pass count, **34.2%** at equal worker CPU and **27.4%** at equal
+CPU with the full review cost reserved. The CPU figures are medians of
+[three cache-isolated pairs](../evaluation/real/README.md#final-cost-comparison).
+The review-inclusive result misses the 30% target. Claims of a productivity
+gain across workflows remain unsupported. The [report generator](../evaluation/container_report.py)
+lets you explore the measured cutoffs offline.
+
 ## Conditions for a stable release
 
 - Reproduce all controls and traces, require zero unexplained checker

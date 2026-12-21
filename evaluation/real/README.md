@@ -100,3 +100,54 @@ measurements without running the checkers. The [event file](results/timing.json)
 contains each phase start, committed group and total worker CPU. The audit
 relies on recorded clock and review values. It cannot authenticate the host
 clock or validate the contents of the databases.
+
+## Final cost comparison
+
+We reduced repeated manifest processing in the offline auditor. As a
+[post hoc sensitivity check](results/review.json), we re-reviewed the
+existing databases three times per arm. Keeping the original worker
+timestamps and reserving median review cost gave +35.0% coverage on the
+three optimized rounds and +9.4% on the isolated pair. This calculation
+does not replace the original measurements.
+
+We then changed native identity checks to reuse digests only on byte-for-byte
+equality after reading the entire file. Both arms received the same updated
+auditor. Three new [paired trials](results/confirmation.json) on
+[37a2b24](https://github.com/ANRGUSC/property-scout/commit/37a2b24532fb6e7795b32f11ecdec4204862717c)
+used isolated bytecode caches. The previous runner retained 585 decisions
+with 112 duplicate passes at each cutoff.
+
+| Trial | Batch at matched worker CPU | Batch after including review | Gain including review | Duplicates |
+|---|---:|---:|---:|---:|
+| Previous first | 785 | 745 | 27.4% | 8 |
+| Batch first | 715 | 705 | 20.5% | 8 |
+| Previous first | 880 | 865 | 47.9% | 8 |
+
+Median validated coverage grew **34.2%** (22.2–50.4%) at matched worker CPU
+and **27.4%** (20.5–47.9%) including full review. The latter misses the
+30% target by 20 decisions at the median. All three reduced duplicate
+passes by **92.9%**. These are descriptive effects from three trials on
+one shared machine. The budget is the smaller recorded cost in each pair.
+The review sensitivity reserves the entire independent review cost before
+crediting any work, even for the arm truncated at that cutoff. Capture
+(3.72 CPU seconds) and independent validation of the common histories
+(1.54 CPU seconds in the initial separate audit) are shared inputs. The
+test uses no inference or human interventions during execution.
+
+## Inspect the records
+
+The interactive report lets you move the CPU cutoff from zero to the full
+matched budget for each pair. The file works offline. To reproduce the
+final experiment use a fresh destination for both the output and logs.
+
+```sh
+python -m evaluation.real.rescore evaluation/real/results/review.json
+python -m evaluation.real.confirm evaluation/real/results/confirmation.json
+python -m evaluation.container_report report.html
+python -m evaluation.real.confirm fresh.json --run data new-runs
+```
+
+The first two commands check recorded timing arithmetic. Source and engine
+digests in the final report describe the measurement commit. Comparing
+them with a local build is a separate check. All final-window phase and
+commit events are embedded in the final JSON file.

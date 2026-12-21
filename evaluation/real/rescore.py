@@ -8,8 +8,11 @@ from . import adjudicate, score, timing, trials
 
 
 def summarize(archive, samples):
+    expected = sorted(k for k in timing.STUDIES if k != "initial")
+    adjudicate.check("studies", sorted(samples), expected)
     outcomes = {}
     for key, pairs in samples.items():
+        adjudicate.check("arms", sorted(pairs), sorted(timing.PAIR))
         rows = {}
         for arm in timing.PAIR:
             times, line = timing.replay(arm, archive["studies"][key][arm])
