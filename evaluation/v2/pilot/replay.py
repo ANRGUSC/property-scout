@@ -113,7 +113,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="New working directory")
     parser.add_argument("--wheel", type=Path, help="RC wheel to install offline, defaults to installed RC")
-    parser.add_argument("--candidate-version", default="2.0.0rc1", choices=["2.0.0rc1", "2.0.0rc2"])
+    parser.add_argument("--candidate-version", default="2.0.0rc1", choices=["2.0.0rc1", "2.0.0rc2", "2.0.0"])
     args = parser.parse_args()
     try:
         return replay(args.destination.resolve(), args.wheel.resolve() if args.wheel else None, args.candidate_version)

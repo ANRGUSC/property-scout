@@ -44,3 +44,15 @@ compare completed revisions at the smaller final total CPU cost. Report
 medians and all runs against both baselines. Also run eight-at-a-time
 and one-shot controls once each. Compare every claim with the independent
 oracle. Retain any failures. Do not pool measures with other studies.
+
+## Incremental replay follow-up
+
+The first study repeatedly re-mounted and audited every prior revision
+even when the exact database records were unchanged. It lost 14.6% of
+coverage relative to B in the median one-capacity round despite avoiding
+duplicate submissions. Retain the result. Repeat the five trials once
+after adding a bounded in-process replay cache. Compare source manifest,
+graph, approvals and both stored ledgers on each reuse. An unchanged
+result can only be reported under its actual original run. No new review
+or approval is implied. Keep all other scoring, ordering and independent
+witness checks unchanged. Both baseline arms rerun.

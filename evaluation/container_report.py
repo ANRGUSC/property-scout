@@ -72,7 +72,7 @@ th{font-size:14px}td:first-child,th:first-child{text-align:left}.scroll{overflow
 small{display:block;margin-top:12px;color:#40516a}a{color:#075e53}
 @media print{section,table{break-inside:avoid}main{padding:10px}}
 </style>
-<main><header><span>PROPERTY SCOUT</span><span>2.0.0rc2 &nbsp; / &nbsp; BENCHMARK</span></header>
+<main><header><span>PROPERTY SCOUT</span><span>2.0.0 &nbsp; / &nbsp; BENCHMARK</span></header>
 <h1>What survives interruption?</h1>
 <p>Across three paired runs at equal CPU cost including review, checkpointing each model
 delivered a median <strong>@gain change in validated coverage</strong> and
@@ -102,7 +102,7 @@ check is counted only once per phase.</p>
 <p>Three teaching implementations use real Python, C++ and Rust containers. The oracle
 checked 140,580 input histories. The 900 cells share 300 policy, capacity and claim combinations.
 The result depends on the interruption schedule. It cannot establish a general productivity
-gain or a human approval. The <a href="https://github.com/ANRGUSC/property-scout/tree/v2/release-campaign/evaluation/real">study records</a>
+gain or a human approval. The <a href="https://github.com/ANRGUSC/property-scout/tree/main/evaluation/real">study records</a>
 include earlier trials that missed the targets.</p></main>
 <script>
 const runs=@data;
@@ -138,4 +138,4 @@ if __name__ == "__main__":
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
     with args.file.open("x", encoding="utf-8") as output:
-        output.write(render(adjudicate.read(timing.RESULTS / "confirmation.json")))
+        output.write(render(adjudicate.read(timing.RESULTS / "replication.json")))

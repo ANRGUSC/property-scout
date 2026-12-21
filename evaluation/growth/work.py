@@ -1,6 +1,5 @@
 """Execute one growth-study arm with its own Scout import path and empty root."""
 
-from collections import defaultdict
 from contextlib import redirect_stdout
 import hashlib
 import io
@@ -92,34 +91,12 @@ def _baseline(root, manifests, report, partition):
         report(rev, submitted, answers)
 
 
-def _replay(db, sources, units):
-    """Audit both attempts on their original snapshots. Report the primary only."""
-    from scout import assurance, project
-
-    groups = defaultdict(list)
-    for model in units:
-        version, run_id = sources[model]
-        groups[version].append((model, run_id))
-
-    answers = {}
-    for version, entries in groups.items():
-        snapshot = project._Snapshot(project._version_row(db, version))
-        frozen = _units(snapshot.manifest)
-        with project._mount(db, snapshot, [m for m, _ in entries]) as path:
-            for model, run_id in entries:
-                run = project.get_run(db, run_id)
-                if (run["version"] != version or run["audit"]["models"] != [model]
-                        or frozen[model] != units[model]):
-                    raise ValueError("checkpoint does not match the requested model")
-                assurance._audit_run(path, run, _snapshot=snapshot)
-                answers[model] = {cell["requirement"]: cell["result"]
-                                  for cell in run["ledger"]["cells"]}
-    return answers
-
-
 def _candidate(root, manifests, report):
     from scout import batch, project
 
+    from scout.incremental import ReplaySession
+
+    replay = ReplaySession()
     database = root / "project.db"
     previous, sources = {}, {}
     for rev, source in enumerate(manifests, 1):
@@ -144,7 +121,7 @@ def _candidate(root, manifests, report):
                 sources[model] = handoff["version"], checkpoint["run_id"]
         with project.connect(database) as db:
             db.execute("BEGIN")
-            answers = _replay(db, sources, units)
+            answers = replay.answers(db, sources, expected_version=receipt["version"])
         report(rev, submitted, answers)
         previous = units
 

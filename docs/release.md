@@ -1,19 +1,20 @@
 # Property Scout 2.0 release assessment
 
-**Candidate 2.0.0rc2 · Stable release on hold**
+**2.0.0 · Automated bounded verification**
 
-The review-inclusive coverage gain falls short of the release target.
-The original-workflow total-cost comparison, exact-commit hosted CI and
-independent release approval must also close before a stable tag.
+The paired interruption and cumulative approval benchmarks meet the
+coverage and duplicate-work targets for those scenarios. A stable,
+one-model-per-manifest workflow can be faster. The measurements support
+no general estimate of developer or agent productivity.
 
 The previous release identified candidate properties. The project workflow
-already on main introduced explicit requirements, portable checking, an
-audited SQLite ledger and review gates. This candidate adds durable
+in the previous project version introduced explicit requirements, portable checking, an
+audited SQLite ledger and review gates. Version 2.0 adds durable
 model-by-model execution, handoffs, a coverage denominator independent of
 the available models, full-history comparisons, paired control qualification,
 and an offline installation with migration and recovery tools.
 
-RC2 also reduces repeated manifest parsing and checks simple local invariants
+The checker reduces repeated manifest parsing and checks simple local invariants
 with a bounded edge scan. Ineligible or inconclusive scans fall back to the
 tableau. Read the [upgrade notes](maintenance.md) for active batches.
 
@@ -35,17 +36,17 @@ format. They are not four independent implementation families. The fixture
 suite, the cache and scheduler studies and the agent pilot answer different
 questions. Their counts must not be added together as distinct validations.
 
-## RC2 installation and API evidence
+## Independent installation and API evidence
 
-Three separate agents installed the same wheel outside the checkout on a
-shared Linux x86-64 host. The wheel was built from
-[37a2b24](https://github.com/ANRGUSC/property-scout/commit/37a2b24532fb6e7795b32f11ecdec4204862717c).
-Its SHA-256 was `bfb130195870f70b4db1bc720180a623166354b8f8daf841b59a8cdfef68caf7`.
-Later changes cover evaluation, documentation and CI only.
+Three separate agents installed the 2.0.0 wheel in clean environments
+outside the checkout on one Linux x86-64 host. Their test wheel SHA-256
+was `f7a2c956f6b330ce1333033eeaf1507e50105b28a682c960fdab6148651569ae`.
+A rebuild can have different distribution metadata. Verify release
+downloads against the checksums included with the release.
 
-- [Python 3.11](../evaluation/v2/rc2/operator311.json) resumed the portable queue and replayed the stalled-worker trace.
-- [Python 3.13](../evaluation/v2/rc2/operator313.json) restored a dual batch into a second installation and resumed twice without duplicate work.
-- [Python 3.14](../evaluation/v2/rc2/operator314.json) preserved RC1 history, rejected mixed-checker resume and ran a fresh RC2 batch.
+- [Python 3.11](../evaluation/v2/stable/operator311.json) resumed the portable queue and replayed the stalled-worker trace.
+- [Python 3.13](../evaluation/v2/stable/operator313.json) restored a dual batch into a second installation and resumed twice without duplicate work.
+- [Python 3.14](../evaluation/v2/stable/operator314.json) preserved RC2 history, rejected mixed-checker resume and ran a fresh 2.0.0 batch.
 
 The separate [API holdout](../evaluation/apis/README.md) matched **45/45**
 predictions in nine configurations across SQLite, BytesIO and
@@ -56,16 +57,29 @@ the same results on Linux. This satisfies the bounded three-family fidelity
 check under procedural separation in a shared workspace. There was no
 external human review or physical sequestration.
 
-## Effect of interruptions
+## Effect of interruptions and incremental approvals
 
-Against the previous nine-model transactions, the batch reduced duplicate
-passes by **92.9%**. It increased validated decisions by **50.4%** at a
-fixed pass count, **34.2%** at equal worker CPU and **27.4%** at equal
-CPU with the full review cost reserved. The CPU figures are medians of
-[three cache-isolated pairs](../evaluation/real/README.md#final-cost-comparison).
-The review-inclusive result misses the 30% target. Claims of a productivity
-gain across workflows remain unsupported. The [report generator](../evaluation/container_report.py)
-lets you explore the measured cutoffs offline.
+RC2 had gained 27.4% including review. The [unchanged protocol](../evaluation/real/PROTOCOL.md)
+was run again after optimizing tableau expansion, ledger comparison and
+checkpoint access. The [three paired runs](../evaluation/real/results/replication.json)
+retained 845, 845 and 880 validated decisions versus 585 on the previous
+nine-model project transactions at equal CPU including full review.
+The median coverage gain was **44.4%**, and duplicate passes fell
+**92.9%** from 112 to 8. The [interactive report](../evaluation/container_report.py)
+shows every cutoff. The previous workflow with external per-model
+checkpoints tied the batch at equal pass budgets. Both uninterrupted
+workflows scored 900/900.
+
+In the separate [growing deque study](../evaluation/growth/README.md),
+one new capacity per approval produced **65.5%** more validated decisions
+in the median than the original pilot B script on cumulative manifests.
+Duplicate submissions fell to zero. The same script with stable individual
+manifests outperformed Scout by retaining 144 vs 105 decisions at the
+median matched cutoff. The candidate also trailed in the eight-at-a-time
+and single-approval controls. Original B and Scout use different checking
+backends. All of the comparative runs are automated. Human operator and
+inference time during execution are zero by design, and harness authorship
+is excluded. The comparisons concern these fixed schedules and policies.
 
 ## Conditions for a stable release
 
@@ -84,12 +98,16 @@ lets you explore the measured cutoffs offline.
 - Publish the resulting evidence and obtain independent release review
   before tagging or distributing a stable package.
 
-The new container study covers three standard-library implementations of
-a single bounded contract. The oracle and implementations were written
-separately by agents with a shared workspace. This provides a reproducible
-stress test of process interruption. It leaves open total-cost gains against
-the original workflow with operator and inference work, generalization of the
-performance effect to other applications and independent release acceptance.
+## Independent review
+
+A separate agent checked all 84 interruption logs and six databases against
+the recorded costs and frozen predictions. A second release reviewer
+recalculated both study summaries, checked all 48 deque graphs and compared
+the 15 growth logs against the recorded results. The reviewers accepted
+the measured interruption gain and the bounded release scope, conditional
+on publication of the limitations, current clean installs, regression tests
+and green hosted CI. These are agent reviews. No human sign-off on the
+specific implementation properties is implied.
 
 The earlier controlled interruption study repeated 60 uncommitted submissions
 versus 280 hypothetical duplicates from discarding every checkpoint.
@@ -106,6 +124,9 @@ Python 3.11+, Node.js 18+, and a [fresh wheel](maintenance.md). Use new output p
 python -m unittest discover -s tests -v
 python -m unittest evaluation.real.test_oracle evaluation.real.test_score -v
 python -m evaluation.real.sweep
+python -m evaluation.real.confirm evaluation/real/results/replication.json
+python -m evaluation.growth.measure evaluation/growth/results.json
+python -m evaluation.container_report report.html
 python -m unittest evaluation.apis.test_capture evaluation.apis.test_verify -v
 python -m evaluation.apis.verify api-output
 python -m evaluation.conformance --full
@@ -115,7 +136,7 @@ python -m evaluation.v2.recovery --native -o dual.json
 python -m examples.lru_cache.rehearse cache-run --backend dual
 python -m examples.lru_cache.cross_runtime
 python -m examples.rust_campaign.fidelity scheduler-run --backend dual
-python evaluation/v2/pilot/replay.py pilot-output --candidate-version 2.0.0rc2 --wheel dist/property_scout-2.0.0rc2-py3-none-any.whl
+python evaluation/v2/pilot/replay.py pilot-output --candidate-version 2.0.0 --wheel dist/property_scout-2.0.0-py3-none-any.whl
 ```
 
 The [pilot](../evaluation/v2/pilot/README.md) needs the original Git history.

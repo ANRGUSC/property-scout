@@ -2,7 +2,7 @@
   "backend": "portable",
   "checkpoints": 500,
   "engines": {
-    "portable": "6d23375e4b72d27a5aa2d84e6843c1770cac0cd914a43c00136e557f64064e4c"
+    "portable": "347826450668a68e393080254ace3fbe96993b09b0a72e12c41e04636cc682b0"
   },
   "freeze_sha256": "eeefc3ca7f66fa6599f69e3ca2180bb3760916a208976ba4c56421219d9ae28f",
   "interruptions_by_boundary": {

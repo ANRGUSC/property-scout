@@ -14,14 +14,14 @@ available. Set up [both native engines](../../../README.md) and point
 `94417d7d7a6c2ba6d3488f12ac5584562983e4d9`. Put both engine executables on
 `PATH` or set `SCOUT_ENGINE` and `SCOUT_UPSTREAM` to their paths.
 
-Use the 2.0.0rc2 wheel, or build a wheel from the RC checkout using
+Use the 2.0.0 wheel, or build a wheel from the release checkout using
 a local Python environment with the build dependencies in `pyproject.toml`.
 
 ```sh
 work=$(mktemp -d)
 python -m pip wheel --no-index --no-deps --no-build-isolation -w "$work" .
 python evaluation/v2/pilot/replay.py "$work/replay" \
-  --candidate-version 2.0.0rc2 --wheel "$work"/property_scout-2.0.0rc2-*.whl
+  --candidate-version 2.0.0 --wheel "$work"/property_scout-2.0.0-*.whl
 ```
 
 The candidate flag adjusts only the expected package version in temporary

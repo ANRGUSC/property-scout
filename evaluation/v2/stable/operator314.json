@@ -1,0 +1,64 @@
+{
+  "status": "pass",
+  "platform": "Linux x86_64",
+  "python": "3.14.11",
+  "sqlite": "3.55.0",
+  "version": "2.0.0",
+  "from_version": "2.0.0rc2",
+  "wheel_sha256": "f7a2c956f6b330ce1333033eeaf1507e50105b28a682c960fdab6148651569ae",
+  "rc2_wheel_sha256": "bfb130195870f70b4db1bc720180a623166354b8f8daf841b59a8cdfef68caf7",
+  "backend": "portable",
+  "native_tested": false,
+  "steps": [
+    "Install both wheels offline in separate fresh virtual environments. Run pip check and doctor.",
+    "Pause RC2 night after stalled, leaving drain pending.",
+    "Back up and restore with 2.0.0 using receipt SHA-256. Compare history and run 1 export.",
+    "Attempt 2.0.0 resume on restored copy. Check unchanged history and handoff.",
+    "Finish night using RC2. Select stalled and drain explicitly for 2.0.0 batch second. Recheck doctor, history and run 1 export.",
+    "Check bundled 2.0.0 example, charter and HTML report on fresh project."
+  ],
+  "rc2_checker": "6d23375e4b72d27a5aa2d84e6843c1770cac0cd914a43c00136e557f64064e4c",
+  "stable_checker": "347826450668a68e393080254ace3fbe96993b09b0a72e12c41e04636cc682b0",
+  "mixed_resume": {
+    "exit": 2,
+    "stderr": "resume: checker changed, restore it or freeze a new plan",
+    "history_and_handoff_unchanged": true
+  },
+  "restored": {
+    "schema_version": 1,
+    "versions": 1,
+    "evidence": 2,
+    "runs": 1,
+    "scout_batches": 1,
+    "scout_checkpoints": 1
+  },
+  "final": {
+    "schema_version": 1,
+    "versions": 1,
+    "evidence": 2,
+    "runs": 4,
+    "scout_batches": 2,
+    "scout_checkpoints": 4
+  },
+  "run_ids": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "clean_example_coverage": {
+    "total": 6,
+    "current": 4,
+    "missing": 2,
+    "stale": 0,
+    "unexercised": 0,
+    "raw_verified": 3,
+    "raw_violated": 1,
+    "raw_inconclusive": 0,
+    "verified": 0,
+    "controls_confirmed": 0,
+    "satisfied": 0,
+    "needs_review": 6
+  },
+  "findings": "History and run 1 export preserved. RC2 resumed only the pending model. Both batches finished. Bundled example matched guide."
+}

@@ -2,12 +2,19 @@
 
 Check a stated requirement against a finite model, replay the counterexample and
 decide what to check next. The **v2 campaign workflow** keeps a local history
-of model revisions, requirements and evidence. **2.0.0rc2** is a release
-candidate. See the [release evidence and open criteria](docs/release.md).
+of model revisions, requirements and evidence. **2.0.0** supports
+bounded verification of explicitly approved finite models. See the
+[release evidence and limits](docs/release.md).
 
 The [container benchmark](evaluation/real/README.md) compares 900 claims
 across Python, C++ and Rust. It includes the previous campaign runner and a
-separate control that explicitly checkpoints each model.
+separate control that explicitly checkpoints each model. In the median of three paired
+interruption trials the batch retained 44.4% more independently validated
+decisions at equal CPU including review, with 92.9% fewer duplicate passes
+than the previous nine-model transactions. Pre-existing per-model
+checkpoints tied the batch on pass count. The [expanding-scope study](evaluation/growth/README.md)
+shows when stable single-model manifests are faster. The [API study](evaluation/apis/README.md)
+replays violations against SQLite, byte streams and bounded semaphores.
 
 ## Start with the installed wheel
 

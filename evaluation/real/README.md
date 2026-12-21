@@ -6,6 +6,22 @@ The [protocol](PROTOCOL.md) fixes the workload, interruptions, scoring and
 controls. The [contract](CONTRACT.txt) specifies the five properties. The
 [oracle predictions](predictions.json) were committed before scoring.
 
+## 2.0.0 replication
+
+The [three post-RC2 runs](results/replication.json) repeated the same
+predeclared protocol, retaining the original [RC2 run](results/confirmation.json).
+The [measured commit](https://github.com/ANRGUSC/property-scout/commit/19c43988ab2f118d0bd74c4d1f1eb9dae5aebf73)
+reuses repeated tableau expansions within a formula, conserves the same
+resource charges, and reduces ledger and checkpoint overhead. At equal
+CPU including full review, the previous runner retained 585 cells in
+each run. The batch retained 845, 845 and 880 with 8 duplicate passes
+versus 112. Median coverage gain was 44.4% (44.4–50.4%). The lower
+costs were 11.620, 11.465 and 11.414 CPU seconds. The median gain before
+charging the independent audit was 50.4%.
+
+Run `python -m evaluation.real.confirm evaluation/real/results/replication.json`
+to check the new arithmetic. The report generator uses this replication.
+
 ## Main result
 
 At the same budget of 360 model passes, saving each model yielded **50.4%
@@ -101,7 +117,7 @@ contains each phase start, committed group and total worker CPU. The audit
 relies on recorded clock and review values. It cannot authenticate the host
 clock or validate the contents of the databases.
 
-## Final cost comparison
+## RC2 cost comparison
 
 We reduced repeated manifest processing in the offline auditor. As a
 [post hoc sensitivity check](results/review.json), we re-reviewed the
