@@ -81,12 +81,13 @@ def score(database, manifest_path, *, previous=False):
     with project.connect(database) as db:
         db.execute("BEGIN")
         _require(db.execute("SELECT id FROM versions").fetchall() == [(1,)], "version history")
-        with project.mounted(db, 1) as (_, path, snapshot):
-            adjudicate.check("snapshot", snapshot, manifest)
+        snapshot = project._Snapshot(project._version_row(db, 1))
+        with project._mount(db, snapshot, None) as path:
+            adjudicate.check("snapshot", snapshot.manifest, manifest)
             for number, run in enumerate(project.history(db), 1):
                 _require(run["run_id"] == number and run["version"] == 1
                          and run["repeated"] is True and run["reviews"] == [], "run metadata")
-                attempts = assurance._audit_run(path, run)
+                attempts = assurance._audit_run(path, run, _snapshot=snapshot)
                 selected = run["audit"]["models"]
                 _require(selected and selected == order[len(models):len(models)+len(selected)],
                          "missing, duplicate or out-of-order models")

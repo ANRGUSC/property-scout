@@ -96,6 +96,13 @@ def validate_digest(digest):
         raise ValueError("expected SHA256 canonical JSON fingerprint")
 
 
+# Keep at most the two most recent small native executables, one per
+# backend. Each check still reads every byte of the currently selected
+# file. A replacement with the same path, timestamp and size must be seen.
+_IMAGES = {}
+_IMAGE_LIMIT = 4 * 1024 * 1024
+
+
 def engine_identity(kind="ltl"):
     """Identify the executable selected by the existing engine client."""
     env, exe = ("SCOUT_UPSTREAM", "stateright-upstream") if kind == "recover" else (
@@ -104,7 +111,18 @@ def engine_identity(kind="ltl"):
     if path is None:
         raise ValueError(f"{exe} not found; set {env} or PATH")
     with open(path, "rb") as src:
-        return hashlib.file_digest(src, "sha256").hexdigest()
+        image = src.read(_IMAGE_LIMIT + 1)
+        if len(image) > _IMAGE_LIMIT:
+            digest = hashlib.sha256(image)
+            for block in iter(lambda: src.read(256 * 1024), b""):
+                digest.update(block)
+            return digest.hexdigest()
+    prior = _IMAGES.get(env)
+    if prior is not None and prior[0] == image:
+        return prior[1]
+    value = hashlib.sha256(image).hexdigest()
+    _IMAGES[env] = (image, value)
+    return value
 
 
 def validate_graph_packet(packet):

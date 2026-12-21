@@ -42,7 +42,7 @@ def _current_ledger(ledger):
             raise ValueError("missing fair exposure evidence")
 
 
-def _audit_run(path, run):
+def _audit_run(path, run, *, _snapshot=None):
     """Reconstruct both assessments from audited ledgers and the exact snapshot."""
     campaign.obj(run, ("version", "run_id", "created", "ledger", "audit", "repeat",
                        "repeat_audit", "repeated", "reviews", "gates"))
@@ -52,7 +52,7 @@ def _audit_run(path, run):
     for key, summary in (("ledger", "audit"), ("repeat", "repeat_audit")):
         ledger = run[key]
         _current_ledger(ledger)
-        fresh = audit.audit(path, ledger, approved)
+        fresh = audit.audit(path, ledger, approved, _snapshot=_snapshot)
         if fingerprint(run[summary]) != fingerprint(fresh):
             raise ValueError(f"stored {summary} does not match replay")
     repeated = project._observations(run["ledger"]) == project._observations(run["repeat"])

@@ -106,3 +106,13 @@ the extra pair with the same new auditor. Use the median of three reviews
 per database, alternating order, and reserve each entire review cost at
 the matched budget. Require all event counts, verdicts and replays to
 agree. Report separately from the original timings as a post hoc test.
+
+## Final paired confirmation
+
+After reducing repeated checker hashing and manifest parsing, repeat the
+primary interrupted comparison three times with an isolated empty Python
+bytecode cache in every worker. Keep all checker passes, per-step identity
+checks, full review, independent replay, approvals, scheduling and inputs
+unchanged. Previous project runs first, then batch first, then previous
+project first. Report the median and range with and without full review
+and retain all prior measurements. Use the same adjudicator on both arms.

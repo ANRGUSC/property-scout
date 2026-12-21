@@ -112,10 +112,13 @@ def _inspect(db, *, replay=False):
 
     for number, run_ids in revisions.items():
         if replay:
-            with project.mounted(db, number) as (_, path, manifest):
-                campaign.plan(path, [s["id"] for s in manifest["models"]])
+            # One immutable index per revision. Both audits still compare
+            # manifest bytes and read and validate every selected graph.
+            snapshot = project._Snapshot(project._version_row(db, number))
+            with project._mount(db, snapshot, None) as path:
+                campaign.plan(path, list(snapshot.models), _snapshot=snapshot)
                 for run_id in run_ids:
-                    assurance._audit_run(path, project.get_run(db, run_id))
+                    assurance._audit_run(path, project.get_run(db, run_id), _snapshot=snapshot)
         else:
             _, manifest = project.version(db, number)
             if manifest["schema"] != "scout-campaign/1":

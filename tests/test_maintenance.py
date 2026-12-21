@@ -48,6 +48,24 @@ class Maintenance(unittest.TestCase):
             maintenance.example(directory)
         self.assertEqual(charter.read_bytes(), b"local edit")
 
+    def test_revision_index_still_checks_manifest_before_every_replay(self):
+        self.append_run()
+        self.append_run()
+        from scout import assurance
+        audit = assurance._audit_run
+        seen = []
+
+        def drift(path, run, **kwargs):
+            seen.append(run["run_id"])
+            if len(seen) == 2:
+                path.write_text("{}", encoding="utf-8")
+            return audit(path, run, **kwargs)
+
+        with project.connect(self.source) as db, patch.object(assurance, "_audit_run", drift):
+            with self.assertRaisesRegex(ValueError, "mounted campaign manifest changed"):
+                maintenance._inspect(db, replay=True)
+        self.assertEqual(len(seen), 2)
+
     def test_backup_while_writing_in_wal_mode(self):
         with project.connect(self.source) as db:
             self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone(), ("wal",))
