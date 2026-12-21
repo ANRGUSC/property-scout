@@ -4,12 +4,16 @@ import argparse
 from copy import deepcopy
 import io
 import json
+import os
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from examples.lru_cache import build, fidelity
 from scout import assurance, project
+from scout.adapters import fingerprint
 
 
 QUEUE = Path(__file__).resolve().parents[1] / "examples/requirements/campaign.json"
@@ -122,3 +126,107 @@ class AssuranceTests(unittest.TestCase):
                 assurance.dispatch(args, parser)
             self.assertEqual(error.exception.code, code)
             self.assertEqual(json.loads(dest.read_text())["flip"], "pass")
+
+
+    def test_bad_receipt_documents(self):
+        path = self.root / "receipt.json"
+        for text in ('{"schema": "x", "schema": "y"}', 'null', '[]'):
+            path.write_text(text)
+            with self.assertRaises(ValueError):
+                assurance._read(path)
+
+    def test_different_bounds_and_identical_graphs_rejected(self):
+        manifest = json.loads(QUEUE.read_text())
+        for spec in manifest["models"]:
+            (self.root / spec["path"]).write_bytes((QUEUE.parent / spec["path"]).read_bytes())
+        path = self.root / "campaign.json"
+        baseline, control = manifest["models"]
+        control["bounds"] += " changed"
+        path.write_text(json.dumps(manifest))
+        project.register(self.db, path, MODELS)
+        with self.assertRaisesRegex(ValueError, "bounds"):
+            self.assess(self.run_models())
+        for field in ("bounds", "sha256", "path"):
+            control[field] = baseline[field]
+        path.write_text(json.dumps(manifest))
+        project.register(self.db, path, MODELS)
+        with self.assertRaisesRegex(ValueError, "identical"):
+            self.assess(self.run_models())
+
+    def test_trigger_must_share_an_execution_with_violation(self):
+        models = []
+        for name in MODELS:
+            graph = dict(format="scout/1", mode="Terminal", initial=[0],
+                         atoms={"ping": "step", "ok": "state"}, rows=[
+                             dict(truth=["ok"], actions=[dict(name="ping", truth=["ping"], to=1),
+                                                        dict(name="other", truth=[], to=2)]),
+                             dict(truth=["ok"], actions=[]),
+                             dict(truth=["ok"] if name == "drain" else [], actions=[]),
+                         ])
+            filename = f"{name}.json"
+            (self.root / filename).write_text(json.dumps(graph))
+            models.append(dict(id=name, path=filename, revision=name, bounds="one choice",
+                               sha256=fingerprint(graph)))
+        claim = dict(id="always-ok", statement="Always ok.", reference="example",
+                     formula=["always", "ok"], trigger="ping")
+        path = self.root / "toy.json"
+        path.write_text(json.dumps(dict(schema="scout-campaign/1", component="fork",
+                                        models=models, requirements=[claim])))
+        with project.connect(self.root / "fork.db", create=True) as db:
+            project.register(db, path, MODELS)
+            run = project.run(db, MODELS, reviews=[], backend="portable",
+                              seconds=90, product_limit=100000)
+            data = assurance.assess(db, run["run_id"], "drain", claim["id"], "stalled")
+        self.assertEqual(data["flip"], "pass")
+        self.assertEqual(data["control"]["trigger_witness"]["status"], "pass")
+        self.assertEqual(data["control"]["checks"]["trigger_on_violation"], "fail")
+        self.assertEqual(data["status"], "fail")
+
+
+def native_available():
+    home = Path(os.environ.get("SR_HOME", QUEUE.parents[3] / "stateright-frontends"))
+    return ((home / "tools/evidence.py").is_file()
+            and shutil.which(os.environ.get("SCOUT_ENGINE", "stateright-engine"))
+            and shutil.which(os.environ.get("SCOUT_UPSTREAM", "stateright-upstream")))
+
+
+class CacheTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.baseline = fidelity.cache()
+        cls.control = fidelity.cache(False)
+
+    def run_cache(self, backend):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        db = self.enterContext(project.connect(root / "cache.db", create=True))
+        build.write(root / "models")
+        selected = ["lru", "fifo"]
+        project.register(db, root / "models/campaign.json", selected)
+        run = project.run(db, selected, reviews=[], backend=backend,
+                          seconds=90, product_limit=100000)
+        return db, run["run_id"]
+
+    def test_cache_evidence_and_receipt_binding(self):
+        db, run_id = self.run_cache("portable")
+        args = db, run_id, "lru", "eviction", "fifo"
+        data = assurance.assess(*args, fidelity=self.baseline, control_fidelity=self.control)
+        self.assertEqual(data["status"], "unknown")
+        self.assertEqual(data["observed_difference"]["path"], ["read:" + k for k in "ABAC"])
+        events = data["observed_difference"]["changes"]["event"]
+        self.assertEqual(events["baseline"]["victim"], "B")
+        self.assertEqual(events["control"]["victim"], "A")
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            assurance.assess(*args, fidelity=self.control)
+        shallow = assurance.assess(*args, fidelity=fidelity.cache(depth=1),
+                                   control_fidelity=self.control)
+        self.assertEqual(shallow["baseline"]["checks"]["history"], "unknown")
+        self.assertIsNone(shallow["observed_difference"])
+
+    @unittest.skipUnless(native_available(), "requires both native engines and Frontends")
+    def test_dual_checks_pass_without_review_promotion(self):
+        db, run_id = self.run_cache("dual")
+        data = assurance.assess(db, run_id, "lru", "eviction", "fifo",
+                                fidelity=self.baseline, control_fidelity=self.control)
+        self.assertEqual(data["status"], "pass")
+        self.assertTrue(all(row["status"] == "Inconclusive"
+                            for row in project.get_run(db, run_id)["gates"]))

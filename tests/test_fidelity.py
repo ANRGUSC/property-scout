@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from examples.lru_cache.build import build
 from examples.lru_cache.fidelity import cache, incomplete
@@ -105,6 +106,38 @@ class Fidelity(unittest.TestCase):
                      dict(transition=lambda s, a: (None, ["ran", "ran"]))):
             with self.subTest(opts=opts), self.assertRaises(ValueError):
                 loop(**opts)
+
+    def test_receipt_budget_applies_during_collection_and_offline(self):
+        receipt = loop()
+        with patch("scout.fidelity.MAX_RECEIPT_BYTES", 1024):
+            with self.assertRaisesRegex(ValueError, "exceeds"):
+                loop()
+            with self.assertRaisesRegex(ValueError, "exceeds"):
+                verify(receipt)
+
+    def test_live_enabledness_matches_literal_tree_with_terminal_branch(self):
+        def step(items, label):
+            items.append(label)
+            return list(items)
+
+        model = explore(
+            list, lambda s: [] if "stop" in s else ["stop", "again"] if len(s) < 2 else ["stop"],
+            step, list, states={"done": lambda s: "stop" in s}, steps={},
+        )
+
+        def observe(items):
+            if items and items[-1] == "stop":
+                return items, ["done"], []
+            return items, [], ["stop"] + ["again"] * int(len(items) < 2)
+
+        receipt = measure(model, list, observe, lambda obj, a: (step(obj, a), []), depth=5)
+        self.assertEqual(verify(receipt)["status"], "pass")
+        self.assertEqual([row["path"] for row in receipt["histories"]],
+                         [[], ["again"], ["stop"], ["again", "again"],
+                          ["again", "stop"], ["again", "again", "stop"]])
+        for row in receipt["histories"][1:]:
+            self.assertEqual(row["event"], row["path"])
+            self.assertEqual(row["key"], row["path"])
 
     def test_unstable_endpoints_and_intermediate_replays_abort(self):
         flip = itertools.cycle([True, False])

@@ -13,6 +13,16 @@ MAX_DEPTH = 128
 MAX_PREFIXES = 100_000
 MAX_CALLS = 1_000_000
 MAX_LABELS = 100_000
+MAX_RECEIPT_BYTES = 64 * 1024 * 1024
+
+
+def _size(value):
+    # Match fingerprint's ASCII canonical JSON encoding. The command also
+    # limits actual on-disk file size, including any optional whitespace.
+    size = len(json.dumps(value, sort_keys=True, separators=(",", ":")))
+    if size > MAX_RECEIPT_BYTES:
+        raise ValueError("fidelity receipt exceeds 64 MiB")
+    return size
 
 
 def _bound(value, name, maximum):
@@ -55,6 +65,7 @@ def measure(exploration, factory, observe, transition, *, depth,
     graph = json.loads(_encode(exploration.graph))
     snapshots = json.loads(_encode(exploration.snapshots))
     _index(graph, snapshots)
+    size = _size([graph, snapshots])
     calls = 0
     captured = {}
 
@@ -80,7 +91,11 @@ def measure(exploration, factory, observe, transition, *, depth,
         if captured[path] != replay(path):
             raise ValueError(f"unstable replay at {path!r}")
         row = json.loads(captured[path])
-        histories.append(dict(path=list(path), **row))
+        record = dict(path=list(path), **row)
+        size += _size(record)
+        if size > MAX_RECEIPT_BYTES:
+            raise ValueError("fidelity receipt exceeds 64 MiB")
+        histories.append(record)
         if len(path) < depth:
             if len(histories) + len(pending) + len(row["enabled"]) > max_prefixes:
                 raise ValueError("incomplete fidelity check at prefix cap")
@@ -146,13 +161,13 @@ def _check_tree(data):
 def _compare(graph, snapshots, edges, histories):
     # Pair each observed prefix with the deterministic graph state reached by
     # that exact history. Never deduplicate the histories being checked.
-    reached = set()
+    reached = {}
     first = {}
     targets = {}
     for row in histories:
         path = tuple(row["path"])
-        reference = None
         expected = {}
+        prior = None
         if path:
             source = targets[path[:-1]]
             label = path[-1]
@@ -163,17 +178,17 @@ def _compare(graph, snapshots, edges, histories):
             # latter against the first full-history visit to this edge.
             prior = first.setdefault((source, label), row)
             expected["event"] = prior["event"]
-            reference = prior["path"]
         else:
             state = graph["initial"][0]
-        reached.add(state)
+        reached.setdefault(state, row["path"])
         targets[path] = state
         expected.update(key=snapshots[state], states=sorted(graph["rows"][state]["truth"]),
                         enabled=sorted(edges[state]))
         for field, value in expected.items():
             if _encode(row[field]) != _encode(value):
+                reference = prior["path"] if prior and field in ("event", "steps") else reached[state]
                 mismatch = dict(path=list(path), field=field, expected=value, actual=row[field],
-                                state=state, reference=reference)
+                                state=state, reference=reference if reference != row["path"] else None)
                 return len(reached), len(first), mismatch
     return len(reached), len(first), None
 
@@ -182,6 +197,7 @@ def verify(receipt, *, graph_sha256=None):
     """Recompute coverage and the earliest mismatch from saved observations."""
     obj(receipt, ("schema", "graph", "snapshots", "depth", "histories", "calls", "sha256"))
     _encode(receipt)
+    _size(receipt)
     if receipt["schema"] != SCHEMA:
         raise ValueError("unsupported fidelity receipt schema")
     if receipt["sha256"] != fingerprint({k: v for k, v in receipt.items() if k != "sha256"}):
@@ -221,9 +237,10 @@ def dispatch(a, parser):
         if a.output:
             if a.output.resolve() == path or (a.output.exists() and a.output.samefile(path)):
                 raise ValueError("cannot overwrite fidelity receipt")
+            a.output.parent.mkdir(parents=True, exist_ok=True)
             a.output.write_text(rendered + "\n", encoding="utf-8")
         else:
             print(rendered)
         return 0 if summary["status"] == "pass" else 1
-    except (ValueError, OSError, RecursionError) as exc:
+    except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))

@@ -94,6 +94,7 @@ Path("list.json").write_text(json.dumps(receipt), encoding="utf-8")
 - `depth` is required and counts real actions, from 1 through 128.
   `max_prefixes` and `max_calls` default to their ceilings of 100,000 and
   1,000,000. Each collection of names is limited to 100,000 entries.
+  Canonically encoded receipts are limited to 64 MiB.
   Exceeding a cap or seeing unstable replays aborts measurement. No partial
   result can pass. Choose small bounds first. Replay grows exponentially
   with branching. The caps cannot stop an individual callback or limit the
@@ -127,7 +128,7 @@ Only actions actually taken can contribute event evidence.
   depth or reconsider the workload.
 - **Fail** identifies the shortest distinguishing path, breaking ties
   lexically. The report gives the field, expected and actual values,
-  graph state and first path to that edge when available. Coverage counts
+  graph state and any earlier reference path to that state or edge. Coverage counts
   stop at the first disagreement.
 
 Use `--graph-sha256` with the campaign's approved canonical graph fingerprint

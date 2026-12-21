@@ -15,8 +15,6 @@ import tomllib
 
 from . import campaign, engine, portable, project
 from .adapters import fingerprint
-from .audit import audit
-from .gates import assess
 
 
 COMMANDS = {
@@ -65,45 +63,43 @@ def _schema(db):
     return tables
 
 
-def _audit_run(path, run):
-    for ledger, summary in (("ledger", "audit"), ("repeat", "repeat_audit")):
-        if audit(path, run[ledger], run[summary]["models"]) != run[summary]:
-            raise ValueError(f"stored {summary} differs from replay")
-    repeated = project._observations(run["ledger"]) == project._observations(run["repeat"])
-    if run["repeated"] is not repeated:
-        raise ValueError("stored repeat agreement differs from evidence")
-    gates = assess(run["ledger"], reviews=run["reviews"], audited=True, repeated=repeated)
-    repeats = project._repeat_status(run)
-    for row in gates:
-        row["repeat_status"] = repeats[row["model"], row["requirement"]]
-    if fingerprint(gates) != fingerprint(run["gates"]):
-        raise ValueError("stored gates differ from evidence")
-
-
 def _inspect(db, *, replay=False):
     tables = _schema(db)
-    evidence = 0
+    evidence = set()
     for digest, packet in db.execute("SELECT digest,packet FROM evidence"):
         project._decode(digest, packet)
-        evidence += 1
-    versions = dict(db.execute("SELECT id,digest FROM versions"))
-    if not versions:
+        evidence.add(digest)
+    revisions = {number: [] for number, in db.execute("SELECT id FROM versions")}
+    if not revisions:
         raise ValueError("no campaign versions")
-    for number in versions:
-        with project.mounted(db, number) as (_, path, manifest):
-            if replay:
-                campaign.plan(path, [s["id"] for s in manifest["models"]])
-    runs = 0
-    for run in project.history(db):
+    for run_id, number in db.execute("SELECT id,version FROM runs"):
+        revisions[number].append(run_id)
+
+    def check_links(run, digest):
         for ledger, summary in (("ledger", "audit"), ("repeat", "repeat_audit")):
-            if (run[ledger]["manifest_sha256"] != versions[run["version"]]
+            if (run[ledger]["manifest_sha256"] != digest
                     or run[summary]["ledger_sha256"] != fingerprint(run[ledger])):
                 raise ValueError(f"invalid evidence link in run {run['run_id']}")
+
+    for number, run_ids in revisions.items():
         if replay:
-            with project.mounted(db, run["version"]) as (_, path, _):
-                _audit_run(path, run)
-        runs += 1
-    counts = dict(schema_version=1, versions=len(versions), evidence=evidence, runs=runs)
+            from .assurance import _audit_run
+
+            with project.mounted(db, number) as (_, path, manifest):
+                campaign.plan(path, [s["id"] for s in manifest["models"]])
+                for run_id in run_ids:
+                    _audit_run(path, project.get_run(db, run_id))
+        else:
+            _, manifest = project.version(db, number)
+            if manifest["schema"] != "scout-campaign/1":
+                raise ValueError("unsupported campaign schema")
+            if any(spec["sha256"] not in evidence for spec in manifest["models"]):
+                raise ValueError("missing evidence")
+            digest = fingerprint(manifest)
+            for run_id in run_ids:
+                check_links(project.get_run(db, run_id), digest)
+    counts = dict(schema_version=1, versions=len(revisions), evidence=len(evidence),
+                  runs=sum(map(len, revisions.values())))
     batch_tables = {"scout_batches", "scout_checkpoints"}
     if tables & batch_tables:
         if not batch_tables <= tables:
@@ -147,7 +143,8 @@ def _copy(source, destination, *, restoring, sha256=None):
                 deadline = monotonic() + 30
                 src.backup(out, pages=256, progress=progress)
                 out.execute("PRAGMA journal_mode=DELETE")
-        with staged.open("rb") as stream:
+        with staged.open("rb+") as stream:
+            os.fsync(stream.fileno())
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
             if sha256 is not None and digest != sha256:
                 raise ValueError("snapshot SHA-256 mismatch")

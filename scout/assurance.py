@@ -25,18 +25,36 @@ def _expected(verdict, target):
     return "pass" if verdict == target else "fail"
 
 
+def _current_ledger(ledger):
+    """Project runs always include coverage, typed cells and current limits."""
+    campaign.obj(ledger, ("schema", "component", "manifest_sha256", "backend",
+                          "engine_sha256", "engines", "limits", "cells", "comparisons",
+                          "review_queue", "scope"))
+    campaign.obj(ledger["limits"], ("seconds_per_model_query_kind", "product_nodes"))
+    for cell in ledger["cells"]:
+        campaign.obj(cell, (
+            "requirement", "model", "reference", "statement", "requirement_sha256",
+            "kind", "formula", "trigger", "fairness", "backend", "revision", "bounds",
+            "termination_mode", "evidence_sha256", "graph_sha256", "graph_states",
+            "status", "exposure", "adequacy", "result", "coverage",
+        ), (*campaign.DIMENSIONS, "trace", "fair_exposure", "cross_check"))
+        if cell["fairness"] and cell["exposure"] and "fair_exposure" not in cell:
+            raise ValueError("missing fair exposure evidence")
+
+
 def _audit_run(path, run):
     """Reconstruct both assessments from audited ledgers and the exact snapshot."""
+    campaign.obj(run, ("version", "run_id", "created", "ledger", "audit", "repeat",
+                       "repeat_audit", "repeated", "reviews", "gates"))
     approved = run["audit"]["models"]
     if not isinstance(approved, list):
         raise ValueError("missing approved models")
     for key, summary in (("ledger", "audit"), ("repeat", "repeat_audit")):
         ledger = run[key]
+        _current_ledger(ledger)
         fresh = audit.audit(path, ledger, approved)
         if fingerprint(run[summary]) != fingerprint(fresh):
             raise ValueError(f"stored {summary} does not match replay")
-        if fresh["legacy"] or any("coverage" not in c for c in ledger["cells"]):
-            raise ValueError("assurance requires current project runs with coverage")
     repeated = project._observations(run["ledger"]) == project._observations(run["repeat"])
     if run["repeated"] is not repeated:
         raise ValueError("stored repeat outcome does not match replay")
@@ -64,6 +82,23 @@ def _fidelity(receipt, digest):
             summary["all_states"] is True and summary["all_edges"] is True):
         result.update(status="unknown", reason="The histories omit graph states or edges.")
     return result
+
+
+def _difference(left, right):
+    """Find a shortest shared history with different observable behavior."""
+    if left is None or right is None:
+        return None
+    right_rows = {tuple(row["path"]): row for row in right["histories"]}
+    for row in left["histories"]:  # verify() requires breadth-first order
+        other = right_rows.get(tuple(row["path"]))
+        if other is None:
+            continue
+        changes = {field: dict(baseline=row[field], control=other[field])
+                   for field in ("event", "enabled", "states", "steps")
+                   if fingerprint(row[field]) != fingerprint(other[field])}
+        if changes:
+            return dict(path=row["path"], changes=changes)
+    return None
 
 
 def _witness(graph, job, limits):
@@ -110,8 +145,19 @@ def _side(run, attempts, plan, requirement, target, receipt):
     # A control must be able to exercise the declared trigger on a violating
     # execution. A separate execution showing only the trigger is insufficient.
     paired = None
-    if target == "Violated" and kind == "ltl" and trigger:
-        paired = _witness(graph, (("or", job[0], query[0]), job[1]), budget)
+    if target == "Violated" and trigger:
+        if kind == "ltl":
+            paired = _witness(graph, (("or", job[0], query[0]), job[1]), budget)
+        else:
+            # A finite path to a trap has no fairness cycle. Check the actual
+            # recorded prefix, including its final state, without extrapolation.
+            path = first.get("trace")
+            if path and (trigger in path["end_truth"] or any(
+                    trigger in hop["step_truth"] or trigger in hop["state_truth"]
+                    for hop in path["prefix"])):
+                paired = dict(status="pass", trace=path)
+            else:
+                paired = dict(status="unknown", reason="Need a triggered path to a trap.")
         checks["trigger_on_violation"] = paired["status"]
     return dict(run_id=run["run_id"], model=model, revision=revision, bounds=bounds,
                 graph_sha256=digest, evidence_sha256=spec["sha256"],
@@ -153,16 +199,22 @@ def assess(db, run_id, model, requirement, control, *, control_run_id=None,
         for field in ("backend", "engines", "limits"):
             if runs[run_id]["ledger"][field] != runs[control_run_id]["ledger"][field]:
                 raise ValueError(f"control has different {field}")
+        if len({r["ledger"]["cells"][0].get("cross_check", {}).get("engine_sha256")
+                for r in runs.values()}) != 1:
+            raise ValueError("control has different cross-check engine")
         baseline = _side(runs[run_id], attempts[run_id], base, requirement, "Verified", fidelity)
         alternative = _side(runs[control_run_id], attempts[control_run_id], other,
                             requirement, "Violated", control_fidelity)
         claim = next(r for r in manifest["requirements"] if r["id"] == requirement)
     sides = baseline, alternative
+    difference = None
+    if all(side["fidelity"]["status"] == "pass" for side in sides):
+        difference = _difference(fidelity, control_fidelity)
     return dict(schema="scout-assurance/1", version=version, manifest_sha256=fingerprint(manifest),
                 requirement=requirement, requirement_sha256=fingerprint(claim), claim=claim,
                 baseline=baseline, control=alternative, portable_sha256=campaign.portable_identity(),
                 flip=_combine(side["checks"]["expected_verdict"] for side in sides),
-                status=_combine(side["status"] for side in sides),
+                status=_combine(side["status"] for side in sides), observed_difference=difference,
                 scope="Mechanical evidence on two bounded models. Human review of fidelity, "
                       "control relevance and assumptions remains separate.")
 
@@ -185,7 +237,8 @@ def register(sub):
 def _read(path):
     if path is None:
         return None
-    value = json.loads(path.read_bytes(), object_pairs_hook=campaign.without_duplicates)
+    path = path.resolve()
+    value = campaign.read_local(path.parent, path.name)
     if not isinstance(value, dict):
         raise ValueError("expected a fidelity receipt object")
     return value
