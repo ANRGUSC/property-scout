@@ -348,8 +348,8 @@ def engine_comparison(old_engine):
     medians = {k:statistics.median(v) for k,v in measurements.items()}
     return dict(old_frontend="94417d7d7a6c2ba6d3488f12ac5584562983e4d9",
                 old_tl="0dd29efec94915701699186725b6426235737f91",
-                new_frontend="1e12dfcf3b85180473ea8a54c7165e9869d92887",
-                new_tl="4542ae35e7bb785c661d6b23a88b645dae63da11",
+                new_frontend="0f71a036a204efaf4f9470151e1e750e59e365b8",
+                new_tl="15a1d9b36decf867338e4113f81462b2a5670391",
                 repeats=3, seconds=measurements, medians=medians, same_verdicts=True,
                 new_over_old=medians["new"]/medians["old"])
 
@@ -373,6 +373,18 @@ def main():
         rows["drivers"] = driver_coverage(args.raft,args.prepare_vote)
     if args.old_engine:
         rows["engine_comparison"] = engine_comparison(args.old_engine)
+    # Reproduce outcomes independently of platform and timing noise.
+    def outcomes(value):
+        if isinstance(value, list):
+            return [outcomes(x) for x in value]
+        if isinstance(value, dict):
+            return {k: outcomes(v) for k, v in value.items() if not k.endswith("_seconds")}
+        return value
+
+    expected = read(ROOT / "evaluation/extended-benchmark.json")
+    for panel in ("frozen", "branching", "histories", "symmetry"):
+        if outcomes(rows[panel]) != outcomes(expected[panel]):
+            raise ValueError(f"changed extended benchmark results in {panel}")
     args.o.parent.mkdir(parents=True, exist_ok=True)
     args.o.write_text(json.dumps(rows, indent=2)+"\n")
     print(rows["frozen"]["aggregate"], flush=True)

@@ -95,6 +95,14 @@ def recheck(g, report, limit=100000):
         return tuple(map(freeze, f)) if isinstance(f, list) else f
 
     cards = [dict(c, ast=freeze(c["ast"])) for c in report["cards"]]
+    if report.get("fairness") != "none" or len({c["id"] for c in cards}) != len(cards):
+        raise ValueError("invalid branching assumptions or duplicate cards")
+    for c in cards:
+        if (c["kind"] not in ("recover", "ctlstar")
+                or c["id"] != fingerprint([c["kind"], c["ast"]])[:16]
+                or c["result"]["verdict"] not in ("Verified", "Violated", "Inconclusive")
+                or type(c["exercised"]) is not bool):
+            raise ValueError("invalid branching baseline card")
     new = evaluate(g, cards, limit)
     old = {c["id"]: c for c in cards}
     return dict(format="scout-branching-diff/1", baseline=report["graph"],

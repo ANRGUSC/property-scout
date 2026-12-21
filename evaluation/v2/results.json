@@ -1,0 +1,59 @@
+{
+  "arms": {
+    "dual": {
+      "decisions": 300,
+      "decisions_sha256": "fd6d0e45a8b449680758d237d87ac6cc752c5a619f8f2cbf8d4dda8235a3d504",
+      "mismatches": [],
+      "secondary_violations_replayed": 80,
+      "verdicts": {
+        "Verified": 220,
+        "Violated": 80
+      },
+      "violations_replayed": 80
+    },
+    "frontends": {
+      "decisions": 300,
+      "decisions_sha256": "250fe8f22a205f3eee2353c4d6801390844b834c55d838366c4275b43fb47f07",
+      "mismatches": [],
+      "secondary_violations_replayed": 0,
+      "verdicts": {
+        "Verified": 220,
+        "Violated": 80
+      },
+      "violations_replayed": 80
+    },
+    "portable": {
+      "decisions": 300,
+      "decisions_sha256": "250fe8f22a205f3eee2353c4d6801390844b834c55d838366c4275b43fb47f07",
+      "mismatches": [],
+      "secondary_violations_replayed": 0,
+      "verdicts": {
+        "Verified": 220,
+        "Violated": 80
+      },
+      "violations_replayed": 80
+    }
+  },
+  "engines": {
+    "portable": "347826450668a68e393080254ace3fbe96993b09b0a72e12c41e04636cc682b0",
+    "stateright": "545f4dc730a3620afa21cc88f29204c225389077b8b38fc679308a18f92ad753",
+    "stateright-tl": "28d2042e2bee127ea3a4da7631a8f1eb2d1aa52592f1439c923b7e635d259fd1"
+  },
+  "equivalent_pairs_checked": 20,
+  "families": {
+    "home": 5,
+    "media": 5,
+    "travel": 5,
+    "work": 5
+  },
+  "freeze_sha256": "eeefc3ca7f66fa6599f69e3ca2180bb3760916a208976ba4c56421219d9ae28f",
+  "limits": {
+    "product_nodes": 100000,
+    "seconds_per_model_kind_checker": 30
+  },
+  "machines": 20,
+  "passed": true,
+  "scenarios": 100,
+  "schema": "scout-finite-benchmark/1",
+  "split": "all"
+}

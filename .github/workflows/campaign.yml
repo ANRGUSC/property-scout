@@ -1,0 +1,94 @@
+name: Requirements campaign
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  clean-campaign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned Frontends evidence validator and native engine
+        shell: bash
+        run: |
+          git clone --no-checkout https://github.com/ANRGUSC/stateright-frontends "$RUNNER_TEMP/frontends"
+          git -C "$RUNNER_TEMP/frontends" checkout --detach 0f71a036a204efaf4f9470151e1e750e59e365b8
+          mkdir -p "$RUNNER_TEMP/native"
+          cd "$RUNNER_TEMP/native"
+          base=https://github.com/ANRGUSC/stateright-frontends/releases/download/v0.4.0
+          curl --fail --location --retry 3 "$base/SHA256SUMS" -o SHA256SUMS
+          curl --fail --location --retry 3 "$base/stateright-linux-x86_64.zip" -o stateright-linux-x86_64.zip
+          grep '  stateright-linux-x86_64.zip$' SHA256SUMS | sha256sum -c
+          echo "9922ec96442a61dac52e45cd7215f4608f097bca3667ec367fcb328ea1fe389b  stateright-linux-x86_64.zip" | sha256sum -c
+          unzip -q stateright-linux-x86_64.zip
+          echo "$RUNNER_TEMP/native" >> "$GITHUB_PATH"
+      - name: Test the repository and build a wheel
+        run: |
+          export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
+          python -m unittest discover -s tests -v
+          python -m unittest evaluation.real.test_oracle evaluation.real.test_score -v
+          python -m evaluation.real.timing audit evaluation/real/results/timing.json
+          python -m evaluation.real.confirm evaluation/real/results/confirmation.json
+          python -m evaluation.real.confirm evaluation/real/results/replication.json
+          python -m unittest evaluation.growth.test_capture evaluation.growth.test_judge -v
+          python -m evaluation.growth.measure evaluation/growth/initial.json
+          python -m evaluation.growth.measure evaluation/growth/results.json
+          python -m evaluation.container_report "$RUNNER_TEMP/container-report.html"
+          python -m evaluation.real.sweep > "$RUNNER_TEMP/container-sweep.json"
+          python -m unittest evaluation.apis.test_capture evaluation.apis.test_verify -v
+          python -m evaluation.apis.verify "$RUNNER_TEMP/api-study"
+          diff -u evaluation/apis/results.json "$RUNNER_TEMP/api-study/results.json"
+          python -m evaluation.extended_benchmark -o "$RUNNER_TEMP/extended.json"
+          python -m evaluation.conformance
+          python -m evaluation.v2 run --native > "$RUNNER_TEMP/frozen-suite.json"
+          python -m examples.lru_cache.rehearse "$RUNNER_TEMP/qualification" --backend dual
+          python -m scout doctor "$RUNNER_TEMP/qualification/resumed.db" --require-native
+          python -m evaluation.coverage_study --native > "$RUNNER_TEMP/occurrence-study.json"
+          python -m examples.lru_cache.build "$RUNNER_TEMP/cache"
+          python -m scout campaign "$RUNNER_TEMP/cache/campaign.json" --model lru --model fifo --coverage --cross-check -o "$RUNNER_TEMP/cache/ledger.json"
+          python -m examples.lru_cache.replay "$RUNNER_TEMP/cache/ledger.json"
+          python -m pip install build
+          python -m build --outdir "$RUNNER_TEMP/wheels"
+          mkdir "$RUNNER_TEMP/sdist"
+          tar -xzf "$RUNNER_TEMP/wheels/"*.tar.gz -C "$RUNNER_TEMP/sdist" --strip-components=1
+          (cd "$RUNNER_TEMP/sdist" && python -m unittest discover -s tests -v)
+      - name: Verify the installed CLI outside the checkout
+        shell: bash
+        run: |
+          export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
+          python -m venv "$RUNNER_TEMP/scout-env"
+          "$RUNNER_TEMP/scout-env/bin/pip" install --no-index "$RUNNER_TEMP/wheels/"*.whl
+          cd "$RUNNER_TEMP"
+          for backend in "" "--dual"; do
+            "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_project.py" \
+              "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json" $backend
+          done
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/installed_campaign.py" \
+            "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/evaluation/requirements/compare.py"
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/examples/asyncio-queue/reproduce.py" "$RUNNER_TEMP/scout-env/bin/property-scout" >/dev/null
+          "$RUNNER_TEMP/scout-env/bin/python" "$GITHUB_WORKSPACE/tests/evidence_campaign.py" \
+            "$RUNNER_TEMP/scout-env/bin/property-scout" "$GITHUB_WORKSPACE/examples/requirements/campaign.json"
+      - name: Replay both archived blind-pilot solvers
+        shell: bash
+        run: |
+          ln -s "$RUNNER_TEMP/frontends" "$RUNNER_TEMP/stateright-frontends"
+          ln -s "$RUNNER_TEMP/scout-env" "$RUNNER_TEMP/installed"
+          source="$GITHUB_WORKSPACE/evaluation/blind-scheduler"
+          python -B "$source/oracle.py" > "$RUNNER_TEMP/independent-oracle.json"
+          python -B "$source/direct.py" --reference "$RUNNER_TEMP" \
+            --output "$RUNNER_TEMP/arm-a.json"
+          python -B "$source/campaign.py" --reference "$RUNNER_TEMP" \
+            --output-directory "$RUNNER_TEMP/arm-b"
+          python -B "$source/adjudicate.py" "$RUNNER_TEMP/arm-a.json" \
+            "$RUNNER_TEMP/arm-b/receipt.json" "$RUNNER_TEMP/independent-oracle.json" \
+            | diff -u "$source/results.json" -

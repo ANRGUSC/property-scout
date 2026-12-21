@@ -1,0 +1,109 @@
+{
+  "atoms": {
+    "empty": "state",
+    "stop": "step",
+    "stopped": "state"
+  },
+  "format": "scout/1",
+  "initial": [
+    0
+  ],
+  "mode": "Terminal",
+  "rows": [
+    {
+      "actions": [
+        {
+          "name": "submit",
+          "to": 1,
+          "truth": []
+        },
+        {
+          "name": "stop",
+          "to": 2,
+          "truth": [
+            "stop"
+          ]
+        }
+      ],
+      "truth": [
+        "empty"
+      ]
+    },
+    {
+      "actions": [
+        {
+          "name": "submit",
+          "to": 3,
+          "truth": []
+        },
+        {
+          "name": "serve",
+          "to": 0,
+          "truth": []
+        },
+        {
+          "name": "stop",
+          "to": 4,
+          "truth": [
+            "stop"
+          ]
+        }
+      ],
+      "truth": []
+    },
+    {
+      "actions": [
+        {
+          "name": "idle",
+          "to": 2,
+          "truth": []
+        }
+      ],
+      "truth": [
+        "empty",
+        "stopped"
+      ]
+    },
+    {
+      "actions": [
+        {
+          "name": "serve",
+          "to": 1,
+          "truth": []
+        },
+        {
+          "name": "stop",
+          "to": 5,
+          "truth": [
+            "stop"
+          ]
+        }
+      ],
+      "truth": []
+    },
+    {
+      "actions": [
+        {
+          "name": "serve",
+          "to": 4,
+          "truth": []
+        }
+      ],
+      "truth": [
+        "stopped"
+      ]
+    },
+    {
+      "actions": [
+        {
+          "name": "serve",
+          "to": 5,
+          "truth": []
+        }
+      ],
+      "truth": [
+        "stopped"
+      ]
+    }
+  ]
+}

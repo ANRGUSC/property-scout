@@ -1,0 +1,34 @@
+{
+  "arms": {
+    "A": {
+      "correct": 60,
+      "inconclusive": 0,
+      "incorrect": 0,
+      "missing": 0
+    },
+    "B": {
+      "correct": 60,
+      "inconclusive": 0,
+      "incorrect": 0,
+      "missing": 0
+    },
+    "C": {
+      "correct": 60,
+      "inconclusive": 0,
+      "incorrect": 0,
+      "missing": 0
+    },
+    "D": {
+      "correct": 60,
+      "inconclusive": 0,
+      "incorrect": 0,
+      "missing": 0
+    }
+  },
+  "decisions_per_arm": 60,
+  "freeze_sha256": "eeefc3ca7f66fa6599f69e3ca2180bb3760916a208976ba4c56421219d9ae28f",
+  "mismatches": [],
+  "passed": true,
+  "schema": "scout-pilot-score/1",
+  "split": "heldout"
+}

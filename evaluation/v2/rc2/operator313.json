@@ -1,0 +1,40 @@
+{
+  "status": "pass",
+  "platform": "Linux x86_64",
+  "python": "3.13.18",
+  "sqlite": "3.55.0",
+  "version": "2.0.0rc2",
+  "wheel": "property_scout-2.0.0rc2-py3-none-any.whl",
+  "wheel_sha256": "bfb130195870f70b4db1bc720180a623166354b8f8daf841b59a8cdfef68caf7",
+  "backend": "dual",
+  "native_sha256": {
+    "ltl": "28d2042e2bee127ea3a4da7631a8f1eb2d1aa52592f1439c923b7e635d259fd1",
+    "recover": "545f4dc730a3620afa21cc88f29204c225389077b8b38fc679308a18f92ad753"
+  },
+  "portable_sha256": "6d23375e4b72d27a5aa2d84e6843c1770cac0cd914a43c00136e557f64064e4c",
+  "snapshot_sha256": "4ca17e26fa9c46f1ba47b9c7e99e9fb52c919ab313ef46bba5929d53c04efefe",
+  "steps": [
+    "Offline wheel install in two fresh virtual environments outside the checkout, pip check and doctor --require-native",
+    "Run bundled queue with dual backend, pause after drain, inspect handoff and back up",
+    "Move original project aside, restore from a different directory using a second installation, compare exports and handoff byte for byte",
+    "Resume stalled without original example files, repeat resume, inspect history, doctor, latest HTML and charter"
+  ],
+  "counts": {
+    "runs_before": 1,
+    "runs_after": 2,
+    "checkpoints": 2,
+    "duplicate_runs": 0,
+    "gated_inconclusive": 4,
+    "raw_verified": 3,
+    "raw_violated": 1,
+    "current": 4,
+    "missing": 2,
+    "needs_review": 6
+  },
+  "findings": [
+    "Incorrect snapshot digest returned 2 and created no output. Correct restore preserved the snapshot bytes and the first run export.",
+    "Both resumes produced identical output. The review gate returned 1 as expected.",
+    "HTML for run 2 shows the stalled drains-after-stop violation. Both API replay targets lack evidence.",
+    "Same Linux host and checker builds throughout. No cross-platform transfer tested."
+  ]
+}

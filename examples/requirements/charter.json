@@ -1,0 +1,73 @@
+{
+  "schema": "scout-charter/1",
+  "component": "bounded queue example",
+  "reference": "README.md#queue-contract",
+  "targets": [
+    {
+      "machine": "queue",
+      "representation": "explicit graph",
+      "configuration": "drain",
+      "model": "drain",
+      "requirement": "drains-after-stop",
+      "requirement_sha256": "3604c9c6b228bbed885ac639a77c2e2fd9876177338496ea6bec855a867f37fa",
+      "in_scope": true
+    },
+    {
+      "machine": "queue",
+      "representation": "explicit graph",
+      "configuration": "drain",
+      "model": "drain",
+      "requirement": "never-reopens",
+      "requirement_sha256": "2ef46983109377d4f3ce2576369f57da94d49ac7c0470e852c0517f8da11a119",
+      "in_scope": true
+    },
+    {
+      "machine": "queue",
+      "representation": "explicit graph",
+      "configuration": "stalled",
+      "model": "stalled",
+      "requirement": "drains-after-stop",
+      "requirement_sha256": "3604c9c6b228bbed885ac639a77c2e2fd9876177338496ea6bec855a867f37fa",
+      "in_scope": true,
+      "expected": "Violated",
+      "reason": "Intentional control with a worker that stalls after stop."
+    },
+    {
+      "machine": "queue",
+      "representation": "explicit graph",
+      "configuration": "stalled",
+      "model": "stalled",
+      "requirement": "never-reopens",
+      "requirement_sha256": "2ef46983109377d4f3ce2576369f57da94d49ac7c0470e852c0517f8da11a119",
+      "in_scope": true
+    },
+    {
+      "machine": "queue",
+      "representation": "API replay",
+      "configuration": "drain",
+      "model": null,
+      "requirement": "drains-after-stop",
+      "requirement_sha256": "3604c9c6b228bbed885ac639a77c2e2fd9876177338496ea6bec855a867f37fa",
+      "in_scope": true
+    },
+    {
+      "machine": "queue",
+      "representation": "API replay",
+      "configuration": "drain",
+      "model": null,
+      "requirement": "never-reopens",
+      "requirement_sha256": "2ef46983109377d4f3ce2576369f57da94d49ac7c0470e852c0517f8da11a119",
+      "in_scope": true
+    },
+    {
+      "machine": "queue",
+      "representation": "explicit graph",
+      "configuration": "multiworker",
+      "model": null,
+      "requirement": "drains-after-stop",
+      "requirement_sha256": "3604c9c6b228bbed885ac639a77c2e2fd9876177338496ea6bec855a867f37fa",
+      "in_scope": false,
+      "reason": "This contract permits one worker. A multi-worker contract needs separate review."
+    }
+  ]
+}

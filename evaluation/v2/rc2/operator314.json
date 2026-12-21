@@ -1,0 +1,64 @@
+{
+  "status": "pass",
+  "platform": "Linux x86_64",
+  "python": "3.14.11",
+  "sqlite": "3.55.0",
+  "version": "2.0.0rc2",
+  "wheel_sha256": "bfb130195870f70b4db1bc720180a623166354b8f8daf841b59a8cdfef68caf7",
+  "rc1_wheel_sha256": "9d778770abbdc2c4a1efcf11739113666d2875e9d4cd582bac40a92408643428",
+  "backend": "portable",
+  "native_tested": false,
+  "steps": [
+    "Install both wheels offline in separate fresh virtual environments and run pip check.",
+    "Run RC2 doctor.",
+    "Pause RC1 night after stalled, leaving drain pending.",
+    "Back up and restore to a new filename with RC2 using receipt SHA-256. Compare history, run 1 export and handoff.",
+    "Attempt RC2 resume on restored copy. Check unchanged history and handoff.",
+    "Finish night using RC1. Select stalled and drain explicitly for RC2 batch second. Recheck doctor, history and run 1 export.",
+    "Check the bundled RC2 example, charter and HTML report on a separate fresh project."
+  ],
+  "rc1_checker": "229855e81e9c51c1bd92cd222b5c68d744c1ba6dbce11c2016e81281d6bc0de4",
+  "rc2_checker": "6d23375e4b72d27a5aa2d84e6843c1770cac0cd914a43c00136e557f64064e4c",
+  "mixed_resume": {
+    "exit": 2,
+    "stderr": "resume: checker changed, restore it or freeze a new plan",
+    "history_and_handoff_unchanged": true
+  },
+  "restored": {
+    "schema_version": 1,
+    "versions": 1,
+    "evidence": 2,
+    "runs": 1,
+    "scout_batches": 1,
+    "scout_checkpoints": 1
+  },
+  "final": {
+    "schema_version": 1,
+    "versions": 1,
+    "evidence": 2,
+    "runs": 4,
+    "scout_batches": 2,
+    "scout_checkpoints": 4
+  },
+  "run_ids": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "clean_example_coverage": {
+    "total": 6,
+    "current": 4,
+    "missing": 2,
+    "stale": 0,
+    "unexercised": 0,
+    "raw_verified": 3,
+    "raw_violated": 1,
+    "raw_inconclusive": 0,
+    "verified": 0,
+    "controls_confirmed": 0,
+    "satisfied": 0,
+    "needs_review": 6
+  },
+  "findings": "History and run 1 export preserved. RC1 resumed only the remaining model. Both batches finished. The bundled example matched the guide."
+}

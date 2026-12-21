@@ -57,12 +57,16 @@ class Branching(unittest.TestCase):
             d = Path(tmp)
             (d/"g.json").write_text(json.dumps(g))
             (d/"m.json").write_text(json.dumps(mapping))
-            cmd = [sys.executable, "-m", "scout", "history", str(d/"g.json"),
+            cmd = [sys.executable, "-m", "scout", "check-history", str(d/"g.json"),
                    "--mapping", str(d/"m.json"), "-o", str(d/"out.jsonl")]
             subprocess.run(cmd, check=True)
             report = json.loads((d/"out.jsonl").read_text())
             self.assertEqual(report["report"]["verdict"], "Verified")
-            proc = subprocess.run(cmd + ["--max-depth", "1"])
+            # Reusing an evidence path must fail without replacing the prior result.
+            self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 2)
+            self.assertEqual(json.loads((d/"out.jsonl").read_text()), report)
+            proc = subprocess.run(cmd[:-1] + [str(d/"cut.jsonl"), "--max-depth", "1"])
+            self.assertEqual(json.loads((d/"cut.jsonl.summary.json").read_text())["depth_cut"], 1)
             self.assertEqual(proc.returncode, 2)
 
     def test_schema_and_budget(self):
@@ -74,3 +78,30 @@ class Branching(unittest.TestCase):
             recheck(dict(g, mode="Tlc"), r)
         with self.assertRaises(ValueError):
             run(g, [("done", (("done", False),))], kind="recover")
+
+    def test_reject_drift_in_frozen_cards(self):
+        g = sample()
+        baseline = discover(g)
+        for field, value in (("kind", "other"), ("ast", "start"), ("exercised", "yes")):
+            altered = json.loads(json.dumps(baseline))
+            altered["cards"][0][field] = value
+            with self.assertRaises(ValueError):
+                recheck(g, altered)
+        baseline["cards"].append(baseline["cards"][0])
+        with self.assertRaises(ValueError):
+            recheck(g, baseline)
+
+    def test_branch_cli_and_regression(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            cli = [sys.executable, "-m", "scout"]
+            source, baseline, changed, diff = [d / name for name in
+                                              ("g.json", "before.json", "h.json", "diff.json")]
+            source.write_text(json.dumps(sample()))
+            changed.write_text(json.dumps(sample(True)))
+            subprocess.run([*cli, "branch", source, "-o", baseline], check=True)
+            subprocess.run([*cli, "branch-diff", changed, baseline, "-o", diff], check=True)
+            self.assertTrue(json.loads(diff.read_text())["regressions"])
+            proc = subprocess.run([*cli, "branch", source, "-o", source], capture_output=True)
+            self.assertEqual(proc.returncode, 2)
+            self.assertEqual(json.loads(source.read_text()), sample())

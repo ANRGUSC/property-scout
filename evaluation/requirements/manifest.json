@@ -1,0 +1,46 @@
+{
+  "component": "single-job admission and scheduling",
+  "models": [
+    {
+      "bounds": "one offered job, one worker; all encoded schedules",
+      "id": "normal",
+      "path": "normal.json",
+      "revision": "cohort/1:normal",
+      "sha256": "016e0f9200c213343420c4d4aef5044d7fddb8453dc9ff8313133319030ba5a9"
+    },
+    {
+      "bounds": "one offered job, one worker; all encoded schedules",
+      "id": "defer",
+      "path": "defer.json",
+      "revision": "cohort/1:defer",
+      "sha256": "7a962459ee3394dbe103e6853e9795f44d1d3f288c69f363702868854e6f590b"
+    },
+    {
+      "bounds": "one offered job, one worker; all encoded schedules",
+      "id": "no-admission",
+      "path": "no-admission.json",
+      "revision": "cohort/1:no-admission",
+      "sha256": "53aa0480e7b87612a2f11be73b36f204b2b12bd8150ea42482ec83c0e1ba1b8d"
+    }
+  ],
+  "requirements": [
+    {
+      "formula": [
+        "always",
+        [
+          "implies",
+          "admit",
+          [
+            "eventually",
+            "finished"
+          ]
+        ]
+      ],
+      "id": "completion",
+      "reference": "PROTOCOL.md#admission-contract",
+      "statement": "Once admitted, the job eventually finishes.",
+      "trigger": "admit"
+    }
+  ],
+  "schema": "scout-campaign/1"
+}

@@ -1,0 +1,23 @@
+{
+  "atoms": {
+    "admit": "step",
+    "finished": "state"
+  },
+  "format": "scout/1",
+  "initial": [
+    0
+  ],
+  "mode": "Terminal",
+  "rows": [
+    {
+      "actions": [
+        {
+          "name": "idle",
+          "to": 0,
+          "truth": []
+        }
+      ],
+      "truth": []
+    }
+  ]
+}

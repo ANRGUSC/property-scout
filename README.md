@@ -1,12 +1,113 @@
 # Property Scout
 
+Check a stated requirement against a finite model, replay the counterexample and
+decide what to check next. The **v2 campaign workflow** keeps a local history
+of model revisions, requirements and evidence. **2.1.0** supports
+bounded verification of explicitly approved finite models. See the
+[release evidence and limits](docs/release.md).
+
+The [container benchmark](evaluation/real/README.md) compares 900 claims
+across Python, C++ and Rust. It includes the previous campaign runner and a
+separate control that explicitly checkpoints each model. In the median of three paired
+interruption trials the batch retained 44.4% more independently validated
+decisions at equal CPU including review, with 92.9% fewer duplicate passes
+than the previous nine-model transactions. Pre-existing per-model
+checkpoints tied the batch on pass count. The [expanding-scope study](evaluation/growth/README.md)
+shows when stable single-model manifests are faster. The [API study](evaluation/apis/README.md)
+replays violations against SQLite, byte streams and bounded semaphores.
+
+## New in 2.1
+
+Ask whether recovery is still possible from every reachable state, even
+if some executions never recover. Compare a frozen set of branching
+hypotheses across revisions, or check explicitly mapped client histories.
+These [native extensions](docs/extended.md) require Frontends v0.4.0.
+The portable campaign and its evidence review remain separate.
+The command `history` still lists runs. Use `check-history` for client events.
+
+## Start with the installed wheel
+
+[Install from source or an offline wheel](docs/maintenance.md) with Python 3.11+.
+The queue example ships with Scout. Run these commands in a fresh directory.
+
+```sh
+property-scout example queue
+property-scout init queue.db queue/campaign.json --model drain --model stalled
+property-scout batch queue.db --name first --model drain --model stalled --max-models 1
+property-scout handoff queue.db --name first
+property-scout resume queue.db --name first
+property-scout charter queue.db queue/charter.json
+property-scout report queue.db -o stalled.html
+```
+
+The second process picks up the stalled worker. The two model runs produce
+three raw successes and one counterexample. The charter also identifies two
+missing API checks. All six targets still need review. Batch completion means
+the work was recorded. The HTML report shows only the latest model run.
+
+## Reproduce a policy difference
+
+From a checkout, run the following standard-library experiment and open
+**cache-run/index.html**.
+
+```sh
+python -m examples.lru_cache.rehearse cache-run
+```
+
+After reads **A → B → A → C**, the two-slot LRU cache evicts B.
+The FIFO control evicts A. The rehearsal starts with a missing configuration,
+adds it, stops halfway, restores a backup, resumes, checks 2,730 histories,
+and replays both counterexamples on fresh Python objects. The portable run
+leaves second-checker agreement open. With the [native engines](docs/projects.md)
+configured, use a new directory and add `--backend dual`.
+[Independent review](docs/qualification.md) is required in either case.
+
+## Try a campaign directly from the checkout
+
+From a fresh checkout, run the following commands. They need only Python and its
+standard library. Use a new database filename.
+
+```sh
+python -m scout init queue.db examples/requirements/campaign.json --model drain --model stalled
+python -m scout run queue.db --budget 2
+python -m scout report queue.db -o review.html
+python -m scout coverage queue.db
+```
+
+Open **review.html**. Three bounded checks pass and one fails. Follow the stop
+action in the stalled worker to see why its queue never empties. The overall
+assessment stays inconclusive until independent checking and human review are
+complete. The raw failure remains available.
+
+| Goal | Start here |
+|---|---|
+| Pause, restart or transfer a campaign | [Batch guide](docs/batch.md) · [Backup and recovery](docs/maintenance.md) |
+| Define intended coverage and review matched controls | [Charter](docs/charter.md) · [Qualification](docs/qualification.md) |
+| Validate state keys and actual behavior | [History receipts](docs/fidelity.md) · [Assurance](docs/assurance.md) · [Compiled Rust example](examples/rust_campaign/FIDELITY.md) |
+| Inventory the models and see which claims use each observable | [Discovery and candidate questions](docs/inventory.md) |
+| Persist runs, choose the next experiments and compare revisions | [Campaign guide](docs/projects.md) · [Planner](docs/planner.md) |
+| Import a generated Go or Rust scenario | [Artifact bridge](docs/bridge.md) · [Rust scheduler](examples/rust_campaign/README.md) |
+| Model a mutable API and replay a failure on actual objects | [OrderedDict cache experiment](examples/lru_cache/README.md) |
+| Check a single manifest with one or two engines | [Standalone checks](docs/campaign.md) · [Portable checker](docs/portable.md) |
+| Understand a verdict and what still needs review | [Eight gates](docs/gates.md) · [Witness replay](docs/witness.md) · [Offline audit](docs/audit.md) |
+| Examine the experiments | [Checker agreement](evaluation/conformance.md) · [Coverage study](evaluation/coverage-study.md) |
+| Guide a coding agent | [Campaign workflow for agents](skills/property-scout/SKILL.md) |
+
+The native and portable checkers agreed on 79,060 paired finite-model queries.
+That result concerns the tested inputs. In a separate diagnostic study, six
+of eight planted formula problems were flagged even though all eight triggers
+were reachable. The [earlier blinded pilot](evaluation/blind-scheduler/) found
+no detection advantage over the direct workflow.
+
+## Source-based discovery
+
 Run a bounded verification experiment from a source checkout. Property Scout detects supported transition APIs, generates a compiled driver, chooses observable events and facts, tests temporal properties through [Stateright Frontends](https://github.com/ANRGUSC/stateright-frontends) and [Stateright-TL](https://github.com/ANRGUSC/stateright-tl), and produces an offline debugger. It can also turn a subset of the results into machine-checked Lean theorems.
 
 **Evidence.** The [agent comparison](evaluation/README.md) used six independent agents and three real repositories. At ten checks per system, agents using Frontends alone and Scout-assisted agents each caught 18/18 planted changes. The unattended shortlist caught 8/18. [Explore each change](evaluation/Agent-Study.html) in a local browser. [Inspect the 33 generated SDDE proofs](evaluation/lean/Scout.lean). The earlier manual pilot is archived below.
 
-## Quick start
+### Native setup
 
-Use a trusted checkout on Linux with Python 3.11+, Git, Rust 1.90 with Cargo and, for the Go experiment, Go 1.24.6. The CLI has no Python runtime dependencies. Build the engine once. The pinned frontend engine depends on Stateright-TL revision `4542ae35e7bb785c661d6b23a88b645dae63da11`.
+Use a trusted checkout on Linux with Python 3.11+, Git, Rust 1.90 with Cargo and, for the Go experiment, Go 1.24.6. The CLI has no Python runtime dependencies. Build the engine once. The pinned frontend engine depends on Stateright-TL revision `15a1d9b36decf867338e4113f81462b2a5670391`.
 
 ```bash
 python3 -m venv .venv
@@ -14,9 +115,9 @@ source .venv/bin/activate
 python3 -m pip install .
 git clone https://github.com/ANRGUSC/stateright-frontends ../stateright-frontends
 export SR_HOME="$(cd ../stateright-frontends && pwd)"
-git -C "$SR_HOME" checkout 1e12dfcf3b85180473ea8a54c7165e9869d92887
-cargo build --release --locked --manifest-path "$SR_HOME/engine/Cargo.toml"
-export PATH="$SR_HOME/engine/target/release:$PATH"
+git -C "$SR_HOME" checkout 0f71a036a204efaf4f9470151e1e750e59e365b8
+make -C "$SR_HOME" engines
+export PATH="$SR_HOME/engine/target/release:$SR_HOME/engine-upstream/target/release:$PATH"
 
 git clone --branch v3.6.0 --depth 1 https://github.com/etcd-io/raft ../raft
 property-scout analyze ../raft --plan -o plan
@@ -176,3 +277,12 @@ Rendering the optional research note with `python3 research_note.py` needs Repor
 - [Raft narrow observations](results/thin-comparison.json) include the 494 matched pairs. [Enriched comparison](results/raft-comparison.json) contains the first mismatch. `results/records` includes the three original Go recordings. They include author's queries for independent validation, which are withheld from candidate generation except for the explicitly selected raw observations.
 - A failure count on synthetic mutations measures discrimination. It does not estimate the probability of finding a real defect. No source repository was changed by the delivered companion.
 
+## License
+
+Property Scout is distributed under the [BSD 3-Clause License](LICENSE). Third-party materials in the evaluation files retain their original licenses.
+
+## Contributing
+
+We welcome contributions, including AI-assisted work. See [CONTRIBUTING.md](CONTRIBUTING.md) for project-specific starting points and review guidelines.
+
+For a reviewed component and explicit requirements, see the [requirements-first campaign workflow](docs/campaign.md).

@@ -1,0 +1,96 @@
+name: Distribution and compatibility
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  installed:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build wheel from source distribution
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Get pre-upgrade CLI for real schema-1 migration checks
+        uses: actions/checkout@v4
+        with:
+          ref: 2ac67c9e5fae06c3ebf16d131f1372cbd843532d
+          path: prior
+      - uses: actions/checkout@v4
+        with:
+          ref: 902f1c6f3e26fb318b80486f1ec88d8bc5ad1da2
+          path: stable
+      - name: Install wheel offline and test outside the checkout
+        shell: python
+        run: |
+          import contextlib, json, os, pathlib, subprocess, tempfile
+          root = pathlib.Path.cwd()
+          manifest = root / 'examples' / 'requirements' / 'campaign.json'
+          wheel, = root.glob('dist/*.whl')
+          with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
+              subprocess.check_call(['python', '-m', 'venv', 'env'])
+              scripts = pathlib.Path(tmp) / 'env' / ('Scripts' if os.name == 'nt' else 'bin')
+              python = scripts / ('python.exe' if os.name == 'nt' else 'python')
+              scout = scripts / ('property-scout.exe' if os.name == 'nt' else 'property-scout')
+              subprocess.check_call([python, '-m', 'pip', 'install', '--no-index', wheel])
+              subprocess.check_call([python, '-m', 'pip', 'check'])
+              subprocess.check_call([python, root / 'tests' / 'installed_project.py', scout, manifest])
+              subprocess.check_call([python, '-m', 'unittest', 'discover', '-s', root / 'tests',
+                                     '-p', 'test_maintenance.py', '-v'])
+
+              def invoke(*args, prior=False):
+                  command = [python, '-m', 'scout'] if prior else [scout]
+                  return json.loads(subprocess.check_output(
+                      [*command, *args], cwd=root / 'prior' if prior else tmp, timeout=90))
+
+              # Continue a real 2.0.0 portable checkpoint with the installed 2.1 CLI.
+              active = pathlib.Path(tmp) / 'active.db'
+              def stable(*args):
+                  return subprocess.check_output([python, '-m', 'scout', *args], cwd=root / 'stable')
+              stable('init', active, manifest, '--model', 'drain', '--model', 'stalled')
+              stable('batch', active, '--name', 'upgrade', '--budget', '2', '--max-models', '1')
+              before = json.loads(stable('history', active))
+              assert invoke('history', active) == before
+              invoke('resume', active, '--name', 'upgrade')
+              assert invoke('doctor', active)['database']['runs'] == 2
+              project = pathlib.Path(tmp) / 'prior.db'
+              models = ['--model', 'drain', '--model', 'stalled']
+              invoke('example', 'queue')
+              invoke('init', 'demo.db', 'queue/campaign.json', *models)
+              invoke('batch', 'demo.db', '--name', 'example', '--budget', '2')
+              evidence = invoke('charter', 'demo.db', 'queue/charter.json')['coverage']
+              assert evidence['current'] == 4 and evidence['raw_violated'] == 1
+              assert evidence['missing'] == 2 and evidence['needs_review'] == 6
+
+              invoke('init', project, root / 'prior' / 'examples' / 'requirements' / 'campaign.json',
+                     *models, prior=True)
+              invoke('run', project, *models, prior=True)
+              original = invoke('export', project, prior=True)
+              assert invoke('doctor', project)['database']['runs'] == 1
+              checksum = invoke('backup', project, 'prior.snapshot')['sha256']
+              invoke('restore', 'prior.snapshot', 'current.db', '--sha256', checksum)
+              assert invoke('export', 'current.db') == original
+              invoke('batch', 'current.db', '--name', 'canary', *models, '--max-models', '1')
+              checksum = invoke('backup', 'current.db', 'partial.snapshot')['sha256']
+              invoke('restore', 'partial.snapshot', 'resumed.db', '--sha256', checksum)
+              invoke('resume', 'resumed.db', '--name', 'canary')
+              report = invoke('doctor', 'resumed.db')['database']
+              assert report['runs'] == 3 and report['scout_checkpoints'] == 2
+              assert invoke('export', 'resumed.db', '--run-id', '1') == original
+              assert invoke('export', project, prior=True) == original

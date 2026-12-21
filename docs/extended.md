@@ -3,6 +3,39 @@
 This integration builds on Stateright-TL and Stateright Frontends PR #1 in each repository.
 Use the merged frontend revision in the README, which pins the matching TL engine.
 The existing temporal miner remains unchanged by default.
+## Try a recovery regression
+
+After the [native setup](../README.md#native-setup), run this in a fresh
+directory with the installed wheel. A worker may finish or wait. In the
+first graph it can retry after waiting. In the second it gets stuck.
+
+```sh
+python - <<'PY'
+from pathlib import Path
+import json
+from scout.adapters import graph
+for name, retry in [("before", True), ("after", False)]:
+    edges = [[("finish", 1), ("wait", 2)], [], [("retry", 0)] if retry else []]
+    g = graph([0], lambda i: edges[i], {"done": lambda i: i == 1}, {})
+    Path(name + ".json").write_text(json.dumps(g))
+PY
+property-scout branch before.json -o baseline.json
+property-scout branch-diff after.json baseline.json -o diff.json
+python - <<'PY'
+import json
+from pathlib import Path
+diff = json.loads(Path("diff.json").read_text())
+assert len(diff["regressions"]) == 1
+assert diff["cards"][0]["result"]["trap_states"] == 1
+print("Recovery lost after wait")
+PY
+```
+
+In both graphs an execution can avoid finishing forever. The regression
+is the loss of the option to finish. The extended commands require fresh
+output paths. Use trusted baseline files and inspect the regression list
+even when the command completes successfully.
+
 
 ## Branching-time hypotheses
 
@@ -63,7 +96,7 @@ For a graph with action labels `call` and `return`, a register mapping is:
 }
 ```
 
-`property-scout history graph.json --mapping mapping.json --max-depth 64 --max-paths 1000 -o histories.jsonl`
+`property-scout check-history graph.json --mapping mapping.json --max-depth 64 --max-paths 1000 -o histories.jsonl`
 checks bounded paths using the frontend exporter and Rust history checker
 (`SCOUT_HISTORY` can specify the executable). Every action must be explicitly
 mapped or assigned null. Session and transaction modes use the frontend's
@@ -87,7 +120,7 @@ replicas with different observable roles or future transitions.
 
 ## Validation
 
-Local integration ran the full Property Scout unittest suite, bounded
+The original PR experiment ran the full Property Scout unittest suite, bounded
 register-history checks (including incomplete coverage), independent reverse
 reachability and CTL* tests, quotient acceptance/rejection, and the two rich
 source-bound exporters twice. The reference Go and Rust exports contained

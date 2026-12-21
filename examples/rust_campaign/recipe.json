@@ -1,0 +1,54 @@
+{
+  "schema": "scout-stage/1",
+  "component": "Two-class serial scheduler",
+  "models": [
+    {
+      "id": "urgent",
+      "scenario": "generated/off",
+      "revision": "scheduler/1",
+      "bounds": "one waiting slot per class, serial calls, no idle",
+      "machine": "scheduler",
+      "representation": "rust",
+      "configuration": "urgent-first"
+    },
+    {
+      "id": "regular",
+      "scenario": "generated/on",
+      "revision": "scheduler/1",
+      "bounds": "one waiting slot per class, serial calls, no idle",
+      "machine": "scheduler",
+      "representation": "rust",
+      "configuration": "regular-first"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "record",
+      "statement": "An accepted urgent submission fills its waiting slot.",
+      "reference": "README.md#contract",
+      "trigger": "do SubmitUrgent",
+      "formula": ["always", ["implies", "do SubmitUrgent", ["next", "urgent=true"]]]
+    },
+    {
+      "id": "priority",
+      "statement": "Dispatch serves a waiting urgent job before any regular job.",
+      "reference": "README.md#contract",
+      "trigger": "do Dispatch",
+      "formula": ["always", ["implies", ["and", "do Dispatch", "urgent=true"], ["next", "served_urgent=true"]]]
+    },
+    {
+      "id": "progress",
+      "statement": "Every accepted urgent submission eventually receives service.",
+      "reference": "README.md#contract",
+      "trigger": "do SubmitUrgent",
+      "formula": ["always", ["implies", "do SubmitUrgent", ["next", ["eventually", "served_urgent=true"]]]]
+    },
+    {
+      "id": "possible",
+      "statement": "From every reachable state some schedule can serve an urgent job.",
+      "reference": "README.md#contract",
+      "kind": "recover",
+      "formula": "served_urgent=true"
+    }
+  ]
+}

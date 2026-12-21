@@ -10,6 +10,7 @@ from .contrast import rank, immutable
 from .compare import compare
 from .relations import infer, verify
 from .patterns import Query, render
+from .campaign import compare_ledgers, execute as execute_campaign, without_duplicates
 
 
 def read(path):
@@ -89,9 +90,91 @@ def emit_python(r, ids):
     return "\n".join(out + ["    ]", ""])
 
 
+def run_campaign_command(a, parser):
+    from .campaign_report import render
+
+    def ledger(path):
+        raw = path.read_bytes()
+        if path.suffix == ".gz":
+            raw = gzip.decompress(raw)
+        return json.loads(raw, object_pairs_hook=without_duplicates)
+
+    inputs = [getattr(a, field) for field in ("manifest", "ledger", "baseline", "candidate")
+              if hasattr(a, field)]
+    outputs = [p.resolve() for p in (a.output, getattr(a, "html", None)) if p]
+    if len(set(outputs)) != len(outputs) or set(outputs).intersection(p.resolve() for p in inputs):
+        raise ValueError("choose separate input and output paths")
+
+    def html(path, data):
+        page = render(data)
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text(page, encoding="utf-8")
+
+    if a.task == "campaign-report":
+        return html(a.output, ledger(a.ledger))
+    if a.task == "campaign-audit":
+        from .audit import audit
+        from .campaign import guard_outputs
+
+        if outputs:
+            guard_outputs(a.manifest, outputs)
+        summary = audit(a.manifest, ledger(a.ledger), a.model)
+        if a.output:
+            write(a.output, summary)
+        else:
+            print(json.dumps(summary, indent=2))
+        return
+    if a.task == "campaign-diff":
+        result = compare_ledgers(ledger(a.baseline), ledger(a.candidate))
+    else:
+        result = execute_campaign(a.manifest, a.model, seconds=a.seconds,
+                                  product_limit=a.product_limit, backend=a.backend,
+                                  cross_check=a.cross_check, coverage=a.coverage, outputs=outputs)
+        if a.html:
+            html(a.html, result)
+    write(a.output, result)
+    if a.fail_on_review and result["review_queue"]:
+        parser.exit(1, f"{a.task}: review required, see JSON report\n")
+
+
 def main():
-    ap = argparse.ArgumentParser(prog="python -m scout")
+    ap = argparse.ArgumentParser(prog="property-scout")
     sub = ap.add_subparsers(dest="task", required=True)
+    from . import assurance, batch, charter, fidelity, maintenance, project_cli, qualification
+    extensions = (project_cli, batch, assurance, charter, fidelity, maintenance, qualification)
+    handlers = {}
+    for extension in extensions:
+        extension.register(sub)
+        for name in extension.COMMANDS:
+            handlers[name] = extension.dispatch
+    campaign = sub.add_parser("campaign", help="Check explicit requirements on approved local models")
+    campaign.add_argument("manifest", type=Path)
+    campaign.add_argument("--model", action="append", required=True)
+    campaign.add_argument("-o", "--output", type=Path, required=True)
+    campaign.add_argument("--backend", choices=("native", "portable"), default="native",
+                          help="use portable for a Python-only check of scout/1 graphs")
+    campaign.add_argument("--cross-check", action="store_true",
+                          help="also check native primary verdicts using the portable checker")
+    campaign.add_argument("--coverage", action="store_true",
+                          help="test every atomic occurrence of verified LTL requirements")
+    campaign.add_argument("--html", type=Path, help="also write a standalone offline review")
+    campaign.add_argument("--seconds", type=int, default=90)
+    campaign.add_argument("--product-limit", type=int, default=100000)
+    campaign.add_argument("--fail-on-review", action="store_true",
+                          help="write report and exit 1 if any result needs review")
+    ledger_diff = sub.add_parser("campaign-diff", help="Compare two reviewed campaign results")
+    ledger_diff.add_argument("baseline", type=Path)
+    ledger_diff.add_argument("candidate", type=Path)
+    ledger_diff.add_argument("-o", "--output", type=Path, required=True)
+    ledger_diff.add_argument("--fail-on-review", action="store_true")
+    report = sub.add_parser("campaign-report", help="Render an offline review from saved results")
+    report.add_argument("ledger", type=Path)
+    report.add_argument("-o", "--output", type=Path, required=True)
+    audit = sub.add_parser("campaign-audit", help="Replay saved witnesses against approved models")
+    audit.add_argument("manifest", type=Path)
+    audit.add_argument("ledger", type=Path)
+    audit.add_argument("--model", action="append", required=True)
+    audit.add_argument("-o", "--output", type=Path)
     lift = sub.add_parser(
         "lean",
         help="Prove discovered local relations against the pinned SDDE extraction",
@@ -146,7 +229,7 @@ def main():
             p.add_argument("--top", type=int, default=10)
         p.add_argument("-o", "--output", type=Path, required=True)
     run.add_argument("--branching", action="store_true", help="Also discover branching-time hypotheses")
-    for cmd in ("branch", "branch-diff", "history", "fault-graph", "quotient"):
+    for cmd in ("branch", "branch-diff", "check-history", "fault-graph", "quotient"):
         p = sub.add_parser(cmd)
         p.add_argument("input", type=Path)
         p.add_argument("-o", "--output", type=Path, required=True)
@@ -155,7 +238,7 @@ def main():
         if cmd == "branch":
             p.add_argument("--profile", type=Path)
             p.add_argument("--budget", type=int, default=30)
-        if cmd == "history":
+        if cmd == "check-history":
             p.add_argument("--mapping", type=Path, required=True)
             p.add_argument("--max-depth", type=int, default=64)
             p.add_argument("--max-paths", type=int, default=1000)
@@ -164,11 +247,29 @@ def main():
         elif cmd != "fault-graph":
             p.add_argument("--product-limit", type=int, default=100000)
     a = ap.parse_args()
-    if a.task in ("branch", "branch-diff", "history", "fault-graph", "quotient"):
+    if a.task in handlers:
+        return handlers[a.task](a, ap)
+    if a.task in ("campaign", "campaign-diff", "campaign-report", "campaign-audit"):
+        try:
+            run_campaign_command(a, ap)
+        except (ValueError, KeyError, TypeError, OSError, RuntimeError, IndexError,
+                AttributeError, OverflowError, EOFError) as exc:
+            ap.exit(2, f"{a.task}: {exc}\n")
+        return
+    if a.task in ("branch", "branch-diff", "check-history", "fault-graph", "quotient"):
         from .branching import discover, recheck
         from .engine import frontend
         import os, subprocess
         try:
+            # A mistyped output must never replace an input or retained evidence.
+            outputs = [a.output]
+            suffix = {"check-history": ".summary.json", "fault-graph": ".driver.json",
+                      "quotient": ".mapping.json"}.get(a.task)
+            if suffix:
+                outputs.append(Path(str(a.output) + suffix))
+            for dest in outputs:
+                if dest.exists() or dest.is_symlink():
+                    raise ValueError(f"choose a new output path: {dest}")
             if a.task == "fault-graph":
                 from .fault_driver import generate
                 g, meta = generate(a.input, a.output)
@@ -183,13 +284,22 @@ def main():
                 write(a.output, h)
                 write(Path(str(a.output) + ".mapping.json"), dict(source=fingerprint(g), mapping=mapping))
                 return 0
-            if a.task == "history":
+            if a.task == "check-history":
                 frontend()
-                from histories import run as histories, status
+                try:
+                    from histories import run as histories, status
+                except ImportError as exc:
+                    raise RuntimeError("check-history requires Frontends v0.4.0 in SR_HOME") from exc
                 a.output.parent.mkdir(parents=True, exist_ok=True)
-                with a.output.open("w", encoding="utf-8") as out:
-                    counts = histories(g, read(a.mapping), a.max_depth, a.max_paths, out,
+                import tempfile
+                mapping = read(a.mapping)
+                with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as out:
+                    counts = histories(g, mapping, a.max_depth, a.max_paths, out,
                                        os.environ.get("SCOUT_HISTORY", "stateright-history"))
+                    out.seek(0)
+                    with a.output.open("x", encoding="utf-8") as dest:
+                        import shutil
+                        shutil.copyfileobj(out, dest)
                 write(Path(str(a.output) + ".summary.json"), counts)
                 print(counts)
                 return status(counts)
@@ -197,7 +307,7 @@ def main():
                       if a.task == "branch" else recheck(g, read(a.baseline), a.product_limit))
             write(a.output, result)
             return 3 if any(c["result"]["verdict"] == "Inconclusive" for c in result["cards"]) else 0
-        except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError) as err:
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, IndexError, subprocess.SubprocessError) as err:
             ap.error(str(err))
     if a.task == "lean":
         from .lean import lift

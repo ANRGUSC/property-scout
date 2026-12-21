@@ -1,0 +1,19 @@
+{
+  "capture": {
+    "models": 180,
+    "histories": 140580,
+    "states": 2544,
+    "actions": 12720,
+    "claims": 900,
+    "verified": 636,
+    "violated": 264
+  },
+  "verified": {
+    "validated": 900,
+    "verified": 636,
+    "violated": 264,
+    "replays": 1056,
+    "probe_replays": 3204,
+    "collapsed": 300
+  }
+}
