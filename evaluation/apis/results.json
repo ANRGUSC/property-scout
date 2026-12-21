@@ -1,0 +1,112 @@
+{
+  "families": {
+    "permits": {
+      "counts": {
+        "Verified": 9,
+        "Violated": 6,
+        "api_replays": 24,
+        "histories": 363,
+        "states": 9,
+        "transitions": 27
+      },
+      "verdicts": {
+        "permits1": {
+          "recovery": "Verified",
+          "rule1": "Verified",
+          "rule2": "Violated",
+          "rule3": "Verified",
+          "rule4": "Violated"
+        },
+        "permits2": {
+          "recovery": "Verified",
+          "rule1": "Verified",
+          "rule2": "Violated",
+          "rule3": "Verified",
+          "rule4": "Violated"
+        },
+        "permits3": {
+          "recovery": "Verified",
+          "rule1": "Verified",
+          "rule2": "Violated",
+          "rule3": "Verified",
+          "rule4": "Violated"
+        }
+      }
+    },
+    "sqlite": {
+      "counts": {
+        "Verified": 8,
+        "Violated": 7,
+        "api_replays": 28,
+        "histories": 2343,
+        "states": 22,
+        "transitions": 110
+      },
+      "verdicts": {
+        "sqlite0": {
+          "recovery": "Verified",
+          "rule1": "Verified",
+          "rule2": "Verified",
+          "rule3": "Violated",
+          "rule4": "Violated"
+        },
+        "sqlite1": {
+          "recovery": "Verified",
+          "rule1": "Verified",
+          "rule2": "Verified",
+          "rule3": "Violated",
+          "rule4": "Violated"
+        },
+        "sqlite2": {
+          "recovery": "Violated",
+          "rule1": "Verified",
+          "rule2": "Verified",
+          "rule3": "Violated",
+          "rule4": "Violated"
+        }
+      }
+    },
+    "stream": {
+      "counts": {
+        "Verified": 7,
+        "Violated": 8,
+        "api_replays": 32,
+        "histories": 1023,
+        "states": 28,
+        "transitions": 112
+      },
+      "verdicts": {
+        "stream0": {
+          "recovery": "Verified",
+          "rule1": "Verified",
+          "rule2": "Verified",
+          "rule3": "Violated",
+          "rule4": "Violated"
+        },
+        "stream1": {
+          "recovery": "Violated",
+          "rule1": "Verified",
+          "rule2": "Verified",
+          "rule3": "Violated",
+          "rule4": "Violated"
+        },
+        "stream2": {
+          "recovery": "Violated",
+          "rule1": "Verified",
+          "rule2": "Verified",
+          "rule3": "Violated",
+          "rule4": "Violated"
+        }
+      }
+    }
+  },
+  "predictions_sha256": "7118a6ce16a8637a6533754f0788e963698b7dbe41ec7084e1dbaadcf7c5ee69",
+  "totals": {
+    "Verified": 24,
+    "Violated": 21,
+    "api_replays": 84,
+    "histories": 3729,
+    "states": 59,
+    "transitions": 249
+  }
+}

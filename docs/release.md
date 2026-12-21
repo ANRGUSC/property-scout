@@ -2,6 +2,10 @@
 
 **Candidate 2.0.0rc2 · Stable release on hold**
 
+The review-inclusive coverage gain falls short of the release target.
+The original-workflow total-cost comparison, exact-commit hosted CI and
+independent release approval must also close before a stable tag.
+
 The previous release identified candidate properties. The project workflow
 already on main introduced explicit requirements, portable checking, an
 audited SQLite ledger and review gates. This candidate adds durable
@@ -30,6 +34,27 @@ The frozen benchmark contains four application domains over one common graph
 format. They are not four independent implementation families. The fixture
 suite, the cache and scheduler studies and the agent pilot answer different
 questions. Their counts must not be added together as distinct validations.
+
+## RC2 installation and API evidence
+
+Three separate agents installed the same wheel outside the checkout on a
+shared Linux x86-64 host. The wheel was built from
+[37a2b24](https://github.com/ANRGUSC/property-scout/commit/37a2b24532fb6e7795b32f11ecdec4204862717c).
+Its SHA-256 was `bfb130195870f70b4db1bc720180a623166354b8f8daf841b59a8cdfef68caf7`.
+Later changes cover evaluation, documentation and CI only.
+
+- [Python 3.11](../evaluation/v2/rc2/operator311.json) resumed the portable queue and replayed the stalled-worker trace.
+- [Python 3.13](../evaluation/v2/rc2/operator313.json) restored a dual batch into a second installation and resumed twice without duplicate work.
+- [Python 3.14](../evaluation/v2/rc2/operator314.json) preserved RC1 history, rejected mixed-checker resume and ran a fresh RC2 batch.
+
+The separate [API holdout](../evaluation/apis/README.md) matched **45/45**
+predictions in nine configurations across SQLite, BytesIO and
+BoundedSemaphore. All 84 primary and secondary violation traces replayed
+on real objects. Independent agents reviewed the contract and the recorded
+evidence. Each of the four Python versions from 3.11 through 3.14 reproduced
+the same results on Linux. This satisfies the bounded three-family fidelity
+check under procedural separation in a shared workspace. There was no
+external human review or physical sequestration.
 
 ## Effect of interruptions
 
@@ -63,8 +88,8 @@ The new container study covers three standard-library implementations of
 a single bounded contract. The oracle and implementations were written
 separately by agents with a shared workspace. This provides a reproducible
 stress test of process interruption. It leaves open total-cost gains against
-the original workflow with operator and inference work, generalization to
-different application families and independent release acceptance.
+the original workflow with operator and inference work, generalization of the
+performance effect to other applications and independent release acceptance.
 
 The earlier controlled interruption study repeated 60 uncommitted submissions
 versus 280 hypothetical duplicates from discarding every checkpoint.
@@ -81,6 +106,8 @@ Python 3.11+, Node.js 18+, and a [fresh wheel](maintenance.md). Use new output p
 python -m unittest discover -s tests -v
 python -m unittest evaluation.real.test_oracle evaluation.real.test_score -v
 python -m evaluation.real.sweep
+python -m unittest evaluation.apis.test_capture evaluation.apis.test_verify -v
+python -m evaluation.apis.verify api-output
 python -m evaluation.conformance --full
 python -m evaluation.v2 run --native --evidence suite-output
 python -m evaluation.v2.recovery -o portable.json

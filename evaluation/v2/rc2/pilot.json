@@ -1,0 +1,16 @@
+{
+  "legacy": "65786c2ce780295100743848bf5ad63809bfb687",
+  "candidate_version": "2.0.0rc2",
+  "wheel_sha256": "bfb130195870f70b4db1bc720180a623166354b8f8daf841b59a8cdfef68caf7",
+  "engines": {
+    "SCOUT_ENGINE": "28d2042e2bee127ea3a4da7631a8f1eb2d1aa52592f1439c923b7e635d259fd1",
+    "SCOUT_UPSTREAM": "545f4dc730a3620afa21cc88f29204c225389077b8b38fc679308a18f92ad753"
+  },
+  "solvers": {
+    "A": "ed08ee9c525c8aeeac18cf551b88bea486af4f54bd4c2fc2d267535bdb613b02",
+    "B": "bd8564c74fbae08c5312862908a3dc4f936f9f692d4f0b6af12d473332f838f8",
+    "C": "14fc3303cd5f1879a75f228fa1454072583f6fd262a8ff658087f7fd3b00b787",
+    "D": "e980fa54ce8d26a827eaf4ed91e94e9252e3ba7395b6c7ccdb5dc92e1ccb8387"
+  },
+  "independent_review_sha256": "e5b15ac08eb59cdacfbdcca610dc8bd8bf524a9bf47a380ad9e40944f47d3d70"
+}

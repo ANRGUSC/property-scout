@@ -38,6 +38,9 @@ jobs:
           python -m evaluation.real.confirm evaluation/real/results/confirmation.json
           python -m evaluation.container_report "$RUNNER_TEMP/container-report.html"
           python -m evaluation.real.sweep > "$RUNNER_TEMP/container-sweep.json"
+          python -m unittest evaluation.apis.test_capture evaluation.apis.test_verify -v
+          python -m evaluation.apis.verify "$RUNNER_TEMP/api-study"
+          diff -u evaluation/apis/results.json "$RUNNER_TEMP/api-study/results.json"
           python -m evaluation.conformance
           python -m evaluation.v2 run --native > "$RUNNER_TEMP/frozen-suite.json"
           python -m examples.lru_cache.rehearse "$RUNNER_TEMP/qualification" --backend dual
