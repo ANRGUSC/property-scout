@@ -91,4 +91,4 @@ jobs:
             --output-directory "$RUNNER_TEMP/arm-b"
           python -B "$source/adjudicate.py" "$RUNNER_TEMP/arm-a.json" \
             "$RUNNER_TEMP/arm-b/receipt.json" "$RUNNER_TEMP/independent-oracle.json" \
-            | diff -u "$source/results.json" -
+            | python -B "$source/verify_replay.py"
