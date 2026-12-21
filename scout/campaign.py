@@ -21,7 +21,9 @@ ARITY = dict(not_=1, always=1, eventually=1, next=1, and_=2, or_=2,
 
 
 def obj(v, required, optional=()):
-    if not isinstance(v, dict) or set(v) - set(required) - set(optional) or set(required) - set(v):
+    if (not isinstance(v, dict) or len(v) < len(required)
+            or any(k not in v for k in required)
+            or (len(v) != len(required) and any(k not in required and k not in optional for k in v))):
         raise ValueError(f"expected keys {', '.join(required)}")
     return v
 
@@ -45,7 +47,7 @@ def unique(v, required, optional=()):
     return result
 
 
-def read_local(root, name):
+def _local_bytes(root, name):
     path = Path(string(name))
     if path.is_absolute() or ".." in path.parts:
         raise ValueError("inputs must be approved relative paths under the manifest directory")
@@ -54,7 +56,11 @@ def read_local(root, name):
         raise ValueError(f"not a local input: {name}")
     if path.stat().st_size > 64 * 1024 * 1024:
         raise ValueError(f"input exceeds 64 MiB: {name}")
-    return json.loads(path.read_bytes(), object_pairs_hook=without_duplicates)
+    return path.read_bytes()
+
+
+def read_local(root, name):
+    return json.loads(_local_bytes(root, name), object_pairs_hook=without_duplicates)
 
 
 def without_duplicates(pairs):
@@ -91,6 +97,13 @@ def validate_digest(digest):
         raise ValueError("expected SHA256 canonical JSON fingerprint")
 
 
+# Keep at most the two most recent small native executables, one per
+# backend. Each check still reads every byte of the currently selected
+# file. A replacement with the same path, timestamp and size must be seen.
+_IMAGES = {}
+_IMAGE_LIMIT = 4 * 1024 * 1024
+
+
 def engine_identity(kind="ltl"):
     """Identify the executable selected by the existing engine client."""
     env, exe = ("SCOUT_UPSTREAM", "stateright-upstream") if kind == "recover" else (
@@ -99,7 +112,18 @@ def engine_identity(kind="ltl"):
     if path is None:
         raise ValueError(f"{exe} not found; set {env} or PATH")
     with open(path, "rb") as src:
-        return hashlib.file_digest(src, "sha256").hexdigest()
+        image = src.read(_IMAGE_LIMIT + 1)
+        if len(image) > _IMAGE_LIMIT:
+            digest = hashlib.sha256(image)
+            for block in iter(lambda: src.read(256 * 1024), b""):
+                digest.update(block)
+            return digest.hexdigest()
+    prior = _IMAGES.get(env)
+    if prior is not None and prior[0] == image:
+        return prior[1]
+    value = hashlib.sha256(image).hexdigest()
+    _IMAGES[env] = (image, value)
+    return value
 
 
 def validate_graph_packet(packet):
@@ -114,14 +138,17 @@ def validate_graph_packet(packet):
     if not isinstance(packet["rows"], list) or len(packet["rows"]) > 100000:
         raise ValueError("expected at most 100,000 finite graph rows")
     for row in packet["rows"]:
-        obj(row, ("truth", "actions"))
+        if not (isinstance(row, dict) and len(row) == 2 and "truth" in row and "actions" in row):
+            raise ValueError("expected keys truth, actions")
         if not isinstance(row["truth"], list) or not isinstance(row["actions"], list):
             raise ValueError("invalid state valuation or actions")
         for name in row["truth"]:
             if packet["atoms"].get(string(name)) != "state":
                 raise ValueError("row valuation must identify a declared state atom")
         for edge in row["actions"]:
-            obj(edge, ("name", "to", "truth"))
+            if not (isinstance(edge, dict) and len(edge) == 3 and
+                    "name" in edge and "to" in edge and "truth" in edge):
+                raise ValueError("expected keys name, to, truth")
             string(edge["name"])
             if not isinstance(edge["truth"], list):
                 raise ValueError("invalid edge valuation")
@@ -180,10 +207,7 @@ def guard_outputs(path, outputs, manifest=None):
             raise ValueError("cannot overwrite manifest or model evidence")
 
 
-def plan(path, approved, *, outputs=()):
-    """Check selected models; inputs are data, never commands or Python modules."""
-    path = Path(path).resolve()
-    m = read_local(path.parent, path.name)
+def _index_manifest(m):
     obj(m, ("schema", "component", "models", "requirements"))
     if m["schema"] != "scout-campaign/1":
         raise ValueError("unrecognized campaign schema")
@@ -195,6 +219,23 @@ def plan(path, approved, *, outputs=()):
                 string(spec[axis])
     requirements = unique(m["requirements"], ("reference", "statement", "formula"),
                           ("trigger", "fairness", "kind"))
+    return models, requirements
+
+
+def plan(path, approved, *, outputs=(), _snapshot=None):
+    """Check selected models; inputs are data, never commands or Python modules."""
+    path = Path(path).resolve()
+    if _snapshot is None:
+        m = read_local(path.parent, path.name)
+        models, requirements = _index_manifest(m)
+    else:
+        if _local_bytes(path.parent, path.name) != _snapshot.encoded:
+            raise ValueError("mounted campaign manifest changed")
+        m = _snapshot.manifest
+        models = _snapshot.models
+        # Ledgers retain mutable formula and fairness lists. Keep those private
+        # to each invocation, including both independent audits.
+        requirements = json.loads(_snapshot.requirements_json)
     if not approved or len(set(approved)) != len(approved) or set(approved) - models.keys():
         raise ValueError("explicit, unique --model approval is required")
     if outputs:
@@ -288,13 +329,13 @@ def absence_query(trigger, fairness):
 
 
 def execute(path, approved, *, seconds=90, product_limit=100000,
-            backend="native", cross_check=False, coverage=False, outputs=()):
+            backend="native", cross_check=False, coverage=False, outputs=(), _snapshot=None):
     """Check a fully validated plan. Never fall back to a different checker."""
     if backend not in ("native", "portable") or (cross_check and backend != "native"):
         raise ValueError("select native for independent --cross-check")
     if any(type(x) is not int or x <= 0 for x in (seconds, product_limit)):
         raise ValueError("positive model resource limits required")
-    m, planned = plan(path, approved, outputs=outputs)
+    m, planned = plan(path, approved, outputs=outputs, _snapshot=_snapshot)
     kinds = {check[2] for _, _, _, _, _, checks in planned for check in checks}
     use_python = backend == "portable"
     python_sha = portable_identity() if use_python or cross_check else None
@@ -367,7 +408,7 @@ def execute(path, approved, *, seconds=90, product_limit=100000,
             (not use_python and any(engine_identity(k) != sha for k, sha in engines.items()))):
         raise ValueError("engine changed during the campaign")
     return dict(schema="scout-campaign-result/1", component=m["component"],
-                manifest_sha256=fingerprint(m),
+                manifest_sha256=_snapshot.digest if _snapshot is not None else fingerprint(m),
                 backend=next(iter(labels.values())) if len(set(labels.values())) == 1 else "mixed",
                 engine_sha256=engines.get("ltl"), engines=engines,
                 limits=dict(seconds_per_model_query_kind=seconds, product_nodes=product_limit),

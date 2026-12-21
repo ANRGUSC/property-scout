@@ -1,0 +1,40 @@
+{
+  "status": "pass",
+  "platform": "Linux x86_64",
+  "python": "3.13.18",
+  "sqlite": "3.55.0",
+  "version": "2.0.0",
+  "wheel": "property_scout-2.0.0-py3-none-any.whl",
+  "wheel_sha256": "f7a2c956f6b330ce1333033eeaf1507e50105b28a682c960fdab6148651569ae",
+  "backend": "dual",
+  "native_sha256": {
+    "ltl": "28d2042e2bee127ea3a4da7631a8f1eb2d1aa52592f1439c923b7e635d259fd1",
+    "recover": "545f4dc730a3620afa21cc88f29204c225389077b8b38fc679308a18f92ad753"
+  },
+  "portable_sha256": "347826450668a68e393080254ace3fbe96993b09b0a72e12c41e04636cc682b0",
+  "snapshot_sha256": "d6252e3a49228f625e46bd97291fd4e2fdc345eea75909b8c33c9379c8cd484d",
+  "steps": [
+    "Install offline twice into clean virtual environments outside the checkout. Run pip check and doctor --require-native.",
+    "Pause dual queue after drain. Export run 1, hand off, back up and move original directory aside.",
+    "Restore from receipt in second environment. Compare DB, run 1 export and handoff byte for byte.",
+    "Resume stalled twice without local queue files. Inspect history, doctor, latest HTML and charter."
+  ],
+  "counts": {
+    "runs_before": 1,
+    "runs_after": 2,
+    "checkpoints": 2,
+    "duplicate_runs": 0,
+    "gated_inconclusive": 4,
+    "raw_verified": 3,
+    "raw_violated": 1,
+    "current": 4,
+    "missing": 2,
+    "needs_review": 6
+  },
+  "findings": [
+    "Wrong digest returned 2 without publishing a database. Verified restore preserved the snapshot and run 1.",
+    "Both resumes returned identical output. The review gate returned 1.",
+    "The report contains the stalled drains-after-stop violation. Both API replay targets lack evidence.",
+    "Same Linux host and checker builds throughout. No cross-platform transfer tested."
+  ]
+}

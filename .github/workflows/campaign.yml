@@ -1,7 +1,12 @@
 name: Requirements campaign
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -28,12 +33,31 @@ jobs:
         run: |
           export SR_HOME="$RUNNER_TEMP/frontends" SCOUT_ENGINE="$RUNNER_TEMP/native/stateright-engine" SCOUT_UPSTREAM="$RUNNER_TEMP/native/stateright-upstream"
           python -m unittest discover -s tests -v
+          python -m unittest evaluation.real.test_oracle evaluation.real.test_score -v
+          python -m evaluation.real.timing audit evaluation/real/results/timing.json
+          python -m evaluation.real.confirm evaluation/real/results/confirmation.json
+          python -m evaluation.real.confirm evaluation/real/results/replication.json
+          python -m unittest evaluation.growth.test_capture evaluation.growth.test_judge -v
+          python -m evaluation.growth.measure evaluation/growth/initial.json
+          python -m evaluation.growth.measure evaluation/growth/results.json
+          python -m evaluation.container_report "$RUNNER_TEMP/container-report.html"
+          python -m evaluation.real.sweep > "$RUNNER_TEMP/container-sweep.json"
+          python -m unittest evaluation.apis.test_capture evaluation.apis.test_verify -v
+          python -m evaluation.apis.verify "$RUNNER_TEMP/api-study"
+          diff -u evaluation/apis/results.json "$RUNNER_TEMP/api-study/results.json"
           python -m evaluation.conformance
+          python -m evaluation.v2 run --native > "$RUNNER_TEMP/frozen-suite.json"
+          python -m examples.lru_cache.rehearse "$RUNNER_TEMP/qualification" --backend dual
+          python -m scout doctor "$RUNNER_TEMP/qualification/resumed.db" --require-native
           python -m evaluation.coverage_study --native > "$RUNNER_TEMP/occurrence-study.json"
           python -m examples.lru_cache.build "$RUNNER_TEMP/cache"
           python -m scout campaign "$RUNNER_TEMP/cache/campaign.json" --model lru --model fifo --coverage --cross-check -o "$RUNNER_TEMP/cache/ledger.json"
           python -m examples.lru_cache.replay "$RUNNER_TEMP/cache/ledger.json"
-          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+          python -m pip install build
+          python -m build --outdir "$RUNNER_TEMP/wheels"
+          mkdir "$RUNNER_TEMP/sdist"
+          tar -xzf "$RUNNER_TEMP/wheels/"*.tar.gz -C "$RUNNER_TEMP/sdist" --strip-components=1
+          (cd "$RUNNER_TEMP/sdist" && python -m unittest discover -s tests -v)
       - name: Verify the installed CLI outside the checkout
         shell: bash
         run: |

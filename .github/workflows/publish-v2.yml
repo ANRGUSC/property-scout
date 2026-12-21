@@ -1,0 +1,73 @@
+name: Publish Property Scout 2.0.0
+on:
+  push:
+    branches: ['release/v2.0.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: publish-property-scout-2
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'ANRGUSC/property-scout' && github.ref == 'refs/heads/release/v2.0.0'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both successful main runs at this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          for flow in campaign.yml distribution.yml; do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$flow/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0] | [.head_sha,.conclusion] | join(" ")')
+            test "$status" = "$GITHUB_SHA success"
+          done
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and check distribution and benchmark report
+        run: |
+          set -eu
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          python -m evaluation.container_report dist/benchmark.html
+          python -m evaluation.growth.measure evaluation/growth/results.json
+          cp docs/release-notes.md dist/
+          python -m venv "$RUNNER_TEMP/verify"
+          "$RUNNER_TEMP/verify/bin/pip" install --no-index dist/property_scout-2.0.0-py3-none-any.whl
+          cd "$RUNNER_TEMP"
+          verify/bin/python -I -c 'from importlib.metadata import version; assert version("property-scout") == "2.0.0"'
+          verify/bin/property-scout doctor
+          cd "$GITHUB_WORKSPACE/dist"
+          sha256sum *.whl *.tar.gz benchmark.html release-notes.md > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: property-scout-2.0.0
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: verify
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: property-scout-2.0.0
+      - name: Publish verified assets and tag the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sha256sum -c SHA256SUMS
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create v2.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'Property Scout 2.0.0' --notes-file release-notes.md \
+            property_scout-2.0.0-py3-none-any.whl property_scout-2.0.0.tar.gz benchmark.html release-notes.md SHA256SUMS

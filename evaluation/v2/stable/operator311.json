@@ -1,0 +1,52 @@
+{
+  "result": "pass",
+  "version": "2.0.0",
+  "sqlite": "3.55.0",
+  "platform": "Linux x86_64",
+  "interpreter": "CPython 3.11.18",
+  "wheel": "property_scout-2.0.0-py3-none-any.whl",
+  "wheel_sha256": "f7a2c956f6b330ce1333033eeaf1507e50105b28a682c960fdab6148651569ae",
+  "backend": "portable",
+  "native_tested": false,
+  "steps": [
+    "fresh venv",
+    "pip install --no-index --no-cache-dir --no-deps",
+    "pip check",
+    "doctor",
+    "example queue",
+    "init",
+    "batch --max-models 1",
+    "handoff (paused, stalled pending)",
+    "resume",
+    "charter",
+    "report",
+    "handoff (complete)",
+    "doctor queue.db",
+    "history",
+    "coverage",
+    "export both runs",
+    "verify graph, manifest and ledger hashes, repeats, reachability, witness and report"
+  ],
+  "runs": [
+    "drain",
+    "stalled"
+  ],
+  "checkpoints": 2,
+  "charter": {
+    "total": 6,
+    "current": 4,
+    "missing": 2,
+    "stale": 0,
+    "unexercised": 0,
+    "raw_verified": 3,
+    "raw_violated": 1,
+    "raw_inconclusive": 0,
+    "verified": 0,
+    "controls_confirmed": 0,
+    "satisfied": 0,
+    "needs_review": 6
+  },
+  "gated_inconclusive": 4,
+  "witness": "stalled drains-after-stop: 0 submit 1 stop 4 serve 4 (cycle)",
+  "report": "stalled only"
+}

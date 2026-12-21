@@ -1,0 +1,462 @@
+{
+  "ascending_back": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    }
+  },
+  "ascending_front": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    }
+  },
+  "ascending_reject": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Verified"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Verified"
+    }
+  },
+  "ascending_reset": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    }
+  },
+  "descending_back": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "descending_front": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "descending_reject": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    }
+  },
+  "descending_reset": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "fifo_back": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "fifo_front": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "fifo_reject": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    }
+  },
+  "fifo_reset": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "lifo_back": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "lifo_front": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "lifo_reject": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    }
+  },
+  "lifo_reset": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    }
+  },
+  "refresh_back": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    }
+  },
+  "refresh_front": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    }
+  },
+  "refresh_reject": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Violated",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    }
+  },
+  "refresh_reset": {
+    "1": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Verified"
+    },
+    "2": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Violated",
+      "takesMin": "Violated"
+    },
+    "3": {
+      "clears": "Verified",
+      "drain": "Verified",
+      "keepsA": "Verified",
+      "keepsOld": "Verified",
+      "takesMin": "Violated"
+    }
+  }
+}

@@ -2,9 +2,58 @@
 
 Check a stated requirement against a finite model, replay the counterexample and
 decide what to check next. The **v2 campaign workflow** keeps a local history
-of model revisions, requirements and evidence. It is under review.
+of model revisions, requirements and evidence. **2.0.0** supports
+bounded verification of explicitly approved finite models. See the
+[release evidence and limits](docs/release.md).
 
-## Try a campaign with Python 3.11+
+The [container benchmark](evaluation/real/README.md) compares 900 claims
+across Python, C++ and Rust. It includes the previous campaign runner and a
+separate control that explicitly checkpoints each model. In the median of three paired
+interruption trials the batch retained 44.4% more independently validated
+decisions at equal CPU including review, with 92.9% fewer duplicate passes
+than the previous nine-model transactions. Pre-existing per-model
+checkpoints tied the batch on pass count. The [expanding-scope study](evaluation/growth/README.md)
+shows when stable single-model manifests are faster. The [API study](evaluation/apis/README.md)
+replays violations against SQLite, byte streams and bounded semaphores.
+
+## Start with the installed wheel
+
+[Install from source or an offline wheel](docs/maintenance.md) with Python 3.11+.
+The queue example ships with Scout. Run these commands in a fresh directory.
+
+```sh
+property-scout example queue
+property-scout init queue.db queue/campaign.json --model drain --model stalled
+property-scout batch queue.db --name first --model drain --model stalled --max-models 1
+property-scout handoff queue.db --name first
+property-scout resume queue.db --name first
+property-scout charter queue.db queue/charter.json
+property-scout report queue.db -o stalled.html
+```
+
+The second process picks up the stalled worker. The two model runs produce
+three raw successes and one counterexample. The charter also identifies two
+missing API checks. All six targets still need review. Batch completion means
+the work was recorded. The HTML report shows only the latest model run.
+
+## Reproduce a policy difference
+
+From a checkout, run the following standard-library experiment and open
+**cache-run/index.html**.
+
+```sh
+python -m examples.lru_cache.rehearse cache-run
+```
+
+After reads **A → B → A → C**, the two-slot LRU cache evicts B.
+The FIFO control evicts A. The rehearsal starts with a missing configuration,
+adds it, stops halfway, restores a backup, resumes, checks 2,730 histories,
+and replays both counterexamples on fresh Python objects. The portable run
+leaves second-checker agreement open. With the [native engines](docs/projects.md)
+configured, use a new directory and add `--backend dual`.
+[Independent review](docs/qualification.md) is required in either case.
+
+## Try a campaign directly from the checkout
 
 From a fresh checkout, run the following commands. They need only Python and its
 standard library. Use a new database filename.
@@ -23,6 +72,9 @@ complete. The raw failure remains available.
 
 | Goal | Start here |
 |---|---|
+| Pause, restart or transfer a campaign | [Batch guide](docs/batch.md) · [Backup and recovery](docs/maintenance.md) |
+| Define intended coverage and review matched controls | [Charter](docs/charter.md) · [Qualification](docs/qualification.md) |
+| Validate state keys and actual behavior | [History receipts](docs/fidelity.md) · [Assurance](docs/assurance.md) · [Compiled Rust example](examples/rust_campaign/FIDELITY.md) |
 | Inventory the models and see which claims use each observable | [Discovery and candidate questions](docs/inventory.md) |
 | Persist runs, choose the next experiments and compare revisions | [Campaign guide](docs/projects.md) · [Planner](docs/planner.md) |
 | Import a generated Go or Rust scenario | [Artifact bridge](docs/bridge.md) · [Rust scheduler](examples/rust_campaign/README.md) |

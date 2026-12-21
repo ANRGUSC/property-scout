@@ -1,0 +1,146 @@
+{
+  "optimized_medians": {
+    "coverage_gain": 0.3504273504273504,
+    "duplicate_reduction": 0.9285714285714286
+  },
+  "outcomes": {
+    "cold": {
+      "arms": {
+        "batch": {
+          "duplicated": 7,
+          "passes": 264,
+          "unique_uncommitted": 1,
+          "validated": 640
+        },
+        "project": {
+          "duplicated": 112,
+          "passes": 360,
+          "unique_uncommitted": 14,
+          "validated": 585
+        }
+      },
+      "cpu_budget": 18.613915000000002,
+      "effect": {
+        "both_met": false,
+        "coverage_gain": 0.09401709401709402,
+        "duplicate_reduction": 0.9375
+      }
+    },
+    "optimized1": {
+      "arms": {
+        "batch": {
+          "duplicated": 8,
+          "passes": 332,
+          "unique_uncommitted": 0,
+          "validated": 810
+        },
+        "project": {
+          "duplicated": 112,
+          "passes": 360,
+          "unique_uncommitted": 14,
+          "validated": 585
+        }
+      },
+      "cpu_budget": 16.986675,
+      "effect": {
+        "both_met": true,
+        "coverage_gain": 0.38461538461538464,
+        "duplicate_reduction": 0.9285714285714286
+      }
+    },
+    "optimized2": {
+      "arms": {
+        "batch": {
+          "duplicated": 8,
+          "passes": 320,
+          "unique_uncommitted": 2,
+          "validated": 775
+        },
+        "project": {
+          "duplicated": 112,
+          "passes": 360,
+          "unique_uncommitted": 14,
+          "validated": 585
+        }
+      },
+      "cpu_budget": 15.669405999999999,
+      "effect": {
+        "both_met": true,
+        "coverage_gain": 0.3247863247863248,
+        "duplicate_reduction": 0.9285714285714286
+      }
+    },
+    "optimized3": {
+      "arms": {
+        "batch": {
+          "duplicated": 8,
+          "passes": 324,
+          "unique_uncommitted": 0,
+          "validated": 790
+        },
+        "project": {
+          "duplicated": 112,
+          "passes": 360,
+          "unique_uncommitted": 14,
+          "validated": 585
+        }
+      },
+      "cpu_budget": 15.136501000000003,
+      "effect": {
+        "both_met": true,
+        "coverage_gain": 0.3504273504273504,
+        "duplicate_reduction": 0.9285714285714286
+      }
+    }
+  },
+  "samples": {
+    "cold": {
+      "batch": [
+        1.9577249999999964,
+        2.5512450000000015,
+        2.472640999999996
+      ],
+      "project": [
+        1.834857999999997,
+        1.7260150000000039,
+        1.1847000000000065
+      ]
+    },
+    "optimized1": {
+      "batch": [
+        2.338839,
+        2.709396000000001,
+        2.0575030000000005
+      ],
+      "project": [
+        1.1959250000000003,
+        1.0784850000000006,
+        1.2645620000000015
+      ]
+    },
+    "optimized2": {
+      "batch": [
+        2.2355540000000005,
+        2.2234680000000004,
+        2.321064
+      ],
+      "project": [
+        1.2005470000000003,
+        1.6427980000000026,
+        1.3926219999999994
+      ]
+    },
+    "optimized3": {
+      "batch": [
+        2.0202150000000003,
+        2.2504339999999985,
+        2.4675810000000027
+      ],
+      "project": [
+        1.2839730000000031,
+        1.2581589999999991,
+        1.6137940000000022
+      ]
+    }
+  }
+}

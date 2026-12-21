@@ -138,10 +138,15 @@ def run_campaign_command(a, parser):
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="python -m scout")
+    ap = argparse.ArgumentParser(prog="property-scout")
     sub = ap.add_subparsers(dest="task", required=True)
-    from . import project_cli
-    project_cli.register(sub)
+    from . import assurance, batch, charter, fidelity, maintenance, project_cli, qualification
+    extensions = (project_cli, batch, assurance, charter, fidelity, maintenance, qualification)
+    handlers = {}
+    for extension in extensions:
+        extension.register(sub)
+        for name in extension.COMMANDS:
+            handlers[name] = extension.dispatch
     campaign = sub.add_parser("campaign", help="Check explicit requirements on approved local models")
     campaign.add_argument("manifest", type=Path)
     campaign.add_argument("--model", action="append", required=True)
@@ -224,8 +229,8 @@ def main():
             p.add_argument("--top", type=int, default=10)
         p.add_argument("-o", "--output", type=Path, required=True)
     a = ap.parse_args()
-    if a.task in project_cli.COMMANDS:
-        return project_cli.dispatch(a, ap)
+    if a.task in handlers:
+        return handlers[a.task](a, ap)
     if a.task in ("campaign", "campaign-diff", "campaign-report", "campaign-audit"):
         try:
             run_campaign_command(a, ap)
@@ -322,4 +327,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

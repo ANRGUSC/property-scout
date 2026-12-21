@@ -26,15 +26,28 @@ observed traces out of public reports.
 4. Follow the persistent workflow in `docs/projects.md`. Run `discover` on the approved
    inputs and inspect constant observations, uncovered actions, unused facts and
    suggested questions. Keep unconfirmed suggestions outside the requirements.
-   Use `init`, `plan --budget` and `run`. Prefer dual checking when available.
+   Freeze a charter independently of the available graphs. Declare expected
+   controls, pin the requirement digests and preserve the reviewed charter hash.
+   Use `init`, `plan --budget` and a named `batch`. Prefer dual checking when
+   available. On interruption inspect `handoff` and `resume` the same plan.
+   Keep the database, charter, receipts and tool versions together. Run
+   `backup` before migration and `doctor` after restoring on a new worker.
 5. Inspect each counterexample and replay it against the implementation when possible.
    Compare a deliberate failing control with the intended model under the same
    properties and bounds. Record mismatches in action order, observations or scope
    before attributing a result to the component. Check coverage warnings even when
    the declared trigger fires. Never fill in a human review on someone's behalf.
-6. Use `coverage` to select the next experiment. Prioritize missing or stale
+   Capture full histories from fresh instances on both policies. Test that
+   both observers reach every graph edge. Replay the same actions with an
+   independent oracle, and inspect `assure` for trigger and fairness evidence.
+   Run `qualify` on the reviewed scope. Keep independent pair decisions
+   separate from model reviews. See `docs/qualification.md`.
+6. Use `charter` and `coverage` to select the next experiment. Prioritize missing or stale
    evidence, exercise missing branches, or improve the model. Enter a reviewed
-   revision with `expand`. Use `regress --baseline` on like selections, and
+   revision with `expand`. Change one axis at a time, keep a previously
+   exercised control, and rerun the affected checks after a proposed fix.
+   If identical unresolved outcomes recur, change an assumption or improve
+   the next experiment explicitly before spending more budget. Use `regress --baseline` on like selections, and
    `report` for offline review. Preserve both positive and negative outcomes.
 7. Report model counts and scope, raw verdicts, gate decisions, reproduction
    commands, checker identities, limits, unresolved questions and the next

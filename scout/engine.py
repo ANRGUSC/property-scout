@@ -2,14 +2,13 @@
 
 import json, os, sys, subprocess, threading
 from pathlib import Path
-from collections import deque
 
 
 def frontend():
-    path = Path(
-        os.environ.get(
-            "SR_HOME", Path(__file__).resolve().parents[2] / "stateright-frontends"
-        )
+    home = os.environ.get("SR_HOME")
+    path = (
+        Path(home) if home is not None
+        else Path(__file__).resolve().parents[2] / "stateright-frontends"
     )
     if not (path / "tools/evidence.py").is_file():
         raise RuntimeError("Set SR_HOME to the stateright-frontends checkout")
@@ -20,6 +19,11 @@ def frontend():
 
 
 def check_graph(g):
+    _validate_and_index(g)
+    return g
+
+
+def _validate_and_index(g):
     if g.get("format") != "scout/1" or g["mode"] not in ("Terminal", "Tlc"):
         raise ValueError("invalid graph header")
     rows = g["rows"]
@@ -37,10 +41,11 @@ def check_graph(g):
 
     for s in g["initial"]:
         state(s)
-    seen = set(g["initial"])
-    todo = deque(seen)
-    while todo:
-        s = todo.popleft()
+    # Build the frontend's breadth-first numbering during validation. Appending
+    # to the work list preserves root order and the first occurrence of each edge.
+    order = list(dict.fromkeys(g["initial"]))
+    dense = {s: i for i, s in enumerate(order)}
+    for s in order:
         row = rows[s]
         if any(kinds[x] != "state" for x in row["truth"]):
             raise ValueError("expected state")
@@ -49,12 +54,12 @@ def check_graph(g):
                 raise ValueError("invalid step")
             t = a["to"]
             state(t)
-            if t not in seen:
-                todo.append(t)
-                seen.add(t)
-    if len(seen) != len(rows):
+            if t not in dense:
+                dense[t] = len(order)
+                order.append(t)
+    if len(order) != len(rows):
         raise ValueError("unreachable rows")
-    return g
+    return order, dense
 
 
 def run(g, jobs, limit=100000, seconds=90, backend="stateright-tl", *, kind="ltl"):
@@ -68,18 +73,10 @@ def run(g, jobs, limit=100000, seconds=90, backend="stateright-tl", *, kind="ltl
         raise ValueError("CTL* requires Stateright-TL")
     if not jobs:
         return {}
-    check_graph(g)
+    order, dense = _validate_and_index(g)
     # Frontends assigns dense IDs in discovery order. A supplied graph can
     # number its rows differently. Keep action order (including parallel
     # edges) intact and restore the caller's IDs after native replay.
-    order = list(dict.fromkeys(g["initial"]))
-    dense = {state: i for i, state in enumerate(order)}
-    for state in order:
-        for edge in g["rows"][state]["actions"]:
-            dest = edge["to"]
-            if dest not in dense:
-                dense[dest] = len(order)
-                order.append(dest)
     remap = any(i != s for i, s in enumerate(order))
     if remap:
         g = dict(g, initial=[dense[s] for s in g["initial"]], rows=[
@@ -150,7 +147,8 @@ def _run_dense(g, jobs, limit, seconds, backend, kind):
         )
         for r in g["rows"]
     ]
-    encoded = [json.dumps(r, separators=(",", ":")) + "\n" for r in rows]
+    encode = json.JSONEncoder(separators=(",", ":")).encode
+    encoded = [encode(r) + "\n" for r in rows]
     binary = {
         "stateright-tl": "stateright-engine",
         "stateright": "stateright-upstream",
@@ -169,16 +167,24 @@ def _run_dense(g, jobs, limit, seconds, backend, kind):
         timer.start()
         try:
             print(json.dumps(req), file=proc.stdin, flush=True)
+            # Native replay requests the same expansions again. Reuse only
+            # exact repeats of a validated request within this batch.
+            expansions = {}
             for line in proc.stdout:
-                msg = json.loads(line)
-                if msg["version"] != req["version"]:
-                    raise ValueError("wrong engine version")
-                if "expand" not in msg:
-                    break
-                s = msg["expand"]
-                if type(s) != int or not 0 <= s < len(rows):
-                    raise ValueError("bad expansion")
-                proc.stdin.write(encoded[s])
+                response = expansions.get(line)
+                if response is None:
+                    msg = json.loads(line)
+                    if msg["version"] != req["version"]:
+                        raise ValueError("wrong engine version")
+                    if "expand" not in msg:
+                        break
+                    s = msg["expand"]
+                    if type(s) != int or not 0 <= s < len(rows):
+                        raise ValueError("bad expansion")
+                    response = encoded[s]
+                    if len(line) <= 64 and len(expansions) < min(len(rows), 4096):
+                        expansions[line] = response
+                proc.stdin.write(response)
                 proc.stdin.flush()
             else:
                 raise RuntimeError("engine stopped or timed out, no verdict")
@@ -189,6 +195,7 @@ def _run_dense(g, jobs, limit, seconds, backend, kind):
             timer.cancel()
             if proc.poll() is None:
                 proc.kill()
+            timer.join()
     if "complete" in msg and msg["complete"]["states"] != len(rows):
         raise ValueError("graph size changed")
     answers = {}
@@ -205,7 +212,8 @@ def _run_dense(g, jobs, limit, seconds, backend, kind):
             raise ValueError("malformed result")
         # Rust also replays and checks each lasso. Re-evaluate it here with
         # the independent frontend fixed-point algorithm and only its sub-DAG.
-        if "trace" in res and kind != "ltl":
+        # A single query already owns the entire DAG and its row IDs.
+        if "trace" in res and (kind != "ltl" or len(jobs) == 1):
             replay(req, rows, query, res)
         elif "trace" in res:
             relevant = set()

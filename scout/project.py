@@ -1,6 +1,7 @@
 """Versioned campaign snapshots and atomic runs in a local SQLite file."""
 
 from contextlib import contextmanager
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -23,6 +24,12 @@ PRAGMA user_version = 1;
 
 def _encode(data):
     return json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":"))
+
+
+def _record(value):
+    """Fingerprint the exact canonical JSON being saved, serializing only once."""
+    data = _encode(value)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest(), data
 
 
 def _decode(digest, data):
@@ -59,13 +66,18 @@ def connect(path, *, create=False):
             db.close()
 
 
-def version(db, number=None):
+def _version_row(db, number=None):
     if number is None:
         row = db.execute("SELECT id,digest,manifest FROM versions ORDER BY id DESC LIMIT 1").fetchone()
     else:
         row = db.execute("SELECT id,digest,manifest FROM versions WHERE id=?", (number,)).fetchone()
     if row is None:
         raise ValueError("no such campaign version")
+    return row
+
+
+def version(db, number=None):
+    row = _version_row(db, number)
     return row[0], _decode(*row[1:])
 
 
@@ -75,53 +87,85 @@ def register(db, path, approved):
     manifest, _ = campaign.plan(path, approved)
     if len(approved) != len(manifest["models"]):
         raise ValueError("approve every model in the snapshot with --model")
-    digest = fingerprint(manifest)
+    digest, data = _record(manifest)
     # Serialize the comparison and append so concurrent imports cannot both
     # pass the same "is this a new revision?" check.
     if not db.in_transaction:
         db.execute("BEGIN IMMEDIATE")
     if db.execute("SELECT 1 FROM versions LIMIT 1").fetchone():
-        _, previous = version(db)
+        _, prior_digest, prior_data = _version_row(db)
+        previous = _decode(prior_digest, prior_data)
         if manifest["component"] != previous["component"]:
             raise ValueError("use a new project for a different component")
-        if digest == fingerprint(previous):
+        if digest == prior_digest:
             raise ValueError("the current snapshot already matches the manifest")
     for spec in manifest["models"]:
         packet = campaign.read_local(path.parent, spec["path"])
-        if fingerprint(packet) != spec["sha256"]:
+        packet_digest, encoded = _record(packet)
+        if packet_digest != spec["sha256"]:
             raise ValueError("evidence changed during import")
         db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)",
-                   (spec["sha256"], _encode(packet)))
+                   (packet_digest, encoded))
     number = db.execute("INSERT INTO versions(digest,manifest) VALUES(?,?)",
-                        (digest, _encode(manifest))).lastrowid
+                        (digest, data)).lastrowid
     return dict(version=number, manifest_sha256=digest, component=manifest["component"],
                 models=[s["id"] for s in manifest["models"]],
                 requirements=[r["id"] for r in manifest["requirements"]])
 
 
+class _Snapshot:
+    """Index one verified version row. Never retain graph data or results."""
+
+    def __init__(self, row):
+        self.row = row
+        self.revision, self.digest, data = row
+        self.manifest = _decode(self.digest, data)
+        self.encoded = _encode(self.manifest).encode("utf-8")
+        self.models, self.requirements = campaign._index_manifest(self.manifest)
+        # Preserve the manifest order and produce fresh nested lists per audit.
+        self.requirements_json = json.dumps(self.requirements, allow_nan=False)
+        paths = {}
+        self.files = {}
+        for key, spec in self.models.items():
+            name = Path(campaign.string(spec["path"]))
+            if name.is_absolute() or ".." in name.parts or not name.parts or "\0" in spec["path"]:
+                raise ValueError("invalid model path")
+            campaign.validate_digest(spec["sha256"])
+            if paths.setdefault(name, spec["sha256"]) != spec["sha256"]:
+                raise ValueError("conflicting model paths")
+            self.files[key] = (name, spec["sha256"])
+        if any(parent in paths for name in paths for parent in name.parents):
+            raise ValueError("conflicting model paths")
+
+
 @contextmanager
-def mounted(db, number=None):
-    """Use the same explicit approvals and path checks on a private snapshot."""
-    revision, manifest = version(db, number)
+def mounted(db, number=None, *, selected=None):
+    """Keep the full manifest for audit, optionally unpacking only selected packets."""
+    snapshot = _Snapshot(_version_row(db, number))
+    with _mount(db, snapshot, selected) as path:
+        yield snapshot.revision, path, snapshot.manifest
+
+
+@contextmanager
+def _mount(db, snapshot, selected):
+    keys = snapshot.files if selected is None else selected
+    files = dict(snapshot.files[k] for k in keys if k in snapshot.files)
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for spec in manifest["models"]:
-            name = Path(spec["path"])
-            if name.is_absolute() or ".." in name.parts or not name.parts:
-                raise ValueError("invalid model path")
+        for name, digest in files.items():
             dest = root / name
             dest.parent.mkdir(exist_ok=True, parents=True)
             packet = db.execute("SELECT packet FROM evidence WHERE digest=?",
-                                (spec["sha256"],)).fetchone()
+                                (digest,)).fetchone()
             if not packet:
                 raise ValueError("missing evidence")
-            _decode(spec["sha256"], packet[0])
+            _decode(digest, packet[0])
             dest.write_text(packet[0], encoding="utf-8")
         path = root / ".scout-manifest.json"
         while path.exists():
             path = path.with_name("_" + path.name)
-        path.write_text(_encode(manifest), encoding="utf-8")
-        yield revision, path, manifest
+        path.write_bytes(snapshot.encoded)
+        yield path
 
 
 def history(db):
@@ -156,20 +200,26 @@ def _repeat_status(run):
     return {(c["model"], c["requirement"]): c["status"] for c in run["repeat"]["cells"]}
 
 
-def run(db, selected, *, reviews, backend, seconds, product_limit, expected_version=None):
+def run(db, selected, *, reviews, backend, seconds, product_limit, expected_version=None,
+        _snapshot=None):
     from .gates import assess
 
     if backend not in ("portable", "dual"):
         raise ValueError("expected portable or dual")
-    with mounted(db) as (revision, path, _):
+    row = _version_row(db)
+    snapshot = _Snapshot(row) if _snapshot is None else _snapshot
+    if row != snapshot.row:
+        raise ValueError("campaign changed since selection, please replan")
+    revision = snapshot.revision
+    with _mount(db, snapshot, selected) as path:
         if expected_version is not None and revision != expected_version:
             raise ValueError("campaign expanded since selection, please replan")
 
         def check():
             ledger = campaign.execute(path, selected, backend="native" if backend == "dual" else "portable",
                                       cross_check=backend == "dual", coverage=True, seconds=seconds,
-                                      product_limit=product_limit)
-            return ledger, audit(path, ledger, selected)
+                                      product_limit=product_limit, _snapshot=snapshot)
+            return ledger, audit(path, ledger, selected, _snapshot=snapshot)
 
         first, summary = check()
         second, repeat_summary = check()
@@ -183,10 +233,10 @@ def run(db, selected, *, reviews, backend, seconds, product_limit, expected_vers
         # Never append an experiment to a different snapshot after a concurrent edit.
         if not db.in_transaction:
             db.execute("BEGIN IMMEDIATE")
-        if version(db)[0] != revision:
+        if _version_row(db) != snapshot.row:
             raise ValueError("campaign expanded during run, please replan")
         run_id = db.execute("INSERT INTO runs(version,digest,payload) VALUES(?,?,?)",
-                            (revision, fingerprint(payload), _encode(payload))).lastrowid
+                            (revision, *_record(payload))).lastrowid
     return dict(run_id=run_id, version=revision, **payload)
 
 

@@ -1,0 +1,492 @@
+{
+  "engines": {
+    "ltl": "28d2042e2bee127ea3a4da7631a8f1eb2d1aa52592f1439c923b7e635d259fd1",
+    "portable": "6d23375e4b72d27a5aa2d84e6843c1770cac0cd914a43c00136e557f64064e4c",
+    "recover": "545f4dc730a3620afa21cc88f29204c225389077b8b38fc679308a18f92ad753"
+  },
+  "matched_cpu": {
+    "equal_cpu": {
+      "coverage_gain": {
+        "maximum": 0.5042735042735043,
+        "median": 0.41025641025641024,
+        "minimum": 0.4017094017094017
+      },
+      "duplicate_reduction": {
+        "maximum": 0.9285714285714286,
+        "median": 0.9285714285714286,
+        "minimum": 0.9285714285714286
+      }
+    },
+    "equal_cpu_with_review": {
+      "coverage_gain": {
+        "maximum": 0.37606837606837606,
+        "median": 0.28205128205128205,
+        "minimum": 0.26495726495726496
+      },
+      "duplicate_reduction": {
+        "maximum": 0.9285714285714286,
+        "median": 0.9285714285714286,
+        "minimum": 0.9285714285714286
+      }
+    }
+  },
+  "rounds": [
+    {
+      "arms": {
+        "batch": {
+          "checker_cpu": 7.690929000000003,
+          "checker_wall": 9.721284441992339,
+          "collapsed": 300,
+          "cpu": 15.682610999999998,
+          "duplicated": 8,
+          "passes": 360,
+          "probe_replays": 3158,
+          "replays": 1028,
+          "review_cpu": 2.3687519999999997,
+          "review_seconds": 2.424544986000001,
+          "unique_uncommitted": 0,
+          "validated": 880,
+          "verified": 623,
+          "violated": 257,
+          "wall": 24.720147248999638,
+          "windows": 14
+        },
+        "project": {
+          "checker_cpu": 8.728071,
+          "checker_wall": 13.065855840010045,
+          "collapsed": 195,
+          "cpu": 15.790750000000001,
+          "duplicated": 112,
+          "passes": 360,
+          "probe_replays": 2190,
+          "replays": 672,
+          "review_cpu": 1.177559,
+          "review_seconds": 1.3746691780002038,
+          "unique_uncommitted": 14,
+          "validated": 585,
+          "verified": 417,
+          "violated": 168,
+          "wall": 25.70960913099998,
+          "windows": 14
+        }
+      },
+      "audit": {
+        "actions": 12720,
+        "claims": 900,
+        "cpu": 1.656415,
+        "histories": 140580,
+        "models": 180,
+        "seconds": 2.314657920999707,
+        "states": 2544,
+        "verified": 636,
+        "violated": 264
+      },
+      "baseline": "2ac67c9e5fae06c3ebf16d131f1372cbd843532d",
+      "campaign_sha256": "67200b13e0b2f72c718c6d29f71d11814f63ecee0a49a8141a136b84c66aaca1",
+      "equal_cpu": {
+        "arms": {
+          "batch": {
+            "duplicated": 8,
+            "passes": 360,
+            "unique_uncommitted": 0,
+            "validated": 880
+          },
+          "project": {
+            "duplicated": 112,
+            "passes": 355,
+            "unique_uncommitted": 9,
+            "validated": 585
+          }
+        },
+        "cpu_budget": 15.682610999999998,
+        "effect": {
+          "both_met": true,
+          "coverage_gain": 0.5042735042735043,
+          "duplicate_reduction": 0.9285714285714286
+        }
+      },
+      "equal_cpu_with_review": {
+        "arms": {
+          "batch": {
+            "duplicated": 8,
+            "passes": 331,
+            "unique_uncommitted": 1,
+            "validated": 805
+          },
+          "project": {
+            "duplicated": 112,
+            "passes": 360,
+            "unique_uncommitted": 14,
+            "validated": 585
+          }
+        },
+        "cpu_budget": 16.968309,
+        "effect": {
+          "both_met": true,
+          "coverage_gain": 0.37606837606837606,
+          "duplicate_reduction": 0.9285714285714286
+        }
+      },
+      "equal_pass": {
+        "both_met": true,
+        "coverage_gain": 0.5042735042735043,
+        "duplicate_reduction": 0.9285714285714286
+      },
+      "execution_order": [
+        "project",
+        "batch"
+      ],
+      "external_control": null,
+      "predictions_sha256": "9bb55e1ef2e4c7558c691c0ecc09689cbca92b60c5a12122b594047acefcab72",
+      "schema": "scout-real-results/1",
+      "uninterrupted": null
+    },
+    {
+      "arms": {
+        "batch": {
+          "checker_cpu": 7.5718850000000035,
+          "checker_wall": 9.73948231899476,
+          "collapsed": 300,
+          "cpu": 15.295113999999998,
+          "duplicated": 8,
+          "passes": 360,
+          "probe_replays": 3158,
+          "replays": 1028,
+          "review_cpu": 2.430289,
+          "review_seconds": 2.6028865479997876,
+          "unique_uncommitted": 0,
+          "validated": 880,
+          "verified": 623,
+          "violated": 257,
+          "wall": 22.95953173899852,
+          "windows": 14
+        },
+        "project": {
+          "checker_cpu": 8.315202000000001,
+          "checker_wall": 10.53173455399019,
+          "collapsed": 195,
+          "cpu": 14.276784,
+          "duplicated": 112,
+          "passes": 360,
+          "probe_replays": 2190,
+          "replays": 672,
+          "review_cpu": 1.1811419999999977,
+          "review_seconds": 1.3922120570000516,
+          "unique_uncommitted": 14,
+          "validated": 585,
+          "verified": 417,
+          "violated": 168,
+          "wall": 21.074431237001136,
+          "windows": 14
+        }
+      },
+      "audit": {
+        "actions": 12720,
+        "claims": 900,
+        "cpu": 1.333537999999999,
+        "histories": 140580,
+        "models": 180,
+        "seconds": 1.7848309820001305,
+        "states": 2544,
+        "verified": 636,
+        "violated": 264
+      },
+      "baseline": "2ac67c9e5fae06c3ebf16d131f1372cbd843532d",
+      "campaign_sha256": "67200b13e0b2f72c718c6d29f71d11814f63ecee0a49a8141a136b84c66aaca1",
+      "equal_cpu": {
+        "arms": {
+          "batch": {
+            "duplicated": 8,
+            "passes": 337,
+            "unique_uncommitted": 1,
+            "validated": 820
+          },
+          "project": {
+            "duplicated": 112,
+            "passes": 360,
+            "unique_uncommitted": 14,
+            "validated": 585
+          }
+        },
+        "cpu_budget": 14.276784,
+        "effect": {
+          "both_met": true,
+          "coverage_gain": 0.4017094017094017,
+          "duplicate_reduction": 0.9285714285714286
+        }
+      },
+      "equal_cpu_with_review": {
+        "arms": {
+          "batch": {
+            "duplicated": 8,
+            "passes": 309,
+            "unique_uncommitted": 1,
+            "validated": 750
+          },
+          "project": {
+            "duplicated": 112,
+            "passes": 360,
+            "unique_uncommitted": 14,
+            "validated": 585
+          }
+        },
+        "cpu_budget": 15.457925999999997,
+        "effect": {
+          "both_met": false,
+          "coverage_gain": 0.28205128205128205,
+          "duplicate_reduction": 0.9285714285714286
+        }
+      },
+      "equal_pass": {
+        "both_met": true,
+        "coverage_gain": 0.5042735042735043,
+        "duplicate_reduction": 0.9285714285714286
+      },
+      "execution_order": [
+        "batch",
+        "project"
+      ],
+      "external_control": null,
+      "predictions_sha256": "9bb55e1ef2e4c7558c691c0ecc09689cbca92b60c5a12122b594047acefcab72",
+      "schema": "scout-real-results/1",
+      "uninterrupted": null
+    },
+    {
+      "arms": {
+        "batch": {
+          "checker_cpu": 7.2847060000000035,
+          "checker_wall": 8.291326638006012,
+          "collapsed": 300,
+          "cpu": 14.497415000000004,
+          "duplicated": 8,
+          "passes": 360,
+          "probe_replays": 3158,
+          "replays": 1028,
+          "review_cpu": 2.7950300000000006,
+          "review_seconds": 3.118024349999814,
+          "unique_uncommitted": 0,
+          "validated": 880,
+          "verified": 623,
+          "violated": 257,
+          "wall": 17.291936765000173,
+          "windows": 14
+        },
+        "batch-full": {
+          "checker_cpu": 8.855425000000071,
+          "checker_wall": 10.639237289000903,
+          "collapsed": 300,
+          "cpu": 17.283569999999997,
+          "duplicated": 0,
+          "passes": 360,
+          "probe_replays": 3204,
+          "replays": 1056,
+          "review_cpu": 2.7242379999999997,
+          "review_seconds": 3.702029095999933,
+          "unique_uncommitted": 0,
+          "validated": 900,
+          "verified": 636,
+          "violated": 264,
+          "wall": 22.632265026999903,
+          "windows": 1
+        },
+        "project": {
+          "checker_cpu": 7.902175,
+          "checker_wall": 10.592906759991365,
+          "collapsed": 195,
+          "cpu": 13.852528,
+          "duplicated": 112,
+          "passes": 360,
+          "probe_replays": 2190,
+          "replays": 672,
+          "review_cpu": 1.1515479999999982,
+          "review_seconds": 1.4138137720001396,
+          "unique_uncommitted": 14,
+          "validated": 585,
+          "verified": 417,
+          "violated": 168,
+          "wall": 18.047215637000136,
+          "windows": 14
+        },
+        "project-full": {
+          "checker_cpu": 7.889534000000002,
+          "checker_wall": 9.719551066995791,
+          "collapsed": 300,
+          "cpu": 12.035823999999991,
+          "duplicated": 0,
+          "passes": 360,
+          "probe_replays": 3204,
+          "replays": 1056,
+          "review_cpu": 1.991654000000004,
+          "review_seconds": 2.114418855999702,
+          "unique_uncommitted": 0,
+          "validated": 900,
+          "verified": 636,
+          "violated": 264,
+          "wall": 14.61396824600024,
+          "windows": 1
+        },
+        "single": {
+          "checker_cpu": 8.449610000000005,
+          "checker_wall": 11.46258414399881,
+          "collapsed": 300,
+          "cpu": 29.182331000000005,
+          "duplicated": 8,
+          "passes": 360,
+          "probe_replays": 3158,
+          "replays": 1028,
+          "review_cpu": 1.9957349999999998,
+          "review_seconds": 2.332726334999734,
+          "unique_uncommitted": 0,
+          "validated": 880,
+          "verified": 623,
+          "violated": 257,
+          "wall": 37.11090432900073,
+          "windows": 14
+        }
+      },
+      "audit": {
+        "actions": 12720,
+        "claims": 900,
+        "cpu": 1.2920040000000022,
+        "histories": 140580,
+        "models": 180,
+        "seconds": 1.6526397030002045,
+        "states": 2544,
+        "verified": 636,
+        "violated": 264
+      },
+      "baseline": "2ac67c9e5fae06c3ebf16d131f1372cbd843532d",
+      "campaign_sha256": "67200b13e0b2f72c718c6d29f71d11814f63ecee0a49a8141a136b84c66aaca1",
+      "equal_cpu": {
+        "arms": {
+          "batch": {
+            "duplicated": 8,
+            "passes": 340,
+            "unique_uncommitted": 2,
+            "validated": 825
+          },
+          "project": {
+            "duplicated": 112,
+            "passes": 360,
+            "unique_uncommitted": 14,
+            "validated": 585
+          },
+          "single": {
+            "duplicated": 4,
+            "passes": 163,
+            "unique_uncommitted": 1,
+            "validated": 395
+          }
+        },
+        "cpu_budget": 13.852528,
+        "effect": {
+          "both_met": true,
+          "coverage_gain": 0.41025641025641024,
+          "duplicate_reduction": 0.9285714285714286
+        }
+      },
+      "equal_cpu_with_review": {
+        "arms": {
+          "batch": {
+            "duplicated": 8,
+            "passes": 305,
+            "unique_uncommitted": 1,
+            "validated": 740
+          },
+          "project": {
+            "duplicated": 112,
+            "passes": 360,
+            "unique_uncommitted": 14,
+            "validated": 585
+          },
+          "single": {
+            "duplicated": 3,
+            "passes": 153,
+            "unique_uncommitted": 0,
+            "validated": 375
+          }
+        },
+        "cpu_budget": 15.004075999999998,
+        "effect": {
+          "both_met": false,
+          "coverage_gain": 0.26495726495726496,
+          "duplicate_reduction": 0.9285714285714286
+        }
+      },
+      "equal_pass": {
+        "both_met": true,
+        "coverage_gain": 0.5042735042735043,
+        "duplicate_reduction": 0.9285714285714286
+      },
+      "execution_order": [
+        "project",
+        "batch",
+        "single",
+        "project-full",
+        "batch-full"
+      ],
+      "external_control": {
+        "both_met": false,
+        "coverage_gain": 0.0,
+        "duplicate_reduction": 0.0
+      },
+      "predictions_sha256": "9bb55e1ef2e4c7558c691c0ecc09689cbca92b60c5a12122b594047acefcab72",
+      "schema": "scout-real-results/1",
+      "uninterrupted": {
+        "both_met": false,
+        "coverage_gain": 0.0,
+        "duplicate_reduction": null
+      }
+    }
+  ],
+  "sources": {
+    "evaluation/real/adjudicate.py": "6f6d3c8c1e467ecd879d89945561d0edbbd975cc8c39a03e494b3bfb1be6bc91",
+    "evaluation/real/capture.py": "7ec17f994aedc83db65c48cc6ffb871677e2e3b07066b3be5c81a5b1f21f9742",
+    "evaluation/real/historical.py": "42166f4f5b2bb37077463d0d69bd9f8014f173ae2c3dbb0e9845df76d74a7581",
+    "evaluation/real/oracle.py": "f745a90a074e976d69017339c0d79e0e9b8ca116ca5e3071e9540bce8990b6b9",
+    "evaluation/real/py_impl.py": "22770779fb3379e559048ef386e518e7f65702d788b285478d7df0a4856da9ff",
+    "evaluation/real/report.py": "0759dd51217a20cb786b085d145a937a7a4caa3381d907310a327ea5bcf102d5",
+    "evaluation/real/retest.py": "064b40bbdbc25a98893551ba0091f31db696976865ae30cedfe78b0f2bc09056",
+    "evaluation/real/score.py": "7e29ed56cc2874577d26db05c9186850e75ae52ba7a34a3b9048d69aa7a0e9d5",
+    "evaluation/real/test_oracle.py": "bee5eab67064d3b1b28b10f635aae93fb4523a8d78978fed5eddf75b78c4f66f",
+    "evaluation/real/test_score.py": "15c80e84b67e8993f56be7c4b74d6aca17cbadc6ee1682c2cc99c98c07f7845f",
+    "evaluation/real/trials.py": "5751d99a0b63a4186011a15da1b686b6b494a285dc6f835690f9be8046f5f222",
+    "evaluation/real/worker.py": "233e929ae15be26881a2f0b5a97b9648478af1aea4915b3d3591f4b42fdf898d",
+    "scout/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scout/__main__.py": "f38afbb8f12cfe37cba92845f3c01abeff5287ae68f37057ab662e849ad84ea0",
+    "scout/adapters.py": "8e28c69fd3fd3ddd327a1dd2d801365a161a461528c7813c1c6f1127f9c56035",
+    "scout/assurance.py": "561f981d8404e265c916dfe8a5d2b6097265837db78196a3f6c638bc4a38ad67",
+    "scout/audit.py": "ffeb80afed570c5257e454c4a0778dd7891b3903747b0e6f3419cca35ed1316d",
+    "scout/batch.py": "f23fc8229a95a604727fdc196ee87fd9d9977d12e5cb017039c538cc4e151dd7",
+    "scout/bridge.py": "b55a0150c84bb8a9d7c80d3a45029b71206bc00cdac1596c824da7ffc72c498c",
+    "scout/campaign.py": "d4002ffcf87c215296e96d4888841c3fb2ddb95f5fe29f1411164de472e652d4",
+    "scout/campaign_diff.py": "719e0ed3be2b00f60779581f71f45eb9389ac9ee818b89d77a4e7492c00ec2e6",
+    "scout/campaign_report.py": "c63a05458959267c1448002bf29ebb3c6aa9cedfcd5bd480da5123ace90767d5",
+    "scout/charter.py": "ab8bb9edfa869f0c51a41f48ac013d57691a49c4110ac4a3fa09c9f37f84e365",
+    "scout/compare.py": "6016f6b11977b99f4f23f09c16b4cc436117332e6619178fe80a465e3be2f5be",
+    "scout/contrast.py": "206c948afa27c05d436319bb5478ff2c6e486a46fe51ac63182921875901b0d0",
+    "scout/coverage.py": "0c657a558a5ea5b7cc0796b95ded909d8a9657a9ada40d8a0bf37370c532793e",
+    "scout/discovery.py": "d12dc5bfbfb6ab32df77bb4bb74552235fe4b66986cd7184358eedcda44c6673",
+    "scout/engine.py": "8d8ea2fc93f88b6f9ec2ba4ee84d81564eeb526175d9b26934dd524301651c9e",
+    "scout/explore.py": "e71f05859086586ce1b494c4565183db8bbe9c836d740fb6d4a7b1fc3d631b68",
+    "scout/fidelity.py": "6b5e3877f8cc76f73620b9b13bd7fbd754ecbf5ca6a2f6ef1ab1530bd3f84301",
+    "scout/gates.py": "d31e660d86abddb737dad161f36d875941de57cd97fe05e8aecf3edcd8e99e7c",
+    "scout/generate.py": "114127170728fa4639429fdcbd214467c53d8ee62a7f95fd51c539ffec4374da",
+    "scout/inventory.py": "1bec870b7bfd18ff2128a608e10e7337f09612d7737b4adb8e6631d8e2af8410",
+    "scout/lean.py": "22b294e2aa985147c426b99123feaca585838a275bf7b2804ae7c6d15979d0fb",
+    "scout/maintenance.py": "f5caae3abf662ed60eca212ab16c5bb9d6143ed9969a1ba9670eada34277d75d",
+    "scout/miner.py": "46f4a4d764c51091227b19eaabbad620b18d6d4801d5bab7584debd0f60f1af6",
+    "scout/paired_history.py": "3e0052cb94a3a4535294daa852a24a89d3fdbd5dafc200c328dc2d93240f4d10",
+    "scout/patterns.py": "3c09d201dd94bf390b1ea60b4d4b255acd33513a6de2164cb21f574736963f9b",
+    "scout/planner.py": "a8a1b42d924dac4103b9a99f0b54c501f2c544c666823319173afe4f685795b4",
+    "scout/portable.py": "6d23375e4b72d27a5aa2d84e6843c1770cac0cd914a43c00136e557f64064e4c",
+    "scout/project.py": "16e4f243fd53d27a4d497a1214b75c5648347412bc01015583c8bd69fc1824ae",
+    "scout/project_cli.py": "33e539759879e4294bf09b4885e1ddbc55469ea2c56b45111567709c3de029f8",
+    "scout/qualification.py": "90ba201ef0c468525bc12f5fe99aa834386e108a0c9b5fcaa99b7c0ccc0947e9",
+    "scout/qualification_report.py": "4877491c1022776ef84ee40f9a4859851e3834122b30a4e8f11703080f2e1643",
+    "scout/relations.py": "52c4572e38e726db8ec0f4b8fd30804c39f78868f7804efe5102862e9b2261a5",
+    "scout/viewer.py": "5a69446555df7417f51a662fc84e0b3c4c8e3baff8ed53a02e7a073b57b713e8",
+    "scout/witness.py": "cebb2b33c108b43994056af25651d9f5045ec9af8feda4a477f3f01b00b6995c",
+    "scout/workflow.py": "bbaf3cf687c144ee609ff27400185811826ab026cc92b173ca0d74db04817a13"
+  }
+}

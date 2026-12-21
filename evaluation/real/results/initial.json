@@ -1,0 +1,180 @@
+{
+  "arms": {
+    "batch": {
+      "checker_cpu": 15.753217000000005,
+      "checker_wall": 44.97025894298804,
+      "collapsed": 300,
+      "cpu": 28.492964999999998,
+      "duplicated": 8,
+      "passes": 360,
+      "probe_replays": 3158,
+      "replays": 1028,
+      "review_cpu": 2.076373,
+      "review_seconds": 2.0881705239999064,
+      "unique_uncommitted": 0,
+      "validated": 880,
+      "verified": 623,
+      "violated": 257,
+      "wall": 71.94769511900085,
+      "windows": 14
+    },
+    "batch-full": {
+      "checker_cpu": 8.69634499999993,
+      "checker_wall": 9.378944798003886,
+      "collapsed": 300,
+      "cpu": 17.877448,
+      "duplicated": 0,
+      "passes": 360,
+      "probe_replays": 3204,
+      "replays": 1056,
+      "review_cpu": 2.9868950000000005,
+      "review_seconds": 3.1086460800001987,
+      "unique_uncommitted": 0,
+      "validated": 900,
+      "verified": 636,
+      "violated": 264,
+      "wall": 20.832393517000128,
+      "windows": 1
+    },
+    "project": {
+      "checker_cpu": 9.797430999999998,
+      "checker_wall": 21.18529123599592,
+      "collapsed": 195,
+      "cpu": 16.24032,
+      "duplicated": 112,
+      "passes": 360,
+      "probe_replays": 2190,
+      "replays": 672,
+      "review_cpu": 1.2875420000000002,
+      "review_seconds": 1.2983214050000242,
+      "unique_uncommitted": 14,
+      "validated": 585,
+      "verified": 417,
+      "violated": 168,
+      "wall": 33.00154336400101,
+      "windows": 14
+    },
+    "project-full": {
+      "checker_cpu": 8.781527999999998,
+      "checker_wall": 10.897520550994159,
+      "collapsed": 300,
+      "cpu": 13.190066000000002,
+      "duplicated": 0,
+      "passes": 360,
+      "probe_replays": 3204,
+      "replays": 1056,
+      "review_cpu": 1.486809000000001,
+      "review_seconds": 1.5937545199999477,
+      "unique_uncommitted": 0,
+      "validated": 900,
+      "verified": 636,
+      "violated": 264,
+      "wall": 16.108667872000296,
+      "windows": 1
+    },
+    "single": {
+      "checker_cpu": 10.31727099999999,
+      "checker_wall": 16.136370631995305,
+      "collapsed": 300,
+      "cpu": 35.559894,
+      "duplicated": 8,
+      "passes": 360,
+      "probe_replays": 3158,
+      "replays": 1028,
+      "review_cpu": 2.206468,
+      "review_seconds": 2.2494245259999843,
+      "unique_uncommitted": 0,
+      "validated": 880,
+      "verified": 623,
+      "violated": 257,
+      "wall": 56.207873612999265,
+      "windows": 14
+    }
+  },
+  "audit": {
+    "actions": 12720,
+    "claims": 900,
+    "cpu": 1.662567,
+    "histories": 140580,
+    "models": 180,
+    "seconds": 2.5032110920001287,
+    "states": 2544,
+    "verified": 636,
+    "violated": 264
+  },
+  "baseline": "2ac67c9e5fae06c3ebf16d131f1372cbd843532d",
+  "campaign_sha256": "67200b13e0b2f72c718c6d29f71d11814f63ecee0a49a8141a136b84c66aaca1",
+  "equal_cpu": {
+    "arms": {
+      "batch": {
+        "duplicated": 4,
+        "passes": 163,
+        "unique_uncommitted": 1,
+        "validated": 395
+      },
+      "project": {
+        "duplicated": 112,
+        "passes": 360,
+        "unique_uncommitted": 14,
+        "validated": 585
+      },
+      "single": {
+        "duplicated": 4,
+        "passes": 167,
+        "unique_uncommitted": 1,
+        "validated": 405
+      }
+    },
+    "cpu_budget": 16.24032,
+    "effect": {
+      "both_met": false,
+      "coverage_gain": -0.3247863247863248,
+      "duplicate_reduction": 0.9642857142857143
+    }
+  },
+  "equal_cpu_with_review": {
+    "arms": {
+      "batch": {
+        "duplicated": 3,
+        "passes": 146,
+        "unique_uncommitted": 1,
+        "validated": 355
+      },
+      "project": {
+        "duplicated": 112,
+        "passes": 360,
+        "unique_uncommitted": 14,
+        "validated": 585
+      },
+      "single": {
+        "duplicated": 4,
+        "passes": 158,
+        "unique_uncommitted": 0,
+        "validated": 385
+      }
+    },
+    "cpu_budget": 17.527862,
+    "effect": {
+      "both_met": false,
+      "coverage_gain": -0.39316239316239315,
+      "duplicate_reduction": 0.9732142857142857
+    }
+  },
+  "equal_pass": {
+    "both_met": true,
+    "coverage_gain": 0.5042735042735043,
+    "duplicate_reduction": 0.9285714285714286
+  },
+  "external_control": {
+    "both_met": false,
+    "coverage_gain": 0.0,
+    "duplicate_reduction": 0.0
+  },
+  "predictions_sha256": "9bb55e1ef2e4c7558c691c0ecc09689cbca92b60c5a12122b594047acefcab72",
+  "schema": "scout-real-results/1",
+  "uninterrupted": {
+    "both_met": false,
+    "coverage_gain": 0.0,
+    "duplicate_reduction": null
+  }
+}

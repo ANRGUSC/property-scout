@@ -1,0 +1,20 @@
+{
+  "graph_mode_pairs": 590,
+  "agreements": {
+    "ltl": {
+      "Verified": 22324,
+      "Violated": 41396
+    },
+    "fair_ltl": {
+      "Verified": 5780,
+      "Violated": 8380
+    },
+    "recover": {
+      "Verified": 620,
+      "Violated": 560
+    }
+  },
+  "witnesses_replayed": 100672,
+  "paired_queries": 79060,
+  "inputs_and_verdicts_sha256": "a75b87ca3e4c85ebcde3512c822bbb92d1ae2dd939d21d2c728bfdd388166c0f"
+}

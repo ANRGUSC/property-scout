@@ -9,13 +9,20 @@ from .campaign_diff import VERDICTS, _index
 from .witness import explain
 
 
-def _expect(label, obj, **fields):
-    # JSON distinguishes true and 1, unlike Python container equality.
-    def encode(value):
-        return json.dumps(value, sort_keys=True, allow_nan=False)
+_encode = json.JSONEncoder(sort_keys=True, allow_nan=False).encode
 
+
+def _expect(label, obj, **fields):
     for key, expected in fields.items():
-        if key not in obj or encode(obj[key]) != encode(expected):
+        if key not in obj:
+            raise ValueError(f"{label}: missing or mismatched {key}")
+        value = obj[key]
+        # Most fields are scalar. Require exact types (True == 1 in Python).
+        # Keep canonical comparison for nested data and non-finite rejection.
+        if type(value) is type(expected) and type(value) in (str, int, bool, type(None)):
+            if value == expected:
+                continue
+        if _encode(value) != _encode(expected):
             raise ValueError(f"{label}: missing or mismatched {key}")
 
 
@@ -72,19 +79,19 @@ def _check_coverage(label, graph, job, kind, cell):
         _expect(label, cell, coverage=dict(status="not-applicable", probes=[]))
         return 0
     probes = cell["coverage"]["probes"]
-    # Bind each recorded result to the exact occurrence and original fairness.
-    # measure() replays negative probes and derives the complete summary.
-    answers = {}
-    ast, fair = job
-    for i, (probe, (_, variant)) in enumerate(zip(probes, coverage.variants(ast), strict=True)):
-        if i >= 128 or not isinstance(probe, dict):
-            raise ValueError(f"{label}: invalid coverage probes")
-        _outcome(label, probe.get("result"))
-        answers[variant, fair] = probe["result"]
 
     def recorded(_, queries):
-        if set(queries) != answers.keys():
+        # For one job, changing different leaf positions produces distinct
+        # queries in occurrence order. Bind each answer once, then let measure
+        # replay it and reconstruct all metadata for the exact comparison below.
+        if len(probes) != len(queries):
             raise ValueError(f"{label}: coverage probes changed")
+        answers = {}
+        for probe, query in zip(probes, queries, strict=True):
+            if not isinstance(probe, dict):
+                raise ValueError(f"{label}: invalid coverage probes")
+            _outcome(label, probe.get("result"))
+            answers[query] = probe["result"]
         return answers
 
     checked = coverage.measure(graph, [job], recorded)
@@ -92,12 +99,12 @@ def _check_coverage(label, graph, job, kind, cell):
     return sum(probe["result"]["verdict"] == "Violated" for probe in probes)
 
 
-def audit(manifest_path, ledger, approved):
+def audit(manifest_path, ledger, approved, *, _snapshot=None):
     """Check primary evidence consistency without invoking a model checker."""
-    manifest, planned = campaign.plan(manifest_path, approved)
+    manifest, planned = campaign.plan(manifest_path, approved, _snapshot=_snapshot)
     rows = _index(ledger)
     _expect("campaign", ledger, component=manifest["component"],
-            manifest_sha256=fingerprint(manifest))
+            manifest_sha256=_snapshot.digest if _snapshot is not None else fingerprint(manifest))
     expected = {(name, check[0]) for name, *_, checks in planned for check in checks}
     if rows.keys() != expected:
         raise ValueError("ledger must cover exactly the approved model/requirement pairs")
