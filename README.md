@@ -1,10 +1,50 @@
 # Property Scout
 
+Check a stated requirement against a finite model, replay the counterexample and
+decide what to check next. The **v2 campaign workflow** keeps a local history
+of model revisions, requirements and evidence. It is under review.
+
+## Try a campaign with Python 3.11+
+
+From a fresh checkout, run the following commands. They need only Python and its
+standard library. Use a new database filename.
+
+```sh
+python -m scout init queue.db examples/requirements/campaign.json --model drain --model stalled
+python -m scout run queue.db --budget 2
+python -m scout report queue.db -o review.html
+python -m scout coverage queue.db
+```
+
+Open **review.html**. Three bounded checks pass and one fails. Follow the stop
+action in the stalled worker to see why its queue never empties. The overall
+assessment stays inconclusive until independent checking and human review are
+complete. The raw failure remains available.
+
+| Goal | Start here |
+|---|---|
+| Inventory the models and see which claims use each observable | [Discovery and candidate questions](docs/inventory.md) |
+| Persist runs, choose the next experiments and compare revisions | [Campaign guide](docs/projects.md) · [Planner](docs/planner.md) |
+| Import a generated Go or Rust scenario | [Artifact bridge](docs/bridge.md) · [Rust scheduler](examples/rust_campaign/README.md) |
+| Model a mutable API and replay a failure on actual objects | [OrderedDict cache experiment](examples/lru_cache/README.md) |
+| Check a single manifest with one or two engines | [Standalone checks](docs/campaign.md) · [Portable checker](docs/portable.md) |
+| Understand a verdict and what still needs review | [Eight gates](docs/gates.md) · [Witness replay](docs/witness.md) · [Offline audit](docs/audit.md) |
+| Examine the experiments | [Checker agreement](evaluation/conformance.md) · [Coverage study](evaluation/coverage-study.md) |
+| Guide a coding agent | [Campaign workflow for agents](skills/property-scout/SKILL.md) |
+
+The native and portable checkers agreed on 79,060 paired finite-model queries.
+That result concerns the tested inputs. In a separate diagnostic study, six
+of eight planted formula problems were flagged even though all eight triggers
+were reachable. The [earlier blinded pilot](evaluation/blind-scheduler/) found
+no detection advantage over the direct workflow.
+
+## Source-based discovery
+
 Run a bounded verification experiment from a source checkout. Property Scout detects supported transition APIs, generates a compiled driver, chooses observable events and facts, tests temporal properties through [Stateright Frontends](https://github.com/ANRGUSC/stateright-frontends) and [Stateright-TL](https://github.com/ANRGUSC/stateright-tl), and produces an offline debugger. It can also turn a subset of the results into machine-checked Lean theorems.
 
 **Evidence.** The [agent comparison](evaluation/README.md) used six independent agents and three real repositories. At ten checks per system, agents using Frontends alone and Scout-assisted agents each caught 18/18 planted changes. The unattended shortlist caught 8/18. [Explore each change](evaluation/Agent-Study.html) in a local browser. [Inspect the 33 generated SDDE proofs](evaluation/lean/Scout.lean). The earlier manual pilot is archived below.
 
-## Quick start
+### Native setup
 
 Use a trusted checkout on Linux with Python 3.11+, Git, Rust 1.90 with Cargo and, for the Go experiment, Go 1.24.6. The CLI has no Python runtime dependencies. Build the engine once. The pinned frontend engine depends on Stateright-TL revision `0dd29efec94915701699186725b6426235737f91`.
 

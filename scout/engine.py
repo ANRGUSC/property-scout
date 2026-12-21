@@ -35,10 +35,10 @@ def check_graph(g):
         if type(s) != int or not 0 <= s < len(rows):
             raise ValueError("invalid state")
 
+    for s in g["initial"]:
+        state(s)
     seen = set(g["initial"])
     todo = deque(seen)
-    for s in seen:
-        state(s)
     while todo:
         s = todo.popleft()
         row = rows[s]
@@ -68,10 +68,40 @@ def run(g, jobs, limit=100000, seconds=90, backend="stateright-tl", *, kind="ltl
         raise ValueError("CTL* requires Stateright-TL")
     if not jobs:
         return {}
+    check_graph(g)
+    # Frontends assigns dense IDs in discovery order. A supplied graph can
+    # number its rows differently. Keep action order (including parallel
+    # edges) intact and restore the caller's IDs after native replay.
+    order = list(dict.fromkeys(g["initial"]))
+    dense = {state: i for i, state in enumerate(order)}
+    for state in order:
+        for edge in g["rows"][state]["actions"]:
+            dest = edge["to"]
+            if dest not in dense:
+                dense[dest] = len(order)
+                order.append(dest)
+    remap = any(i != s for i, s in enumerate(order))
+    if remap:
+        g = dict(g, initial=[dense[s] for s in g["initial"]], rows=[
+            dict(g["rows"][s], actions=[
+                dict(edge, to=dense[edge["to"]]) for edge in g["rows"][s]["actions"]
+            ]) for s in order
+        ])
+    answers = _run_dense(g, jobs, limit, seconds, backend, kind)
+    if remap:
+        for result in answers.values():
+            if "trace" in result:
+                trace = result["trace"]
+                trace["start"] = order[trace["start"]]
+                for hop in trace["prefix"] + trace["cycle"]:
+                    hop["to"] = order[hop["to"]]
+    return answers
+
+
+def _run_dense(g, jobs, limit, seconds, backend, kind):
     frontend()
     from evidence import replay
 
-    check_graph(g)
     ids = {}
     nodes = []
 
