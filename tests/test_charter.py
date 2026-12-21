@@ -92,6 +92,26 @@ class CharterTests(unittest.TestCase):
         self.assertIn("conflict", cell(report)["reasons"])
         self.assertFalse(cell(report)["satisfied"])
 
+    def test_repeat_evidence_cannot_be_omitted(self):
+        record = self.reviewed()
+        record.pop("repeat")
+        report = charter.compare(self.manifest, [record], self.inventory)
+        self.assertEqual(report["coverage"]["satisfied"], 0)
+        self.assertIn("repeat-missing", cell(report)["reasons"])
+
+    def test_scope_identity_survives_remapping_but_detects_scope_reduction(self):
+        original = charter.compare(self.manifest, [], self.inventory)
+        self.inventory["targets"].reverse()
+        for target in self.inventory["targets"]:
+            if target["representation"] == "API replay":
+                target["model"] = "api"
+        mapped = charter.compare(self.manifest, [], self.inventory)
+        self.assertEqual(mapped["scope_sha256"], original["scope_sha256"])
+        self.assertNotEqual(mapped["charter_sha256"], original["charter_sha256"])
+        self.inventory["targets"].pop()
+        reduced = charter.compare(self.manifest, [], self.inventory)
+        self.assertNotEqual(reduced["scope_sha256"], original["scope_sha256"])
+
     def test_stale_input_and_disputed_mappings(self):
         for name, value, reason in [
             ("machine", "new-machine", "mapping-mismatch"),
@@ -130,6 +150,7 @@ class CharterTests(unittest.TestCase):
         for change in (
             dict(in_scope=1), dict(in_scope=False), dict(machine=" "),
             dict(configuration="elsewhere"), dict(model="other"), dict(expected="Possible"),
+            dict(expected="Violated"),
             dict(requirement_sha256="a" * 64), dict(extra=True), dict(model="bad name"),
         ):
             inventory = deepcopy(self.inventory)
@@ -165,6 +186,8 @@ class CharterTests(unittest.TestCase):
             alias = Path(tmp) / "alias"
             alias.hardlink_to(self.db)
             self.assertEqual(self.invoke(inventory, "-o", alias)[0], 2)
+            for suffix in ("-wal", "-shm", "-journal"):
+                self.assertEqual(self.invoke(inventory, "-o", str(self.db) + suffix)[0], 2)
             broken = Path(tmp) / "invalid.json"
             broken.write_text('{"schema":"wrong",' + inventory.read_text()[1:])
             self.assertEqual(self.invoke(broken)[0], 2)

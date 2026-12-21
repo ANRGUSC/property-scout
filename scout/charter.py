@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import sqlite3
+from tempfile import NamedTemporaryFile
 
 from . import planner, project
 from .adapters import fingerprint
@@ -38,7 +39,7 @@ def _validate(charter, component):
         seen.add(coord)
         if type(target["in_scope"]) is not bool:
             raise ValueError("in_scope must be a boolean")
-        if not target["in_scope"] or "reason" in target:
+        if not target["in_scope"] or target.get("expected") == "Violated" or "reason" in target:
             string(target.get("reason"))
         if target.get("expected", "Verified") not in EXPECTED:
             raise ValueError("expected must be Verified or Violated")
@@ -90,8 +91,8 @@ def _assess(target, models, requirements, observations, recommendations):
     if digest and requirement in requirements and requirements[requirement] != digest:
         issue("claim-mismatch", "Review the changed contract against the charter before updating the pin.")
     if row["reasons"]:
-        if key in observations:
-            row["state"] = "stale"
+        if key in observations and observations[key]["run_id"] is not None:
+            row.update(state="stale", run_id=observations[key]["run_id"])
         return row
 
     observed = observations[key]
@@ -103,6 +104,9 @@ def _assess(target, models, requirements, observations, recommendations):
         row["changed"] = observed["changed"]
     if row["state"] != "current":
         return row
+    row.update(gate_outcomes=observed["gate_outcomes"], matching_runs=observed["matching_runs"])
+    if row["repeat_status"] is None:
+        issue("repeat-missing", "Record an audited repeat on the same inputs.")
     if not digest:
         issue("unpinned-claim", "Bind this target to a reviewed requirement digest.")
     if row["raw_status"] in EXPECTED and row["raw_status"] != row["expected"]:
@@ -149,7 +153,7 @@ def _suggest(rows):
                 row["proposed_comparison"] = dict(
                     axis=axis, before=source[axis], after=row[axis],
                     model=source["model"], requirement=source["requirement"],
-                    run_id=source["run_id"])
+                    run_id=source["run_id"], source_satisfied=source["satisfied"])
                 break
 
 
@@ -173,7 +177,10 @@ def compare(manifest, history, charter):
             groups[row[axis]].append(row)
         dimensions[axis] = [dict(value=k, **_counts(groups[k])) for k in sorted(groups)]
     listed = {(t["model"], t["requirement"]) for t in targets}
+    # Changing a model mapping or reordering targets leaves the intended checks stable.
+    scope = [{key: row.get(key) for key in (*AXES, "expected", "requirement_sha256")} for row in rows]
     return dict(schema="scout-charter-assessment/1", component=manifest["component"],
+                scope_sha256=fingerprint(dict(component=manifest["component"], targets=scope)),
                 reference=charter["reference"], manifest_sha256=summary["manifest_sha256"],
                 charter_sha256=fingerprint(charter), coverage=_counts(rows), dimensions=dimensions,
                 cells=rows, excluded=[t for t in targets if not t["in_scope"]],
@@ -191,23 +198,45 @@ def register(sub):
                      help="write the report and exit 1 if an in-scope target needs review")
 
 
+def _guard_output(output, database, charter):
+    if output.is_symlink() or (output.exists() and not output.is_file()):
+        raise ValueError("choose a regular output file")
+    database = database.resolve()
+    protected = [charter, database]
+    protected.extend(Path(str(database) + suffix) for suffix in ("-wal", "-shm", "-journal"))
+    for path in protected:
+        if output.resolve() == path.resolve() or (output.exists() and path.exists()
+                                                  and output.samefile(path)):
+            raise ValueError("choose distinct input and output paths")
+
+
+def _write_report(output, body):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    f = NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent, delete=False)
+    staged = Path(f.name)
+    try:
+        with f:
+            f.write(body + "\n")
+        staged.replace(output)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def dispatch(a, parser):
     try:
         path = a.charter.resolve()
-        if a.output and any(a.output.resolve() == p.resolve() or
-                            (a.output.exists() and a.output.samefile(p))
-                            for p in (a.database, path)):
-            raise ValueError("choose distinct input and output paths")
+        if a.output:
+            _guard_output(a.output, a.database, path)
         charter = read_local(path.parent, path.name)
         with project.connect(a.database) as db:
-            db.execute("BEGIN")
+            if not db.in_transaction:
+                db.execute("BEGIN")
             version, manifest = project.version(db)
             result = compare(manifest, project.history(db), charter)
         result["version"] = version
         body = json.dumps(result, ensure_ascii=False, indent=2)
         if a.output:
-            a.output.parent.mkdir(parents=True, exist_ok=True)
-            a.output.write_text(body + "\n", encoding="utf-8")
+            _write_report(a.output, body)
         else:
             print(body)
         if a.fail_on_review and result["coverage"]["needs_review"]:

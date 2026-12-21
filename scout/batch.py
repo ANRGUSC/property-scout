@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import sqlite3
+from tempfile import NamedTemporaryFile
 import time
 
 from . import campaign, gates, planner, project
@@ -71,19 +72,23 @@ def _load(db, name):
             or not 0 <= completed <= len(plan["selected"])):
         raise ValueError("invalid batch plan or cursor")
     _selection(manifest, plan["selected"])
+    gates._reviews(plan["reviews"])
     return plan, manifest, completed
 
 
-def _check_run(plan, ordinal, run):
+def _check_run(plan, manifest, ordinal, run):
     model = plan["selected"][ordinal]
     if run["version"] != plan["version"] or run["reviews"] != plan["reviews"]:
         raise ValueError("checkpoint has different version or reviews")
+    expected = {(model, r["id"]) for r in manifest["requirements"]}
+    for rows in (run["gates"], run["ledger"]["cells"], run["repeat"]["cells"]):
+        if len(rows) != len(expected) or {(c["model"], c["requirement"]) for c in rows} != expected:
+            raise ValueError("checkpoint must cover exactly one model and all requirements")
     for ledger in (run["ledger"], run["repeat"]):
         if (ledger["manifest_sha256"] != plan["manifest_sha256"]
                 or ledger["engines"] != plan["engines"]
                 or ledger["limits"] != dict(seconds_per_model_query_kind=plan["seconds"],
-                                            product_nodes=plan["product_limit"])
-                or {c["model"] for c in ledger["cells"]} != {model}):
+                                            product_nodes=plan["product_limit"])):
             raise ValueError("checkpoint differs from frozen model, limits or checker")
         if plan["backend"] == "dual" and any(
                 c["cross_check"]["engine_sha256"] != plan["portable_sha256"]
@@ -92,7 +97,7 @@ def _check_run(plan, ordinal, run):
 
 
 def _report(db, name):
-    plan, _, count = _load(db, name)
+    plan, manifest, count = _load(db, name)
     completed, queue = [], []
     for index, run_id, digest in db.execute(
             "SELECT ordinal,run_id,digest FROM scout_checkpoints WHERE name=? ORDER BY ordinal",
@@ -102,7 +107,7 @@ def _report(db, name):
         run = project.get_run(db, run_id)
         if db.execute("SELECT digest FROM runs WHERE id=?", (run_id,)).fetchone()[0] != digest:
             raise ValueError("checkpoint run digest mismatch")
-        _check_run(plan, index, run)
+        _check_run(plan, manifest, index, run)
         decisions = []
         for row in run["gates"]:
             decision = {k: row[k] for k in ("requirement", "raw_status", "repeat_status", "status")}
@@ -120,6 +125,7 @@ def _report(db, name):
                 schema="scout-handoff/1", plan_sha256=fingerprint(plan),
                 reviews_sha256=fingerprint(plan["reviews"]), current_version=current,
                 stale=current != plan["version"], completed=completed, pending=pending,
+                progress=dict(completed=count, total=len(plan["selected"]), reviews=len(queue)),
                 next_model=pending[0] if pending else None, review_queue=queue,
                 status="complete" if not pending else "stale" if current != plan["version"] else "paused",
                 scope="Checkpoint completion records execution only. Verdicts concern supplied graphs only.")
@@ -132,10 +138,18 @@ def validate(db):
             _report(db, name)
 
 
-def handoff(database, name):
+def handoff(database, name=None):
     with project.connect(database) as db:
         db.execute("BEGIN")
-        return _report(db, name)
+        if name is not None:
+            return _report(db, name)
+        batches = []
+        if _exists(db):
+            for key, in db.execute("SELECT name FROM scout_batches ORDER BY name"):
+                report = _report(db, key)
+                batches.append({k: report[k] for k in ("name", "version", "plan_sha256", "stale",
+                                                       "status", "progress", "next_model")})
+        return dict(schema="scout-batches/1", batches=batches)
 
 
 def _step(database, name, deadline):
@@ -155,7 +169,7 @@ def _step(database, name, deadline):
             return "deadline"
         run = project.run(db, [plan["selected"][index]], expected_version=plan["version"],
                           **{key: plan[key] for key in ("reviews", "backend", "seconds", "product_limit")})
-        _check_run(plan, index, run)
+        _check_run(plan, manifest, index, run)
         digest = db.execute("SELECT digest FROM runs WHERE id=?", (run["run_id"],)).fetchone()[0]
         db.execute("INSERT INTO scout_checkpoints VALUES(?,?,?,?)",
                    (name, index, run["run_id"], digest))
@@ -200,7 +214,7 @@ def start(database, name, *, models=None, budget=None, reviews=None, backend="po
         if db.execute("SELECT 1 FROM scout_batches WHERE name=?", (name,)).fetchone():
             raise ValueError("batch name exists, use resume")
         revision, manifest = project.version(db)
-        selected = (planner.prioritize(manifest, list(project.history(db)), budget)["selected"]
+        selected = (planner.prioritize(manifest, project.history(db), budget)["selected"]
                     if budget is not None else list(models))
         _selection(manifest, selected)
         plan = dict(schema="scout-batch/1", name=name, version=revision,
@@ -218,7 +232,8 @@ def register(sub):
     for name, help_text in COMMANDS.items():
         cmd = sub.add_parser(name, help=help_text, description=help_text)
         cmd.add_argument("database", type=Path)
-        cmd.add_argument("--name", required=True, help="unique batch identifier within this project")
+        cmd.add_argument("--name", required=name != "handoff",
+                         help="batch identifier within this project (omit on handoff to list plans)")
         if name == "batch":
             choice = cmd.add_mutually_exclusive_group(required=True)
             choice.add_argument("--model", action="append", help="repeat in desired order")
@@ -235,6 +250,19 @@ def register(sub):
         cmd.add_argument("-o", "--output", type=Path)
 
 
+def _write(path, content):
+    # The database is authoritative. A reader should only see complete JSON.
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            file.write(content + "\n")
+            file.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
 def dispatch(a, parser):
     try:
         if a.output:
@@ -248,6 +276,8 @@ def dispatch(a, parser):
         if a.task == "batch":
             reviews = (json.loads(a.reviews.read_bytes(), object_pairs_hook=campaign.without_duplicates)
                        if a.reviews else [])
+            if reviews is None:
+                raise ValueError("expected a JSON array of reviews")
             data = start(a.database, a.name, models=a.model, budget=a.budget, backend=a.backend,
                          reviews=reviews, seconds=a.seconds, product_limit=a.product_limit,
                          max_models=a.max_models, deadline=a.deadline, plan_only=a.plan_only)
@@ -257,11 +287,12 @@ def dispatch(a, parser):
             data = handoff(a.database, a.name)
         content = json.dumps(data, ensure_ascii=False, indent=2)
         if a.output:
-            a.output.parent.mkdir(parents=True, exist_ok=True)
-            a.output.write_text(content + "\n", encoding="utf-8")
+            _write(a.output, content)
         else:
             print(content)
-        if a.fail_on_review and (data["review_queue"] or data["pending"] or data["stale"]):
+        if a.fail_on_review and any(
+                r["progress"]["reviews"] or r["status"] != "complete" or r["stale"]
+                for r in data.get("batches", [data])):
             parser.exit(1, f"{a.task}: incomplete or review required\n")
     except KeyboardInterrupt:
         parser.exit(130, f"{a.task}: interrupted, inspect handoff before resuming\n")

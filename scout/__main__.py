@@ -140,8 +140,8 @@ def run_campaign_command(a, parser):
 def main():
     ap = argparse.ArgumentParser(prog="python -m scout")
     sub = ap.add_subparsers(dest="task", required=True)
-    from . import assurance, batch, charter, fidelity, project_cli
-    extensions = (project_cli, batch, assurance, charter, fidelity)
+    from . import assurance, batch, charter, fidelity, maintenance, project_cli
+    extensions = (project_cli, batch, assurance, charter, fidelity, maintenance)
     for extension in extensions:
         extension.register(sub)
     campaign = sub.add_parser("campaign", help="Check explicit requirements on approved local models")
@@ -325,4 +325,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

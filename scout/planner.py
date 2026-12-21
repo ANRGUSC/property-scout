@@ -63,6 +63,9 @@ def _history(history):
         gates = _index(run.get("gates", []), ("model", "requirement"))
         if gates.keys() - cells.keys():
             raise ValueError("orphan gate assessment")
+        # A long-lived campaign may contain large traces, occurrence probes and
+        # duplicate ledgers. Keep only the fields used to compare observations.
+        header = {k: ledger.get(k) for k in ("component", "manifest_sha256")}
         for pair, cell in cells.items():
             gate = gates.get(pair)
             repeat = repeats.get(pair, {}).get("status")
@@ -73,7 +76,13 @@ def _history(history):
                                ("requirement_sha256", "requirement_sha256")):
                     if key in gate and cell.get(f) != gate[key]:
                         raise ValueError("gate assessment differs from recorded result")
-            records[pair].append((number, ledger, cell, gate, repeat))
+            obs = {k: cell[k] for k in ("status", "adequacy", "requirement_sha256",
+                                        "revision", "bounds", "evidence_sha256", *AXES) if k in cell}
+            for field in ("coverage", "cross_check"):
+                obs[field] = {"status": cell.get(field, {}).get("status")}
+            if gate is not None:
+                gate = {k: gate[k] for k in ("status", "gates") if k in gate}
+            records[pair].append((number, header, obs, gate, repeat))
     return records
 
 

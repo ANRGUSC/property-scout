@@ -89,9 +89,9 @@ def _perform(a, db):
 
     revision, manifest = project.version(db)
     if a.task == "coverage":
-        return summarize(manifest, list(project.history(db)))
+        return summarize(manifest, project.history(db))
     if a.task == "plan" or a.budget is not None:
-        plan = prioritize(manifest, list(project.history(db)), a.budget)
+        plan = prioritize(manifest, project.history(db), a.budget)
         if a.task == "plan":
             return plan
         selected = plan["selected"]
