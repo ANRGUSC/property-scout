@@ -1,3 +1,11 @@
+# Property Scout 2.3 release assessment
+
+[Discovery](induction.md) ranks hypotheses on one explicit graph. Transfer
+checks use a second graph with the same observable vocabulary. All
+suggestions require review. [Five implementation studies](../evaluation/v23/README.md)
+found 13 reference matches among 50 suggestions and eight failed transfers.
+The CLI retains the existing portable installation and database schema.
+
 # Property Scout 2.2 release assessment
 
 The 2.2 candidate adds opt-in supplemental branching-time and client-history

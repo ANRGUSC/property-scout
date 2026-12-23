@@ -27,3 +27,8 @@ class FrozenScore(unittest.TestCase):
         self.inputs[2]["queue"][3][0] = 5
         with self.assertRaisesRegex(ValueError, "invalid credit"):
             score(*self.inputs)
+
+    def test_unlinked_match(self):
+        self.inputs[2]["sqlite"][0][0] = "match"
+        with self.assertRaisesRegex(ValueError, "bad review"):
+            score(*self.inputs)

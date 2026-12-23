@@ -2,7 +2,7 @@
 
 Check a stated requirement against a finite model, replay the counterexample and
 decide what to check next. The **v2 campaign workflow** keeps a local history
-of model revisions, requirements and evidence. **2.2.0** supports
+of model revisions, requirements and evidence. **2.3.0** supports
 bounded verification of explicitly approved finite models. See the
 [release evidence and limits](docs/release.md).
 
@@ -16,7 +16,7 @@ checkpoints tied the batch on pass count. The [expanding-scope study](evaluation
 shows when stable single-model manifests are faster. The [API study](evaluation/apis/README.md)
 replays violations against SQLite, byte streams and bounded semaphores.
 
-## Exploring 2.3 on this branch
+## New in 2.3
 
 [Infer event guards and effects](docs/induction.md) from one graph and
 test the suggestions on a second configuration. In [five implementation
@@ -28,7 +28,7 @@ failed on a second configuration. Every suggestion needs review.
 python -m scout induce examples/requirements/drain.json --against examples/requirements/stalled.json -o review.json
 ```
 
-## New in 2.2
+## Added in 2.2
 
 Keep explicitly specified branching-time and client-history observations
 with the ordinary retained project run. Supply `--checks` to `run`;

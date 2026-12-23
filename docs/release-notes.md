@@ -1,8 +1,5 @@
-Property Scout 2.2 adds persistent evidence for explicit bounded functional checks.
+Property Scout 2.3.0 adds [event guard and effect discovery](https://github.com/ANRGUSC/property-scout/blob/v2.3.0/docs/induction.md). Run `property-scout induce graph.json --against variant.json -o review.json` to test suggestions on another configuration and replay counterexamples. Every suggestion requires review. Project qualification and storage are unchanged.
 
-- Use `run --checks` to retain CTL* and recoverability observations plus bounded mapped client histories, with the selected model, specification and checker identities and repeat results.
-- Inspect the new observations in campaign history, export and HTML reports. All supplemental results require human review. The existing requirement and qualification gates remain separate.
-- Reproduce three local functional assurance examples covering scheduling, a pausable FIFO queue and a two-client document register.
-- Compare the new workflow with a competent checkpointed manual control. Both workflows matched 9/9 dispositions per trial across three paired trials. The manual control ran faster on this small bounded comparison. Human review and authoring time and AI costs were not measured.
+[Five implementation studies](https://github.com/ANRGUSC/property-scout/tree/v2.3.0/evaluation/v23) recovered 13 of 30 independently authored reference obligations among 50 suggestions. Eight suggestions failed on a second configuration. The timed AI editing pilot does not establish human labor savings.
 
-The portable wheel remains dependency-free and native observations require pinned Stateright Frontends v0.4.0. Back up your database before [upgrading](https://github.com/ANRGUSC/property-scout/blob/v2.2.0/docs/maintenance.md). Read the [release assessment](https://github.com/ANRGUSC/property-scout/blob/v2.2.0/docs/release.md) and [worked examples](https://github.com/ANRGUSC/property-scout/blob/v2.2.0/docs/v22-adoption.md). The attached JSON reports cover the new examples and paired comparison. Earlier benchmark data remain separately labeled.
+Install the attached wheel with Python 3.11 or newer. The portable CLI has no runtime dependencies. The 2.3 JSON files contain observations and audited editing scores. Earlier evidence is included for comparison.

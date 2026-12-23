@@ -31,7 +31,8 @@ def score(refs, results, reviews, trials):
                 require(offer == refs[name][decision - 1][:4], "reference mismatch")
                 seen.add(decision)
                 decision = "match"
-            require(decision in ("match", "additional", "incidental", "duplicate"), "bad review")
+            else:
+                require(decision in ("additional", "incidental", "duplicate"), "bad review")
             counts[decision] += 1
             if target["hits"] and not target["misses"]:
                 counts["transfer"] += 1
