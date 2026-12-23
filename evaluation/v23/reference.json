@@ -1,0 +1,42 @@
+{
+  "sqlite": [
+    ["rollback_outer_ok", "next", "has_one", false, "Rolling back to the outer savepoint undoes the first insert."],
+    ["rollback_outer_ok", "next", "in_transaction", true, "ROLLBACK TO keeps the transaction active."],
+    ["rollback_inner_ok", "next", "has_one", true, "The first insert predates the inner savepoint."],
+    ["rollback_inner_ok", "next", "has_two", false, "The inner rollback undoes the second insert."],
+    ["commit_ok", "next", "in_transaction", false, "Commit leaves no active transaction in this connection mode."],
+    ["rollback_ok", "next", "in_transaction", false, "Full rollback ends any active transaction."]
+  ],
+  "queue": [
+    ["put_full", "pre", "full", true, "A capacity rejection requires a full queue."],
+    ["put_ok", "next", "joined", false, "Each enqueue adds unfinished work."],
+    ["get_empty", "pre", "empty", true, "An empty read requires no available item."],
+    ["get_ok", "next", "full", false, "Removing an item frees capacity."],
+    ["done_ok", "pre", "joined", false, "A valid completion requires unfinished work."],
+    ["done_excess", "pre", "joined", true, "An excess completion indicates zero unfinished tasks."]
+  ],
+  "stream": [
+    ["send_broken", "pre", "no_receivers", true, "A broken send requires all receive handles to be closed."],
+    ["receive_end", "pre", "no_senders", true, "End of stream requires all send handles to be closed."],
+    ["receive_end", "pre", "buffered", false, "Buffered items must drain before end of stream."],
+    ["send_blocked", "pre", "at_capacity", true, "A blocked send requires a full buffer."],
+    ["receive_blocked", "pre", "buffered", false, "A blocked receive requires an empty buffer."],
+    ["received", "next", "at_capacity", false, "A receive frees buffer capacity without waiting producers."]
+  ],
+  "h11": [
+    ["cycle_started", "pre", "server_done", true, "Reuse requires a completed response."],
+    ["cycle_started", "pre", "peer_done", true, "Reuse requires a fully consumed request."],
+    ["cycle_started", "next", "server_idle", true, "Reset returns the server to idle."],
+    ["cycle_started", "next", "peer_idle", true, "Reset returns the peer to idle before parsing further bytes."],
+    ["sent_response", "next", "server_body", true, "The final response headers open the response body phase."],
+    ["read_eof", "next", "peer_closed", true, "Reading ConnectionClosed marks the peer closed."]
+  ],
+  "websocket": [
+    ["sent_close", "pre", "open", true, "A new local close handshake starts while open."],
+    ["sent_close", "next", "closing", true, "Sending Close enters the closing state."],
+    ["received_close", "next", "close_received", true, "The protocol records the peer close frame."],
+    ["received_close", "next", "close_sent", true, "The endpoint answers Close unless it already sent one."],
+    ["write_rejected", "pre", "open", false, "The tested writes fail with InvalidState only outside OPEN."],
+    ["eof", "next", "closed", true, "Transport EOF completes closure even without a handshake."]
+  ]
+}
