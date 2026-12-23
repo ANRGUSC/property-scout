@@ -2,7 +2,7 @@
 
 Check a stated requirement against a finite model, replay the counterexample and
 decide what to check next. The **v2 campaign workflow** keeps a local history
-of model revisions, requirements and evidence. **2.1.0** supports
+of model revisions, requirements and evidence. **2.2.0** supports
 bounded verification of explicitly approved finite models. See the
 [release evidence and limits](docs/release.md).
 
@@ -16,13 +16,28 @@ checkpoints tied the batch on pass count. The [expanding-scope study](evaluation
 shows when stable single-model manifests are faster. The [API study](evaluation/apis/README.md)
 replays violations against SQLite, byte streams and bounded semaphores.
 
-## New in 2.1
+## New in 2.2
+
+Keep explicitly specified branching-time and client-history observations
+with the ordinary retained project run. Supply `--checks` to `run`;
+the stored specification, model and native tool fingerprints, first and
+repeat outcomes, limits and review status travel with the database.
+The [supplemental check guide](docs/v22-unified.md) defines the supported
+formats and shows how to inspect the evidence. All supplemental observations
+require human review. They do not change the existing campaign gate decisions.
+
+Try three [functional assurance examples](docs/v22-adoption.md) or reproduce
+the [paired recovery comparison](docs/v22-evaluation.md). Both arms matched
+all nine expected dispositions in each of three trials. The checkpointed
+manual control was faster on those small, predeclared cases.
+
+## Added in 2.1
 
 Ask whether recovery is still possible from every reachable state, even
 if some executions never recover. Compare a frozen set of branching
 hypotheses across revisions, or check explicitly mapped client histories.
 These [native extensions](docs/extended.md) require Frontends v0.4.0.
-The portable campaign and its evidence review remain separate.
+The standalone commands are still available. To retain explicit checks in a campaign, use the 2.2 extension above.
 The command `history` still lists runs. Use `check-history` for client events.
 
 ## Start with the installed wheel

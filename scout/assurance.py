@@ -45,7 +45,7 @@ def _current_ledger(ledger):
 def _audit_run(path, run, *, _snapshot=None):
     """Reconstruct both assessments from audited ledgers and the exact snapshot."""
     campaign.obj(run, ("version", "run_id", "created", "ledger", "audit", "repeat",
-                       "repeat_audit", "repeated", "reviews", "gates"))
+                       "repeat_audit", "repeated", "reviews", "gates"), ("checks",))
     approved = run["audit"]["models"]
     if not isinstance(approved, list):
         raise ValueError("missing approved models")
@@ -55,6 +55,13 @@ def _audit_run(path, run, *, _snapshot=None):
         fresh = audit.audit(path, ledger, approved, _snapshot=_snapshot)
         if fingerprint(run[summary]) != fingerprint(fresh):
             raise ValueError(f"stored {summary} does not match replay")
+    if "checks" in run:
+        from . import project_checks
+
+        manifest, planned = campaign.plan(path, approved, _snapshot=_snapshot)
+        snapshot = _snapshot or project._Snapshot((run["version"], *project._record(manifest)))
+        graphs = {model: graph for model, _, _, _, graph, _ in planned}
+        project_checks.validate(run["checks"], run["ledger"], snapshot, graphs)
     repeated = project._observations(run["ledger"]) == project._observations(run["repeat"])
     if run["repeated"] is not repeated:
         raise ValueError("stored repeat outcome does not match replay")

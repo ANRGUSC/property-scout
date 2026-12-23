@@ -4,6 +4,10 @@ import json, os, sys, subprocess, threading
 from pathlib import Path
 
 
+class EngineTimeout(RuntimeError):
+    """The configured wall-clock limit stopped the native checker."""
+
+
 def frontend():
     home = os.environ.get("SR_HOME")
     path = (
@@ -163,7 +167,14 @@ def _run_dense(g, jobs, limit, seconds, backend, kind):
         stdout=subprocess.PIPE,
         encoding="utf-8",
     ) as proc:
-        timer = threading.Timer(seconds, proc.kill)
+        timed_out = threading.Event()
+
+        def expire():
+            if proc.poll() is None:
+                timed_out.set()
+                proc.kill()
+
+        timer = threading.Timer(seconds, expire)
         timer.start()
         try:
             print(json.dumps(req), file=proc.stdin, flush=True)
@@ -187,10 +198,18 @@ def _run_dense(g, jobs, limit, seconds, backend, kind):
                 proc.stdin.write(response)
                 proc.stdin.flush()
             else:
+                if timed_out.is_set():
+                    raise EngineTimeout("engine timed out, no verdict")
                 raise RuntimeError("engine stopped or timed out, no verdict")
             proc.stdin.close()
             if proc.wait() != 0 or msg["backend"] != backend:
+                if timed_out.is_set():
+                    raise EngineTimeout("engine timed out, no verdict")
                 raise RuntimeError("engine failure")
+        except BrokenPipeError as exc:
+            if timed_out.is_set():
+                raise EngineTimeout("engine timed out, no verdict") from exc
+            raise
         finally:
             timer.cancel()
             if proc.poll() is None:

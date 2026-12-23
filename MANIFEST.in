@@ -5,6 +5,7 @@ include tests/*.py
 include examples/identity.py results/records/rolling.json
 include examples/lru_cache/*.py examples/lru_cache/*.mjs examples/lru_cache/*.md
 recursive-include examples/rust_campaign *.py *.rs *.json *.md
+recursive-include examples/v22_adoption *.py *.json
 include evaluation/container_report.py evaluation/coverage_controls.py
 include evaluation/apis/*.py evaluation/apis/*.md evaluation/apis/*.json
 include evaluation/growth/*.py evaluation/growth/*.json evaluation/growth/*.md
@@ -13,3 +14,4 @@ include evaluation/real/*.py evaluation/real/*.md evaluation/real/*.txt
 include evaluation/real/*.rs evaluation/real/*.cpp evaluation/real/predictions.json
 include evaluation/real/results/*.json
 include evaluation/v2/*.py evaluation/v2/*.md evaluation/v2/*.json
+recursive-include evaluation/v22 *.py *.json *.md

@@ -171,7 +171,8 @@ def _mount(db, snapshot, selected):
 def history(db):
     for run_id, revision, created, digest, payload in db.execute(
             "SELECT id,version,created,digest,payload FROM runs ORDER BY id"):
-        yield dict(_decode(digest, payload), run_id=run_id, version=revision, created=created)
+        yield dict(_run_payload(db, revision, digest, payload),
+                   run_id=run_id, version=revision, created=created)
 
 
 def get_run(db, run_id=None):
@@ -181,7 +182,28 @@ def get_run(db, run_id=None):
     row = db.execute("SELECT version,created,digest,payload FROM runs WHERE id=?", (run_id,)).fetchone()
     if not row:
         raise ValueError("no such run")
-    return dict(_decode(*row[2:]), version=row[0], created=row[1], run_id=run_id)
+    return dict(_run_payload(db, row[0], *row[2:]), version=row[0], created=row[1], run_id=run_id)
+
+
+def _run_payload(db, revision, digest, payload):
+    data = _decode(digest, payload)
+    if "checks" in data:
+        from . import project_checks
+
+        snapshot = _Snapshot(_version_row(db, revision))
+        graphs = {}
+        for model in dict.fromkeys(row["model"] for row in data["checks"]["results"]):
+            _, model_digest = snapshot.files[model]
+            row = db.execute("SELECT packet FROM evidence WHERE digest=?", (model_digest,)).fetchone()
+            if row is None:
+                raise ValueError("missing supplemental model evidence")
+            packet = _decode(model_digest, row[0])
+            # Recorded packets were normalized and audited at run time. Preserve
+            # offline export when the pinned Frontends checkout is unavailable.
+            if packet["format"] == "scout/1":
+                graphs[model] = campaign.validate_graph_packet(packet)
+        project_checks.validate(data["checks"], data["ledger"], snapshot, graphs)
+    return data
 
 
 def _observations(ledger):
@@ -201,7 +223,8 @@ def _repeat_status(run):
 
 
 def run(db, selected, *, reviews, backend, seconds, product_limit, expected_version=None,
-        _snapshot=None):
+        checks=None, _snapshot=None):
+    from . import project_checks
     from .gates import assess
 
     if backend not in ("portable", "dual"):
@@ -214,6 +237,8 @@ def run(db, selected, *, reviews, backend, seconds, product_limit, expected_vers
     with _mount(db, snapshot, selected) as path:
         if expected_version is not None and revision != expected_version:
             raise ValueError("campaign expanded since selection, please replan")
+        if checks is not None:
+            jobs = project_checks.load(path, selected, checks, snapshot)
 
         def check():
             ledger = campaign.execute(path, selected, backend="native" if backend == "dual" else "portable",
@@ -230,6 +255,12 @@ def run(db, selected, *, reviews, backend, seconds, product_limit, expected_vers
         repeats = _repeat_status(payload)
         for row in gates:
             row["repeat_status"] = repeats[row["model"], row["requirement"]]
+        if checks is not None:
+            evidence = project_checks.execute(jobs, checks, snapshot.digest, seconds=seconds,
+                                              product_limit=product_limit)
+            graphs = {spec["model"]: graph for spec, graph, _, _ in jobs}
+            project_checks.validate(evidence, first, snapshot, graphs)
+            payload["checks"] = evidence
         # Never append an experiment to a different snapshot after a concurrent edit.
         if not db.in_transaction:
             db.execute("BEGIN IMMEDIATE")

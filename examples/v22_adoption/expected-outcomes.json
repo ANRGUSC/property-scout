@@ -1,0 +1,218 @@
+{
+  "cases": {
+    "document": {
+      "baseline": {
+        "edges": 108,
+        "oracle": {
+          "complete_schedules": 924,
+          "linearizable": 924,
+          "violated": 0
+        },
+        "policy": "sample on read step",
+        "sha256": "56232aabc80180f61696b360d269bcb2a8b60fafac4e50f750a994175d0ad3e6",
+        "states": 63,
+        "unified_expected": {
+          "baseline-revision-history": {
+            "status": "observed-pass",
+            "verdict": "Verified"
+          }
+        },
+        "verdicts": {
+          "operations-complete": "Verified",
+          "register-linearizable": "Verified"
+        }
+      },
+      "comparison": {
+        "edges": 84,
+        "oracle": {
+          "complete_schedules": 924,
+          "linearizable": 262,
+          "violated": 662
+        },
+        "policy": "pin to revision zero",
+        "sha256": "67dc54707642858abb7a8383bfcb589c493609764ecbefb9f4d88c9328684795",
+        "states": 49,
+        "unified_expected": {
+          "comparison-revision-history": {
+            "status": "violation-observed",
+            "verdict": "Violated"
+          }
+        },
+        "verdicts": {
+          "operations-complete": "Verified",
+          "register-linearizable": "Violated"
+        }
+      },
+      "control": {
+        "edges": 132,
+        "oracle": {
+          "complete_schedules": 924,
+          "linearizable": 924,
+          "violated": 0
+        },
+        "policy": "sample on invocation",
+        "sha256": "9d5a32d86dd0e17e7e5eb1da2de591734a73e9ae6d57f31be0324bf31ba81a81",
+        "states": 77,
+        "unified_expected": {
+          "control-revision-history": {
+            "status": "observed-pass",
+            "verdict": "Verified"
+          }
+        },
+        "verdicts": {
+          "operations-complete": "Verified",
+          "register-linearizable": "Verified"
+        }
+      }
+    },
+    "queue": {
+      "baseline": {
+        "edges": 36,
+        "oracle": {
+          "peak_buffer": 2,
+          "trap_states": 0,
+          "waiting_states": 5,
+          "waiting_trap_states": 0
+        },
+        "policy": "staffed resume",
+        "sha256": "17de0bba25607e42aa83cf3afc2a0ccfcb270be6ea14a894ebd22830f9d83122",
+        "states": 22,
+        "unified_expected": {
+          "baseline-drain-reachability": {
+            "status": "observed-pass",
+            "verdict": "Verified"
+          },
+          "baseline-resume-ctlstar": {
+            "status": "observed-pass",
+            "verdict": "Verified"
+          }
+        },
+        "verdicts": {
+          "delivery-is-inevitable": "Violated",
+          "delivery-remains-possible": "Verified",
+          "queue-fifo-capacity": "Verified"
+        }
+      },
+      "comparison": {
+        "edges": 22,
+        "oracle": {
+          "peak_buffer": 2,
+          "trap_states": 5,
+          "waiting_states": 5,
+          "waiting_trap_states": 5
+        },
+        "policy": "maintenance hold",
+        "sha256": "782d1287abbdfeacb33e547488331066af33dbc946b320dc2612381783e0b1be",
+        "states": 14,
+        "unified_expected": {
+          "comparison-drain-reachability": {
+            "status": "violation-observed",
+            "verdict": "Violated"
+          },
+          "comparison-resume-ctlstar": {
+            "status": "violation-observed",
+            "verdict": "Violated"
+          }
+        },
+        "verdicts": {
+          "delivery-is-inevitable": "Violated",
+          "delivery-remains-possible": "Violated",
+          "queue-fifo-capacity": "Verified"
+        }
+      },
+      "control": {
+        "edges": 31,
+        "oracle": {
+          "peak_buffer": 2,
+          "trap_states": 0,
+          "waiting_states": 5,
+          "waiting_trap_states": 0
+        },
+        "policy": "automatic resume",
+        "sha256": "290af8ab744ac286a485f92b5cbbc418ef36da57bf8e05ce12aeb541959efa77",
+        "states": 22,
+        "unified_expected": {
+          "control-drain-reachability": {
+            "status": "observed-pass",
+            "verdict": "Verified"
+          },
+          "control-resume-ctlstar": {
+            "status": "observed-pass",
+            "verdict": "Verified"
+          }
+        },
+        "verdicts": {
+          "delivery-is-inevitable": "Verified",
+          "delivery-remains-possible": "Verified",
+          "queue-fifo-capacity": "Verified"
+        }
+      }
+    },
+    "scheduler": {
+      "baseline": {
+        "edges": 48,
+        "oracle": {
+          "peak_running": 2,
+          "states_at_worker_limit": 6,
+          "states_over_worker_limit": 0
+        },
+        "policy": "2 open slots",
+        "sha256": "005c03f7bdd49574ccdae32587b124fb3570ae802d45e388da894c1ec4c02cca",
+        "states": 26,
+        "unified_expected": {
+          "baseline-capacity-ctlstar": {
+            "status": "incomplete",
+            "verdict": "Verified"
+          }
+        },
+        "verdicts": {
+          "scheduler-finishes": "Verified",
+          "worker-limit": "Verified"
+        }
+      },
+      "comparison": {
+        "edges": 54,
+        "oracle": {
+          "peak_running": 3,
+          "states_at_worker_limit": 6,
+          "states_over_worker_limit": 1
+        },
+        "policy": "3 open slots",
+        "sha256": "02ce61451603b45da16c8b7c6242d3101d8f25f5701fb2ba9ab87e7bc829cbf9",
+        "states": 27,
+        "unified_expected": {
+          "comparison-capacity-ctlstar": {
+            "status": "violation-observed",
+            "verdict": "Violated"
+          }
+        },
+        "verdicts": {
+          "scheduler-finishes": "Verified",
+          "worker-limit": "Violated"
+        }
+      },
+      "control": {
+        "edges": 24,
+        "oracle": {
+          "peak_running": 1,
+          "states_at_worker_limit": 0,
+          "states_over_worker_limit": 0
+        },
+        "policy": "1 open slots",
+        "sha256": "5f0bef64f5fa14d4ffdcdc3eab935d56194b962777b6b5c529f56c6548ac3afa",
+        "states": 20,
+        "unified_expected": {
+          "control-capacity-ctlstar": {
+            "status": "incomplete",
+            "verdict": "Verified"
+          }
+        },
+        "verdicts": {
+          "scheduler-finishes": "Verified",
+          "worker-limit": "Verified"
+        }
+      }
+    }
+  },
+  "schema": "scout-v22-adoption-summary/1"
+}

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from . import project
+from . import campaign, project, project_checks
 from .campaign import without_duplicates
 from .discovery import inventory
 
@@ -46,6 +46,7 @@ def register(sub):
             cmd.add_argument("--backend", choices=("portable", "dual"), default="portable",
                              help="dual compares native primary checks with independent Python checks")
             cmd.add_argument("--reviews", type=Path, help="digest-bound JSON review array")
+            cmd.add_argument("--checks", type=Path, help="explicit supplemental checks JSON")
             cmd.add_argument("--seconds", type=int, default=90)
             cmd.add_argument("--product-limit", type=int, default=100000)
         if name in ("run", "regress"):
@@ -66,7 +67,8 @@ def _perform(a, db):
         return [dict(run_id=r["run_id"], version=r["version"], created=r["created"],
                      manifest_sha256=r["ledger"]["manifest_sha256"],
                      ledger_sha256=r["audit"]["ledger_sha256"], models=r["audit"]["models"],
-                     verdicts=r["audit"]["verdicts"], repeated=r["repeated"])
+                     verdicts=r["audit"]["verdicts"], repeated=r["repeated"],
+                     **({"checks": project_checks.summary(r["checks"])} if "checks" in r else {}))
                 for r in project.history(db)]
     if a.task in ("export", "regress", "report", "review-template"):
         current = project.get_run(db, a.run_id)
@@ -84,7 +86,8 @@ def _perform(a, db):
         if a.task == "report":
             from .campaign_report import render
 
-            return render(current["ledger"], gates=current["gates"], run_id=current["run_id"])
+            return render(current["ledger"], gates=current["gates"], run_id=current["run_id"],
+                          supplemental=current.get("checks"))
         return project.regress(project.get_run(db, a.baseline), current)
 
     revision, manifest = project.version(db)
@@ -101,9 +104,14 @@ def _perform(a, db):
         selected = a.model
     reviews = (json.loads(a.reviews.read_bytes(), object_pairs_hook=without_duplicates)
                if a.reviews else [])
+    checks = None
+    if a.checks:
+        checks = campaign.read_local(a.checks.parent.resolve(), a.checks.name)
+        if not isinstance(checks, dict):
+            raise ValueError("expected a supplemental checks JSON object")
     result = project.run(db, selected, reviews=reviews, backend=a.backend, expected_version=revision,
-                         seconds=a.seconds, product_limit=a.product_limit)
-    return dict(run_id=result["run_id"], version=result["version"], selected=selected,
+                         seconds=a.seconds, product_limit=a.product_limit, checks=checks)
+    response = dict(run_id=result["run_id"], version=result["version"], selected=selected,
                 repeated=result["repeated"], audit=result["audit"], repeat_audit=result["repeat_audit"],
                 decisions=[{k: row[k] for k in ("model", "requirement", "raw_status", "repeat_status", "status")}
                            for row in result["gates"]],
@@ -111,6 +119,14 @@ def _perform(a, db):
                                    status=row["status"],
                                    gates=[k for k, v in row["gates"].items() if v["status"] != "pass"])
                               for row in result["gates"] if row["status"] != "Verified"])
+    if "checks" in result:
+        response["checks"] = project_checks.summary(result["checks"])
+        response["review_queue"].extend(
+            dict(check=row["id"], model=row["model"], status=row["status"],
+                 reasons=["human-review-required", *row["reasons"]])
+            for row in result["checks"]["results"]
+        )
+    return response
 
 
 def dispatch(a, parser):
@@ -122,7 +138,7 @@ def dispatch(a, parser):
             return
         if a.output and any(path and a.output.resolve() == path.resolve()
                             for path in (getattr(a, field, None)
-                                         for field in ("database", "manifest", "reviews"))):
+                                         for field in ("database", "manifest", "reviews", "checks"))):
             raise ValueError("choose separate input and output paths")
         if a.output and hasattr(a, "manifest"):
             from .campaign import guard_outputs

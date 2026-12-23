@@ -289,7 +289,36 @@ def _check(i, cell, assessment):
     <a href="#checks">Back to matrix ↑</a></div></article>"""
 
 
-def render(ledger, *, gates=None, run_id=None):
+def _supplemental(evidence):
+    if evidence is None:
+        return ""
+    specs = {spec["id"]: spec for spec in evidence["request"]["checks"]}
+    articles = []
+    for row in evidence["results"]:
+        spec = specs[row["id"]]
+        attempts = []
+        for label, key in (("First observation", "first"), ("Repeat observation", "repeat")):
+            attempt = row[key]
+            if row["kind"] == "history":
+                details = attempt.get("counts", attempt.get("reason"))
+            else:
+                details = attempt
+            attempts.append((label, details))
+        sources = _fields([("Check SHA-256", row["spec_sha256"]),
+                           ("Model SHA-256", row["evidence_sha256"]),
+                           ("Graph SHA-256", row["graph_sha256"]),
+                           ("Result SHA-256", row["result_sha256"]), ("Tools", row["tools"])])
+        fields = _fields([("Reasons", row["reasons"]), ("Limits", row["limits"]), *attempts])
+        articles.append(f'<article><h3>{_text(row["id"])} · {_text(row["model"])}</h3>'
+                        f'<p>{_text(row["kind"])} · <strong>{_text(row["status"])}</strong></p>'
+                        f'<pre aria-label="Check specification">{_text(spec)}</pre>{fields}'
+                        f'<details><summary>SHA-256 fingerprints</summary>{sources}</details></article>')
+    return ('<section id="supplemental"><h2>Supplemental observations</h2>'
+            '<p>These checks cover the supplied finite graph and stated limits. '
+            'Use the exported run for the full history paths.</p>' + "".join(articles) + '</section>')
+
+
+def render(ledger, *, gates=None, run_id=None, supplemental=None):
     """Render a trusted scout-campaign-result/1 ledger without rerunning checks."""
     if not isinstance(ledger, dict) or ledger.get("schema") != "scout-campaign-result/1":
         raise ValueError("expected a scout-campaign-result/1 ledger")
@@ -358,6 +387,7 @@ def render(ledger, *, gates=None, run_id=None):
 Matching results do not establish model equivalence. Trigger hits count reachable states or
 transitions. Look for a replayed fair witness when fairness is assumed.</p>
 <section id="evidence"><h2>Check details</h2>{checks}</section>
+{_supplemental(supplemental)}
 <section id="provenance"><h2>Run provenance</h2>{provenance}
 <p>{_text(ledger.get("scope", "Check the harness and model assumptions before drawing conclusions about source behavior."))}</p>
 <a href="#checks">Back to matrix ↑</a></section></main></body></html>
