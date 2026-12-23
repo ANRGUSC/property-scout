@@ -1,0 +1,1102 @@
+{
+  "sqlite": {
+    "offers": [
+      [
+        "insert_ok",
+        "next",
+        "has_three",
+        true
+      ],
+      [
+        "commit_ok",
+        "next",
+        "in_transaction",
+        false
+      ],
+      [
+        "rollback_ok",
+        "next",
+        "in_transaction",
+        false
+      ],
+      [
+        "release_outer_ok",
+        "pre",
+        "in_transaction",
+        true
+      ],
+      [
+        "rollback_outer_ok",
+        "next",
+        "has_one",
+        false
+      ],
+      [
+        "rollback_inner_ok",
+        "next",
+        "has_three",
+        false
+      ],
+      [
+        "release_outer_missing",
+        "pre",
+        "in_transaction",
+        false
+      ],
+      [
+        "rollback_outer_missing",
+        "pre",
+        "in_transaction",
+        false
+      ],
+      [
+        "release_inner_ok",
+        "pre",
+        "in_transaction",
+        true
+      ],
+      [
+        "release_outer_ok",
+        "next",
+        "in_transaction",
+        false
+      ]
+    ],
+    "unique_jobs": 13,
+    "base": {
+      "digest": "18eacac8994c1a14812a821b61ef61f50789237833b9b71a2bc563c96ab6e50e",
+      "states": 2801,
+      "suggestions": [
+        {
+          "hits": 400,
+          "misses": 0
+        },
+        {
+          "hits": 400,
+          "misses": 0
+        },
+        {
+          "hits": 400,
+          "misses": 0
+        },
+        {
+          "hits": 85,
+          "misses": 0
+        },
+        {
+          "hits": 85,
+          "misses": 0
+        },
+        {
+          "hits": 15,
+          "misses": 0
+        },
+        {
+          "hits": 315,
+          "misses": 0
+        },
+        {
+          "hits": 315,
+          "misses": 0
+        },
+        {
+          "hits": 15,
+          "misses": 0
+        },
+        {
+          "hits": 85,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 85,
+          "misses": 0
+        },
+        {
+          "hits": 85,
+          "misses": 0
+        },
+        {
+          "hits": 15,
+          "misses": 0
+        },
+        {
+          "hits": 15,
+          "misses": 0
+        },
+        {
+          "hits": 400,
+          "misses": 0
+        },
+        {
+          "hits": 400,
+          "misses": 0
+        }
+      ]
+    },
+    "target": {
+      "digest": "0c6e34b5e36eac49f5b0eb8af15e2af5eb64997dda283bed39c7402e70269c28",
+      "states": 2801,
+      "suggestions": [
+        {
+          "hits": 400,
+          "misses": 0
+        },
+        {
+          "hits": 400,
+          "misses": 0
+        },
+        {
+          "hits": 400,
+          "misses": 0
+        },
+        {
+          "hits": 85,
+          "misses": 0
+        },
+        {
+          "hits": 85,
+          "misses": 0
+        },
+        {
+          "hits": 15,
+          "misses": 0
+        },
+        {
+          "hits": 315,
+          "misses": 71,
+          "path": [
+            "rollback_outer",
+            "rollback_outer",
+            "release_outer",
+            "release_outer"
+          ]
+        },
+        {
+          "hits": 315,
+          "misses": 71,
+          "path": [
+            "rollback_outer",
+            "rollback_outer",
+            "release_outer",
+            "rollback_outer"
+          ]
+        },
+        {
+          "hits": 15,
+          "misses": 0
+        },
+        {
+          "hits": 85,
+          "misses": 85,
+          "path": [
+            "rollback_outer",
+            "rollback_outer",
+            "release_outer",
+            "rollback_outer"
+          ]
+        }
+      ],
+      "reference": [
+        {
+          "hits": 85,
+          "misses": 0
+        },
+        {
+          "hits": 85,
+          "misses": 0
+        },
+        {
+          "hits": 15,
+          "misses": 0
+        },
+        {
+          "hits": 15,
+          "misses": 0
+        },
+        {
+          "hits": 400,
+          "misses": 0
+        },
+        {
+          "hits": 400,
+          "misses": 0
+        }
+      ]
+    }
+  },
+  "queue": {
+    "offers": [
+      [
+        "put_ok",
+        "next",
+        "empty",
+        false
+      ],
+      [
+        "get_ok",
+        "pre",
+        "empty",
+        false
+      ],
+      [
+        "done_ok",
+        "pre",
+        "joined",
+        false
+      ],
+      [
+        "done_excess",
+        "pre",
+        "joined",
+        true
+      ],
+      [
+        "get_empty",
+        "pre",
+        "empty",
+        true
+      ],
+      [
+        "put_full",
+        "pre",
+        "empty",
+        false
+      ],
+      [
+        "put_ok",
+        "next",
+        "full",
+        true
+      ],
+      [
+        "get_ok",
+        "pre",
+        "full",
+        true
+      ],
+      [
+        "get_empty",
+        "pre",
+        "full",
+        false
+      ],
+      [
+        "put_full",
+        "pre",
+        "full",
+        true
+      ]
+    ],
+    "unique_jobs": 12,
+    "base": {
+      "digest": "27278fdcb88670deb0302b88b472de7ba06736a10a2434f819899b8821256c20",
+      "states": 3280,
+      "suggestions": [
+        {
+          "hits": 550,
+          "misses": 0
+        },
+        {
+          "hits": 543,
+          "misses": 0
+        },
+        {
+          "hits": 476,
+          "misses": 0
+        },
+        {
+          "hits": 617,
+          "misses": 0
+        },
+        {
+          "hits": 550,
+          "misses": 0
+        },
+        {
+          "hits": 543,
+          "misses": 0
+        },
+        {
+          "hits": 550,
+          "misses": 0
+        },
+        {
+          "hits": 543,
+          "misses": 0
+        },
+        {
+          "hits": 550,
+          "misses": 0
+        },
+        {
+          "hits": 543,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 543,
+          "misses": 0
+        },
+        {
+          "hits": 550,
+          "misses": 0
+        },
+        {
+          "hits": 550,
+          "misses": 0
+        },
+        {
+          "hits": 543,
+          "misses": 0
+        },
+        {
+          "hits": 476,
+          "misses": 0
+        },
+        {
+          "hits": 617,
+          "misses": 0
+        }
+      ]
+    },
+    "target": {
+      "digest": "42486bb01ea014070714967c402639be82cb6f74292f3bbcfc0147e9ccfef56b",
+      "states": 3280,
+      "suggestions": [
+        {
+          "hits": 792,
+          "misses": 0
+        },
+        {
+          "hits": 665,
+          "misses": 0
+        },
+        {
+          "hits": 637,
+          "misses": 0
+        },
+        {
+          "hits": 456,
+          "misses": 0
+        },
+        {
+          "hits": 428,
+          "misses": 0
+        },
+        {
+          "hits": 301,
+          "misses": 0
+        },
+        {
+          "hits": 792,
+          "misses": 428,
+          "path": [
+            "put",
+            "put",
+            "put",
+            "put",
+            "put",
+            "put",
+            "put"
+          ]
+        },
+        {
+          "hits": 665,
+          "misses": 364,
+          "path": [
+            "put",
+            "put",
+            "put",
+            "put",
+            "put",
+            "get",
+            "get"
+          ]
+        },
+        {
+          "hits": 428,
+          "misses": 0
+        },
+        {
+          "hits": 301,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 301,
+          "misses": 0
+        },
+        {
+          "hits": 792,
+          "misses": 0
+        },
+        {
+          "hits": 428,
+          "misses": 0
+        },
+        {
+          "hits": 665,
+          "misses": 0
+        },
+        {
+          "hits": 637,
+          "misses": 0
+        },
+        {
+          "hits": 456,
+          "misses": 0
+        }
+      ]
+    }
+  },
+  "stream": {
+    "offers": [
+      [
+        "close_receiver",
+        "pre",
+        "no_receivers",
+        false
+      ],
+      [
+        "close_receiver_clone",
+        "pre",
+        "no_receivers",
+        false
+      ],
+      [
+        "close_sender",
+        "pre",
+        "no_senders",
+        false
+      ],
+      [
+        "close_sender_clone",
+        "pre",
+        "no_senders",
+        false
+      ],
+      [
+        "received",
+        "pre",
+        "at_capacity",
+        true
+      ],
+      [
+        "sent",
+        "next",
+        "at_capacity",
+        true
+      ],
+      [
+        "receive_closed",
+        "pre",
+        "two_receivers",
+        false
+      ],
+      [
+        "send_closed",
+        "pre",
+        "two_senders",
+        false
+      ],
+      [
+        "receive_blocked",
+        "pre",
+        "at_capacity",
+        false
+      ],
+      [
+        "send_blocked",
+        "pre",
+        "at_capacity",
+        true
+      ]
+    ],
+    "unique_jobs": 15,
+    "base": {
+      "digest": "437d8a29f8d99caedf86a124d11e779d7c233557a7322667eaf0578aab87c7ba",
+      "states": 3351,
+      "suggestions": [
+        {
+          "hits": 418,
+          "misses": 0
+        },
+        {
+          "hits": 418,
+          "misses": 0
+        },
+        {
+          "hits": 418,
+          "misses": 0
+        },
+        {
+          "hits": 418,
+          "misses": 0
+        },
+        {
+          "hits": 146,
+          "misses": 0
+        },
+        {
+          "hits": 137,
+          "misses": 0
+        },
+        {
+          "hits": 421,
+          "misses": 0
+        },
+        {
+          "hits": 421,
+          "misses": 0
+        },
+        {
+          "hits": 183,
+          "misses": 0
+        },
+        {
+          "hits": 165,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 116,
+          "misses": 0
+        },
+        {
+          "hits": 89,
+          "misses": 0
+        },
+        {
+          "hits": 89,
+          "misses": 0
+        },
+        {
+          "hits": 165,
+          "misses": 0
+        },
+        {
+          "hits": 183,
+          "misses": 0
+        },
+        {
+          "hits": 146,
+          "misses": 0
+        }
+      ]
+    },
+    "target": {
+      "digest": "37f878a48bc20ded307052a248836f5a80f941fa2b0f4273560b25b3175d2655",
+      "states": 3351,
+      "suggestions": [
+        {
+          "hits": 418,
+          "misses": 0
+        },
+        {
+          "hits": 418,
+          "misses": 0
+        },
+        {
+          "hits": 418,
+          "misses": 0
+        },
+        {
+          "hits": 418,
+          "misses": 0
+        },
+        {
+          "hits": 159,
+          "misses": 105,
+          "path": [
+            "send",
+            "send",
+            "send",
+            "receive",
+            "receive"
+          ]
+        },
+        {
+          "hits": 232,
+          "misses": 125,
+          "path": [
+            "send",
+            "send",
+            "send",
+            "send",
+            "send"
+          ]
+        },
+        {
+          "hits": 421,
+          "misses": 0
+        },
+        {
+          "hits": 421,
+          "misses": 0
+        },
+        {
+          "hits": 170,
+          "misses": 0
+        },
+        {
+          "hits": 70,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 116,
+          "misses": 0
+        },
+        {
+          "hits": 89,
+          "misses": 0
+        },
+        {
+          "hits": 89,
+          "misses": 0
+        },
+        {
+          "hits": 70,
+          "misses": 0
+        },
+        {
+          "hits": 170,
+          "misses": 0
+        },
+        {
+          "hits": 159,
+          "misses": 0
+        }
+      ]
+    }
+  },
+  "h11": {
+    "offers": [
+      [
+        "sent_end",
+        "pre",
+        "server_body",
+        true
+      ],
+      [
+        "cycle_started",
+        "next",
+        "peer_idle",
+        true
+      ],
+      [
+        "read_end",
+        "pre",
+        "peer_body",
+        true
+      ],
+      [
+        "sent_response",
+        "pre",
+        "server_response",
+        true
+      ],
+      [
+        "read_eof",
+        "next",
+        "peer_closed",
+        true
+      ],
+      [
+        "read_request",
+        "pre",
+        "peer_idle",
+        true
+      ],
+      [
+        "read_data",
+        "pre",
+        "buffered",
+        true
+      ],
+      [
+        "sent_data",
+        "pre",
+        "server_body",
+        true
+      ],
+      [
+        "cycle_rejected",
+        "pre",
+        "peer_idle",
+        false
+      ],
+      [
+        "sent_continue",
+        "pre",
+        "buffered",
+        true
+      ]
+    ],
+    "unique_jobs": 14,
+    "base": {
+      "digest": "bd5a3ae06c5d51aa7c914624d27e4ee73cfe3ed93780dfb6593226f703bd8da7",
+      "states": 1094,
+      "suggestions": [
+        {
+          "hits": 193,
+          "misses": 0
+        },
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 178,
+          "misses": 0
+        },
+        {
+          "hits": 112,
+          "misses": 0
+        },
+        {
+          "hits": 110,
+          "misses": 0
+        },
+        {
+          "hits": 93,
+          "misses": 0
+        },
+        {
+          "hits": 18,
+          "misses": 0
+        },
+        {
+          "hits": 144,
+          "misses": 0
+        },
+        {
+          "hits": 64,
+          "misses": 0
+        },
+        {
+          "hits": 1,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 112,
+          "misses": 0
+        },
+        {
+          "hits": 110,
+          "misses": 0
+        }
+      ]
+    },
+    "target": {
+      "digest": "c0936ddfccac1ad207f1d6f2a023be1d5fc33c3d155569c4f8dba34c1df3880d",
+      "states": 1094,
+      "suggestions": [
+        {
+          "hits": 193,
+          "misses": 0
+        },
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 178,
+          "misses": 0
+        },
+        {
+          "hits": 112,
+          "misses": 0
+        },
+        {
+          "hits": 110,
+          "misses": 0
+        },
+        {
+          "hits": 93,
+          "misses": 0
+        },
+        {
+          "hits": 18,
+          "misses": 0
+        },
+        {
+          "hits": 144,
+          "misses": 0
+        },
+        {
+          "hits": 64,
+          "misses": 0
+        },
+        {
+          "hits": 1,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 180,
+          "misses": 0
+        },
+        {
+          "hits": 112,
+          "misses": 0
+        },
+        {
+          "hits": 110,
+          "misses": 0
+        }
+      ]
+    }
+  },
+  "websocket": {
+    "offers": [
+      [
+        "eof",
+        "next",
+        "closed",
+        true
+      ],
+      [
+        "emitted_eof",
+        "pre",
+        "close_received",
+        false
+      ],
+      [
+        "received_close",
+        "pre",
+        "close_received",
+        false
+      ],
+      [
+        "emitted_frame",
+        "pre",
+        "close_received",
+        false
+      ],
+      [
+        "sent_close",
+        "pre",
+        "open",
+        true
+      ],
+      [
+        "write_rejected",
+        "pre",
+        "open",
+        false
+      ],
+      [
+        "received_ping",
+        "pre",
+        "close_received",
+        false
+      ],
+      [
+        "received_text",
+        "pre",
+        "close_received",
+        false
+      ],
+      [
+        "sent_ping",
+        "pre",
+        "close_received",
+        false
+      ],
+      [
+        "sent_text",
+        "pre",
+        "open",
+        true
+      ]
+    ],
+    "unique_jobs": 13,
+    "base": {
+      "digest": "d7d5358856008de16d3d9dd1558c2c848c8c246933b3a26770d57004a94d2147",
+      "states": 567,
+      "suggestions": [
+        {
+          "hits": 217,
+          "misses": 0
+        },
+        {
+          "hits": 77,
+          "misses": 0
+        },
+        {
+          "hits": 49,
+          "misses": 0
+        },
+        {
+          "hits": 40,
+          "misses": 0
+        },
+        {
+          "hits": 7,
+          "misses": 0
+        },
+        {
+          "hits": 266,
+          "misses": 0
+        },
+        {
+          "hits": 9,
+          "misses": 0
+        },
+        {
+          "hits": 8,
+          "misses": 0
+        },
+        {
+          "hits": 8,
+          "misses": 0
+        },
+        {
+          "hits": 2,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 7,
+          "misses": 0
+        },
+        {
+          "hits": 7,
+          "misses": 0
+        },
+        {
+          "hits": 49,
+          "misses": 0
+        },
+        {
+          "hits": 49,
+          "misses": 0
+        },
+        {
+          "hits": 266,
+          "misses": 0
+        },
+        {
+          "hits": 217,
+          "misses": 0
+        }
+      ]
+    },
+    "target": {
+      "digest": "0f7158bdc3bdc94ba84c12c21f501cf5391fd931bff7e7f1053a31dbba5b5c3e",
+      "states": 567,
+      "suggestions": [
+        {
+          "hits": 217,
+          "misses": 0
+        },
+        {
+          "hits": 161,
+          "misses": 133,
+          "path": [
+            "peer_close",
+            "eof",
+            "text"
+          ]
+        },
+        {
+          "hits": 49,
+          "misses": 0
+        },
+        {
+          "hits": 40,
+          "misses": 0
+        },
+        {
+          "hits": 7,
+          "misses": 0
+        },
+        {
+          "hits": 266,
+          "misses": 0
+        },
+        {
+          "hits": 9,
+          "misses": 0
+        },
+        {
+          "hits": 8,
+          "misses": 0
+        },
+        {
+          "hits": 8,
+          "misses": 0
+        },
+        {
+          "hits": 2,
+          "misses": 0
+        }
+      ],
+      "reference": [
+        {
+          "hits": 7,
+          "misses": 0
+        },
+        {
+          "hits": 7,
+          "misses": 0
+        },
+        {
+          "hits": 49,
+          "misses": 0
+        },
+        {
+          "hits": 49,
+          "misses": 0
+        },
+        {
+          "hits": 266,
+          "misses": 0
+        },
+        {
+          "hits": 217,
+          "misses": 0
+        }
+      ]
+    }
+  }
+}
