@@ -150,6 +150,8 @@ def main():
     from . import induce_cli
     from . import contract_hints
     contract_hints.register(sub)
+    from . import pursuit
+    pursuit.register(sub)
     induce_cli.register(sub)
     campaign = sub.add_parser("campaign", help="Check explicit requirements on approved local models")
     campaign.add_argument("manifest", type=Path)
@@ -251,6 +253,8 @@ def main():
         elif cmd != "fault-graph":
             p.add_argument("--product-limit", type=int, default=100000)
     a = ap.parse_args()
+    if a.task == "pursue":
+        return pursuit.execute(a, ap)
     if a.task == "hints":
         return contract_hints.execute(a, ap)
     if a.task == "induce":
