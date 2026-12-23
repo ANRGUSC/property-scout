@@ -1,0 +1,62 @@
+{
+  "sqlite": [
+    ["additional","The inserted row is visible immediately."],
+    [5,"Commit ends the transaction."],
+    [6,"Full rollback ends the transaction."],
+    ["additional","Releasing a live outer savepoint requires an active transaction."],
+    [1,"Outer rollback removes row one."],
+    ["additional","Inner rollback also undoes later inserts of three, distinct from row two."],
+    ["incidental","With BEGIN, an outer release can leave a transaction without the savepoint."],
+    ["incidental","An explicit transaction can survive loss of the rollback target."],
+    ["additional","A live inner savepoint requires an active transaction."],
+    ["incidental","An enclosing BEGIN prevents this release from ending the transaction."]
+  ],
+  "queue": [
+    ["additional","A put leaves an item available, distinct from join readiness."],
+    ["additional","A successful get needs an available item."],
+    [5,"Successful completion requires outstanding work."],
+    [6,"Excess completion implies join readiness."],
+    [3,"The rejected read requires an empty queue."],
+    ["additional","Capacity rejection excludes emptiness, a weaker condition than fullness."],
+    ["incidental","A single put can leave space at capacity two."],
+    ["incidental","A partially filled queue also allows reads."],
+    ["additional","An empty queue has free capacity, weaker than requiring emptiness."],
+    [1,"The rejected put requires fullness."]
+  ],
+  "stream": [
+    ["incidental","The grammar forbids repeated receiver close."],
+    ["incidental","The grammar closes the receiver clone at most once."],
+    ["incidental","The grammar forbids repeated sender close."],
+    ["incidental","The grammar closes the sender clone at most once."],
+    ["incidental","A receive can consume a partially filled buffer."],
+    ["incidental","Sending one item need not fill a larger buffer."],
+    ["additional","Closed receiver errors imply at least one of the two handles has closed."],
+    ["additional","Closed sender errors imply at least one of the two handles has closed."],
+    ["additional","Blocked reads exclude fullness, weaker than excluding all buffered items."],
+    [4,"Blocked send requires capacity exhaustion."]
+  ],
+  "h11": [
+    ["additional","Response termination requires the outgoing body phase."],
+    [4,"Cycle reset restores peer idle."],
+    ["additional","Request termination occurs from the incoming body phase."],
+    ["additional","Final headers require the response phase, distinct from the resulting body phase."],
+    [6,"EOF closes the peer."],
+    ["additional","Request parsing starts with the peer idle."],
+    ["incidental","The adapter supplies body bytes together with headers before the read."],
+    ["additional","Outgoing data requires the body phase."],
+    ["incidental","No reset is attempted before the first request or just after reuse."],
+    ["incidental","The scripted POST already includes bytes when Continue is sent."]
+  ],
+  "websocket": [
+    [6,"EOF leaves the connection closed."],
+    ["incidental","The timing of outgoing EOF depends on endpoint role and transport shutdown."],
+    ["additional","Peer close is delivered only once per connection."],
+    ["incidental","The scripted probes after peer close exclude ping writes before EOF."],
+    [1,"Local close initiation requires OPEN."],
+    [5,"Invalid writes require a non-open state."],
+    ["additional","Peer pings cease to be delivered after receiving Close."],
+    ["additional","Peer text ceases to be delivered after receiving Close."],
+    ["incidental","The only closing-state ping probe precedes peer Close."],
+    ["additional","Successful text sends require OPEN."]
+  ]
+}

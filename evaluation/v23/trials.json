@@ -1,0 +1,387 @@
+[
+  {
+    "worker": "A",
+    "case": "sqlite",
+    "arm": "manual",
+    "start_ns": 1798020992093464819,
+    "end_ns": 1798020996338524041,
+    "answer": [
+      [
+        "rollback_outer_ok",
+        "next",
+        "has_one",
+        false
+      ],
+      [
+        "rollback_outer_ok",
+        "next",
+        "in_transaction",
+        true
+      ],
+      [
+        "rollback_inner_ok",
+        "next",
+        "has_one",
+        true
+      ],
+      [
+        "rollback_inner_ok",
+        "next",
+        "has_two",
+        false
+      ],
+      [
+        "commit_ok",
+        "next",
+        "in_transaction",
+        false
+      ],
+      [
+        "rollback_ok",
+        "next",
+        "in_transaction",
+        false
+      ]
+    ]
+  },
+  {
+    "worker": "A",
+    "case": "h11",
+    "arm": "assisted",
+    "start_ns": 1798020998922494035,
+    "end_ns": 1798021002685070741,
+    "answer": [
+      [
+        "cycle_started",
+        "pre",
+        "server_done",
+        true
+      ],
+      [
+        "cycle_started",
+        "pre",
+        "peer_done",
+        true
+      ],
+      [
+        "cycle_started",
+        "next",
+        "server_idle",
+        true
+      ],
+      2,
+      [
+        "sent_response",
+        "next",
+        "server_body",
+        true
+      ],
+      5
+    ]
+  },
+  {
+    "worker": "A",
+    "case": "queue",
+    "arm": "manual",
+    "start_ns": 1798021005175780636,
+    "end_ns": 1798021009197743841,
+    "answer": [
+      [
+        "put_full",
+        "pre",
+        "full",
+        true
+      ],
+      [
+        "put_ok",
+        "next",
+        "joined",
+        false
+      ],
+      [
+        "get_empty",
+        "pre",
+        "empty",
+        true
+      ],
+      [
+        "get_ok",
+        "next",
+        "full",
+        false
+      ],
+      [
+        "done_ok",
+        "pre",
+        "joined",
+        false
+      ],
+      [
+        "done_excess",
+        "pre",
+        "joined",
+        true
+      ]
+    ]
+  },
+  {
+    "worker": "A",
+    "case": "websocket",
+    "arm": "assisted",
+    "start_ns": 1798021011312476165,
+    "end_ns": 1798021014315891958,
+    "answer": [
+      5,
+      [
+        "sent_close",
+        "next",
+        "closing",
+        true
+      ],
+      [
+        "received_close",
+        "next",
+        "close_received",
+        true
+      ],
+      [
+        "received_close",
+        "next",
+        "close_sent",
+        true
+      ],
+      6,
+      1
+    ]
+  },
+  {
+    "worker": "A",
+    "case": "stream",
+    "arm": "manual",
+    "start_ns": 1798021017266910077,
+    "end_ns": 1798021021125520633,
+    "answer": [
+      [
+        "send_broken",
+        "pre",
+        "no_receivers",
+        true
+      ],
+      [
+        "receive_end",
+        "pre",
+        "no_senders",
+        true
+      ],
+      [
+        "receive_end",
+        "pre",
+        "buffered",
+        false
+      ],
+      [
+        "send_blocked",
+        "pre",
+        "at_capacity",
+        true
+      ],
+      [
+        "receive_blocked",
+        "pre",
+        "buffered",
+        false
+      ],
+      [
+        "received",
+        "next",
+        "at_capacity",
+        false
+      ]
+    ]
+  },
+  {
+    "worker": "B",
+    "case": "sqlite",
+    "arm": "assisted",
+    "start_ns": 1798020997422354582,
+    "end_ns": 1798021000520193898,
+    "answer": [
+      5,
+      [
+        "rollback_outer_ok",
+        "next",
+        "in_transaction",
+        true
+      ],
+      [
+        "rollback_inner_ok",
+        "next",
+        "has_one",
+        true
+      ],
+      [
+        "rollback_inner_ok",
+        "next",
+        "has_two",
+        false
+      ],
+      2,
+      3
+    ]
+  },
+  {
+    "worker": "B",
+    "case": "h11",
+    "arm": "manual",
+    "start_ns": 1798021002966759901,
+    "end_ns": 1798021006698676988,
+    "answer": [
+      [
+        "cycle_started",
+        "pre",
+        "server_done",
+        true
+      ],
+      [
+        "cycle_started",
+        "pre",
+        "peer_done",
+        true
+      ],
+      [
+        "cycle_started",
+        "next",
+        "server_idle",
+        true
+      ],
+      [
+        "cycle_started",
+        "next",
+        "peer_idle",
+        true
+      ],
+      [
+        "sent_response",
+        "next",
+        "server_body",
+        true
+      ],
+      [
+        "read_eof",
+        "next",
+        "peer_closed",
+        true
+      ]
+    ]
+  },
+  {
+    "worker": "B",
+    "case": "queue",
+    "arm": "assisted",
+    "start_ns": 1798021009142765050,
+    "end_ns": 1798021011752525798,
+    "answer": [
+      10,
+      [
+        "put_ok",
+        "next",
+        "joined",
+        false
+      ],
+      5,
+      [
+        "get_ok",
+        "next",
+        "full",
+        false
+      ],
+      3,
+      4
+    ]
+  },
+  {
+    "worker": "B",
+    "case": "websocket",
+    "arm": "manual",
+    "start_ns": 1798021014305803232,
+    "end_ns": 1798021018614552296,
+    "answer": [
+      [
+        "sent_close",
+        "pre",
+        "open",
+        true
+      ],
+      [
+        "sent_close",
+        "next",
+        "closing",
+        true
+      ],
+      [
+        "received_close",
+        "next",
+        "close_received",
+        true
+      ],
+      [
+        "received_close",
+        "next",
+        "close_sent",
+        true
+      ],
+      [
+        "write_rejected",
+        "pre",
+        "open",
+        false
+      ],
+      [
+        "eof",
+        "next",
+        "closed",
+        true
+      ]
+    ]
+  },
+  {
+    "worker": "B",
+    "case": "stream",
+    "arm": "assisted",
+    "start_ns": 1798021021231852471,
+    "end_ns": 1798021024684168980,
+    "answer": [
+      [
+        "send_broken",
+        "pre",
+        "no_receivers",
+        true
+      ],
+      [
+        "receive_end",
+        "pre",
+        "no_senders",
+        true
+      ],
+      [
+        "receive_end",
+        "pre",
+        "buffered",
+        false
+      ],
+      10,
+      [
+        "receive_blocked",
+        "pre",
+        "buffered",
+        false
+      ],
+      [
+        "received",
+        "next",
+        "at_capacity",
+        false
+      ]
+    ]
+  }
+]
