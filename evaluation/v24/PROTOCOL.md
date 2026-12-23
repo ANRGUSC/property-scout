@@ -31,3 +31,8 @@ equal deliverables, count manual entries and include the cost of ranking.
 Report incorrect entries, review burden and setup separately. Target a
 50% reduction. AI trial timings cannot measure human savings. Preserve
 the raw answers and timing observations.
+
+Worker A receives suggestions for zero-based positions 9, 2, 1, 4 and 5
+in sorted case order (first half of Python Random(2401).shuffle on
+range(10)). Worker B receives the complement. Neither writes the adapters.
+Record answers before revealing correctness. Time any correction separately.
