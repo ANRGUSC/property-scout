@@ -1,0 +1,647 @@
+{
+  "chainmap": {
+    "ranking_seconds": 0.001137262999691302,
+    "manual": {
+      "worker": "A",
+      "start_ns": 1798053669010744808,
+      "end_ns": 1798053671564212896,
+      "answer": [
+        [
+          "assign",
+          "next",
+          "local",
+          true
+        ],
+        [
+          "deleted",
+          "pre",
+          "local",
+          true
+        ],
+        [
+          "delete_error",
+          "pre",
+          "local",
+          false
+        ],
+        [
+          "lookup_error",
+          "pre",
+          "visible",
+          false
+        ],
+        [
+          "fallback",
+          "pre",
+          "local",
+          false
+        ],
+        [
+          "flush",
+          "next",
+          "local",
+          false
+        ]
+      ]
+    },
+    "assisted": {
+      "worker": "B",
+      "start_ns": 1798053671565224028,
+      "end_ns": 1798053673700641095,
+      "answer": [
+        2,
+        7,
+        6,
+        4,
+        [
+          "fallback",
+          "pre",
+          "local",
+          false
+        ],
+        10
+      ]
+    }
+  },
+  "config": {
+    "ranking_seconds": 0.002080342000226665,
+    "assisted": {
+      "worker": "A",
+      "start_ns": 1798053673196040146,
+      "end_ns": 1798053675096945893,
+      "answer": [
+        4,
+        8,
+        9,
+        6,
+        [
+          "remove",
+          "next",
+          "option",
+          false
+        ],
+        [
+          "delete",
+          "next",
+          "option",
+          false
+        ]
+      ]
+    },
+    "manual": {
+      "worker": "B",
+      "start_ns": 1798053675326250453,
+      "end_ns": 1798053678331654563,
+      "answer": [
+        [
+          "duplicate",
+          "pre",
+          "section",
+          true
+        ],
+        [
+          "no_section",
+          "pre",
+          "section",
+          false
+        ],
+        [
+          "deleted",
+          "pre",
+          "option",
+          true
+        ],
+        [
+          "add",
+          "next",
+          "section",
+          true
+        ],
+        [
+          "remove",
+          "next",
+          "option",
+          false
+        ],
+        [
+          "delete",
+          "next",
+          "option",
+          false
+        ]
+      ]
+    }
+  },
+  "counter": {
+    "ranking_seconds": 0.0025689079993753694,
+    "assisted": {
+      "worker": "A",
+      "start_ns": 1798053676856275252,
+      "end_ns": 1798053678863986664,
+      "answer": [
+        3,
+        7,
+        [
+          "normalize",
+          "next",
+          "negative",
+          false
+        ],
+        5,
+        8,
+        10
+      ]
+    },
+    "manual": {
+      "worker": "B",
+      "start_ns": 1798053679919401128,
+      "end_ns": 1798053682256815132,
+      "answer": [
+        [
+          "increment",
+          "next",
+          "stored",
+          true
+        ],
+        [
+          "subtract",
+          "next",
+          "stored",
+          true
+        ],
+        [
+          "normalize",
+          "next",
+          "negative",
+          false
+        ],
+        [
+          "erase",
+          "next",
+          "stored",
+          false
+        ],
+        [
+          "erase",
+          "next",
+          "zero",
+          true
+        ],
+        [
+          "popped",
+          "pre",
+          "stored",
+          true
+        ]
+      ]
+    }
+  },
+  "decimal": {
+    "ranking_seconds": 0.001822164000259363,
+    "manual": {
+      "worker": "A",
+      "start_ns": 1798053680602289848,
+      "end_ns": 1798053683334229726,
+      "answer": [
+        [
+          "third",
+          "next",
+          "inexact",
+          true
+        ],
+        [
+          "third",
+          "next",
+          "rounded",
+          true
+        ],
+        [
+          "zero_divisor",
+          "next",
+          "division_error",
+          true
+        ],
+        [
+          "undefined",
+          "next",
+          "invalid",
+          true
+        ],
+        [
+          "clear",
+          "next",
+          "inexact",
+          false
+        ],
+        [
+          "clear",
+          "next",
+          "invalid",
+          false
+        ]
+      ]
+    },
+    "assisted": {
+      "worker": "B",
+      "start_ns": 1798053683872334767,
+      "end_ns": 1798053685592436005,
+      "answer": [
+        10,
+        [
+          "third",
+          "next",
+          "rounded",
+          true
+        ],
+        5,
+        4,
+        3,
+        [
+          "clear",
+          "next",
+          "invalid",
+          false
+        ]
+      ]
+    }
+  },
+  "dependency": {
+    "ranking_seconds": 0.0033627740003794315,
+    "assisted": {
+      "worker": "A",
+      "start_ns": 1798053685052230296,
+      "end_ns": 1798053687121385913,
+      "answer": [
+        [
+          "roots_ready",
+          "pre",
+          "issued",
+          false
+        ],
+        4,
+        7,
+        5,
+        9,
+        1
+      ]
+    },
+    "manual": {
+      "worker": "B",
+      "start_ns": 1798053687136182350,
+      "end_ns": 1798053689858532525,
+      "answer": [
+        [
+          "roots_ready",
+          "pre",
+          "issued",
+          false
+        ],
+        [
+          "sink_ready",
+          "next",
+          "sink_issued",
+          true
+        ],
+        [
+          "rejected",
+          "pre",
+          "issued",
+          false
+        ],
+        [
+          "advanced",
+          "pre",
+          "issued",
+          true
+        ],
+        [
+          "finished",
+          "pre",
+          "sink_issued",
+          true
+        ],
+        [
+          "finished",
+          "next",
+          "active",
+          false
+        ]
+      ]
+    }
+  },
+  "element": {
+    "ranking_seconds": 0.0020378379995236173,
+    "assisted": {
+      "worker": "A",
+      "start_ns": 1798053688771424800,
+      "end_ns": 1798053690488672481,
+      "answer": [
+        2,
+        3,
+        5,
+        1,
+        6,
+        4
+      ]
+    },
+    "manual": {
+      "worker": "B",
+      "start_ns": 1798053691532636936,
+      "end_ns": 1798053694279412808,
+      "answer": [
+        [
+          "append",
+          "next",
+          "has_child",
+          true
+        ],
+        [
+          "removed",
+          "pre",
+          "has_child",
+          true
+        ],
+        [
+          "missing",
+          "pre",
+          "has_child",
+          false
+        ],
+        [
+          "label",
+          "next",
+          "labeled",
+          true
+        ],
+        [
+          "clear",
+          "next",
+          "has_child",
+          false
+        ],
+        [
+          "clear",
+          "next",
+          "labeled",
+          false
+        ]
+      ]
+    }
+  },
+  "exits": {
+    "ranking_seconds": 0.002144668999790156,
+    "manual": {
+      "worker": "A",
+      "start_ns": 1798053692177668083,
+      "end_ns": 1798053694851141065,
+      "answer": [
+        [
+          "enter_red",
+          "next",
+          "red_live",
+          true
+        ],
+        [
+          "enter_blue",
+          "next",
+          "blue_live",
+          true
+        ],
+        [
+          "closed",
+          "next",
+          "red_live",
+          false
+        ],
+        [
+          "closed",
+          "next",
+          "blue_live",
+          false
+        ],
+        [
+          "close_error",
+          "next",
+          "red_live",
+          false
+        ],
+        [
+          "close_error",
+          "next",
+          "blue_live",
+          false
+        ]
+      ]
+    },
+    "assisted": {
+      "worker": "B",
+      "start_ns": 1798053695901894748,
+      "end_ns": 1798053698051390856,
+      "answer": [
+        3,
+        1,
+        9,
+        7,
+        4,
+        2
+      ]
+    }
+  },
+  "filesystem": {
+    "ranking_seconds": 0.0025662440002633957,
+    "manual": {
+      "worker": "A",
+      "start_ns": 1798053696523830606,
+      "end_ns": 1798053698908357465,
+      "answer": [
+        [
+          "mkdir_ok",
+          "pre",
+          "exists",
+          false
+        ],
+        [
+          "mkdir_ok",
+          "next",
+          "directory",
+          true
+        ],
+        [
+          "touch_ok",
+          "next",
+          "exists",
+          true
+        ],
+        [
+          "unlink_ok",
+          "pre",
+          "regular",
+          true
+        ],
+        [
+          "rmdir_ok",
+          "pre",
+          "directory",
+          true
+        ],
+        [
+          "rmdir_ok",
+          "next",
+          "exists",
+          false
+        ]
+      ]
+    },
+    "assisted": {
+      "worker": "B",
+      "start_ns": 1798053700308756571,
+      "end_ns": 1798053703500350771,
+      "answer": [
+        [
+          "mkdir_ok",
+          "pre",
+          "exists",
+          false
+        ],
+        2,
+        [
+          "touch_ok",
+          "next",
+          "exists",
+          true
+        ],
+        [
+          "unlink_ok",
+          "pre",
+          "regular",
+          true
+        ],
+        [
+          "rmdir_ok",
+          "pre",
+          "directory",
+          true
+        ],
+        10
+      ]
+    }
+  },
+  "heap": {
+    "ranking_seconds": 0.0025748560001375154,
+    "manual": {
+      "worker": "A",
+      "start_ns": 1798053700572909700,
+      "end_ns": 1798053703927589646,
+      "answer": [
+        [
+          "push_low",
+          "next",
+          "low_first",
+          true
+        ],
+        [
+          "push_high",
+          "next",
+          "high_present",
+          true
+        ],
+        [
+          "underflow",
+          "pre",
+          "nonempty",
+          false
+        ],
+        [
+          "removed_low",
+          "pre",
+          "low_first",
+          true
+        ],
+        [
+          "removed_high",
+          "pre",
+          "low_first",
+          false
+        ],
+        [
+          "inserted",
+          "next",
+          "nonempty",
+          true
+        ]
+      ]
+    },
+    "assisted": {
+      "worker": "B",
+      "start_ns": 1798053705165834027,
+      "end_ns": 1798053706905245262,
+      "answer": [
+        2,
+        5,
+        1,
+        3,
+        4,
+        7
+      ]
+    }
+  },
+  "mail": {
+    "ranking_seconds": 0.0024071549996733665,
+    "assisted": {
+      "worker": "A",
+      "start_ns": 1798053705578515006,
+      "end_ns": 1798053707379281354,
+      "answer": [
+        5,
+        10,
+        4,
+        6,
+        9,
+        3
+      ]
+    },
+    "manual": {
+      "worker": "B",
+      "start_ns": 1798053708739059333,
+      "end_ns": 1798053711163542265,
+      "answer": [
+        [
+          "duplicate",
+          "pre",
+          "subject",
+          true
+        ],
+        [
+          "titled",
+          "pre",
+          "subject",
+          false
+        ],
+        [
+          "untitle",
+          "next",
+          "subject",
+          false
+        ],
+        [
+          "compose",
+          "next",
+          "payload",
+          true
+        ],
+        [
+          "compose",
+          "next",
+          "mime",
+          true
+        ],
+        [
+          "clear_content",
+          "next",
+          "media_type",
+          false
+        ]
+      ]
+    }
+  }
+}

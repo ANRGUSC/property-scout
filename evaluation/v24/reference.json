@@ -1,0 +1,82 @@
+{
+  "counter": [
+    ["increment", "next", "stored", true, "Incrementing must leave the key stored."],
+    ["subtract", "next", "stored", true, "Subtracting must leave the key stored."],
+    ["normalize", "next", "negative", false, "Normalization must eliminate negative counts."],
+    ["erase", "next", "stored", false, "Erasure must remove the key."],
+    ["erase", "next", "zero", true, "Reading the count immediately after erasure must yield zero."],
+    ["popped", "pre", "stored", true, "Returning a count on erasure requires a previously stored key."]
+  ],
+  "config": [
+    ["duplicate", "pre", "section", true, "A duplicate rejection requires an existing section."],
+    ["no_section", "pre", "section", false, "A missing-section exception requires the section to be absent."],
+    ["deleted", "pre", "option", true, "A successful option deletion requires a previously present option."],
+    ["add", "next", "section", true, "After an add attempt the section must exist."],
+    ["remove", "next", "option", false, "Removing a section must leave no option in it."],
+    ["delete", "next", "option", false, "After an option deletion attempt the option must be absent."]
+  ],
+  "mail": [
+    ["duplicate", "pre", "subject", true, "Rejecting a duplicate subject requires a prior subject."],
+    ["titled", "pre", "subject", false, "Successful subject insertion requires no prior subject."],
+    ["untitle", "next", "subject", false, "Removing the subject must leave that header absent."],
+    ["compose", "next", "payload", true, "Composing must install a nonempty payload."],
+    ["compose", "next", "mime", true, "Composing must supply a MIME version."],
+    ["clear_content", "next", "media_type", false, "Clearing content must remove its media type header."]
+  ],
+  "dependency": [
+    ["roots_ready", "pre", "issued", false, "The root batch may be issued only with no outstanding work."],
+    ["sink_ready", "next", "sink_issued", true, "Reporting the sink ready must leave it outstanding."],
+    ["rejected", "pre", "issued", false, "Rejected completion requires an empty outstanding batch."],
+    ["advanced", "pre", "issued", true, "Progress through completion requires outstanding work."],
+    ["finished", "pre", "sink_issued", true, "Final completion requires the sink to be outstanding."],
+    ["finished", "next", "active", false, "Final completion must deactivate the sorter."]
+  ],
+  "filesystem": [
+    ["mkdir_ok", "pre", "exists", false, "Successful directory creation requires a vacant path."],
+    ["mkdir_ok", "next", "directory", true, "Successful directory creation must leave a directory."],
+    ["touch_ok", "next", "exists", true, "Successful touch must leave an existing path."],
+    ["unlink_ok", "pre", "regular", true, "Successful unlink requires a regular file in this workload."],
+    ["rmdir_ok", "pre", "directory", true, "Successful directory removal requires a directory."],
+    ["rmdir_ok", "next", "exists", false, "Successful directory removal must leave the path absent."]
+  ],
+  "decimal": [
+    ["third", "next", "inexact", true, "Dividing one by three must set the inexact flag."],
+    ["third", "next", "rounded", true, "Dividing one by three must set the rounded flag."],
+    ["zero_divisor", "next", "division_error", true, "Dividing one by zero must flag division by zero."],
+    ["undefined", "next", "invalid", true, "Dividing zero by zero must flag invalid operation."],
+    ["clear", "next", "inexact", false, "Clearing flags must reset the inexact flag."],
+    ["clear", "next", "invalid", false, "Clearing flags must reset the invalid operation flag."]
+  ],
+  "chainmap": [
+    ["assign", "next", "local", true, "Assignment must store a local value."],
+    ["deleted", "pre", "local", true, "Successful deletion requires a local value."],
+    ["delete_error", "pre", "local", false, "Deletion failure requires the local key to be absent."],
+    ["lookup_error", "pre", "visible", false, "Lookup failure requires the key to be invisible."],
+    ["fallback", "pre", "local", false, "Returning the parent value requires no local override."],
+    ["flush", "next", "local", false, "Clearing the mapping must remove the local key."]
+  ],
+  "heap": [
+    ["push_low", "next", "low_first", true, "Pushing the lower value must place a low value at the minimum."],
+    ["push_high", "next", "high_present", true, "Pushing the higher value must leave a high value present."],
+    ["underflow", "pre", "nonempty", false, "Underflow requires an empty heap."],
+    ["removed_low", "pre", "low_first", true, "Returning a low value requires a low minimum beforehand."],
+    ["removed_high", "pre", "low_first", false, "Returning a high value requires no low minimum beforehand."],
+    ["inserted", "next", "nonempty", true, "Insertion must leave a nonempty heap."]
+  ],
+  "element": [
+    ["append", "next", "has_child", true, "Appending must leave a child present."],
+    ["removed", "pre", "has_child", true, "Successful removal requires an existing child."],
+    ["missing", "pre", "has_child", false, "Failed removal requires no matching child."],
+    ["label", "next", "labeled", true, "Setting the label must leave the name attribute present."],
+    ["clear", "next", "has_child", false, "Clearing the element must remove its children."],
+    ["clear", "next", "labeled", false, "Clearing the element must remove its name attribute."]
+  ],
+  "exits": [
+    ["enter_red", "next", "red_live", true, "Entering a red context must leave a red resource live."],
+    ["enter_blue", "next", "blue_live", true, "Entering a blue context must leave a blue resource live."],
+    ["closed", "next", "red_live", false, "Normal closure must release all red resources."],
+    ["closed", "next", "blue_live", false, "Normal closure must release all blue resources."],
+    ["close_error", "next", "red_live", false, "Closure with a callback error must still release all red resources."],
+    ["close_error", "next", "blue_live", false, "Closure with a callback error must still release all blue resources."]
+  ]
+}

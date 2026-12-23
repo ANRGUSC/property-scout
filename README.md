@@ -16,6 +16,16 @@ checkpoints tied the batch on pass count. The [expanding-scope study](evaluation
 shows when stable single-model manifests are faster. The [API study](evaluation/apis/README.md)
 replays violations against SQLite, byte streams and bounded semaphores.
 
+## Campaign 2.4 preview
+
+- [Learn from multiple configurations](docs/generalize.md) with `induce --train`, including delayed responses.
+- [Extract contract hints](docs/contract-hints.md) from assertions, tests and documented rules.
+- [Resume exploration](docs/pursuit.md) across approved graphs with a persistent budgeted queue.
+
+The [ten-case evaluation](evaluation/v24/README.md) found better transfer
+and slightly lower reference recall with two training graphs. All three
+features are opt-in. Review each hypothesis before adoption.
+
 ## New in 2.3
 
 [Infer event guards and effects](docs/induction.md) from one graph and

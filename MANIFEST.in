@@ -16,3 +16,4 @@ include evaluation/real/results/*.json
 include evaluation/v2/*.py evaluation/v2/*.md evaluation/v2/*.json
 recursive-include evaluation/v22 *.py *.json *.md
 recursive-include evaluation/v23 *.py *.json *.md
+recursive-include evaluation/v24 *.py *.json *.md
