@@ -1,7 +1,7 @@
 """Generate typed PSP instances and evaluate without consulting any mutant."""
 
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from itertools import product
 from .patterns import Query, N, render
 from .engine import run, check_graph
@@ -49,8 +49,9 @@ def propose(g, profile):
     candidates = {}
     rejected = []
 
-    def add(f, *args, scope="global", bounds=(), priority=3, limit=1):
+    def add(f, *args, scope="global", bounds=(), priority=3, limit=1, explicit=False):
         q = Query(f, tuple(args), scope, tuple(bounds), limit)
+        candidate = q
         raw[f] += 1
         xs = args + tuple(bounds)
         why = None
@@ -70,13 +71,17 @@ def propose(g, profile):
         elif f == "guard" and kinds[args[1]] != "state":
             why = "guard must be state"
         elif f == "exclusion" and args[0] > args[1]:
-            why = "symmetric duplicate"
-        elif q in candidates:
+            # Scoped extras have no automatic mirror proposal.
+            if explicit and scope != "global" and all(kinds[x] == "state" for x in args):
+                candidate = replace(q, args=args[::-1])
+            else:
+                why = "symmetric duplicate"
+        if not why and candidate in candidates:
             why = "duplicate"
         if why:
             rejected.append((why, asdict(q)))
         else:
-            candidates[q] = priority
+            candidates[candidate] = priority
 
     for p in active:
         r = roles[p]
@@ -168,6 +173,7 @@ def propose(g, profile):
             bounds=extra.get("bounds", ()),
             priority=8,
             limit=extra.get("limit", 1),
+            explicit=True,
         )
     return candidates, raw, rejected
 
