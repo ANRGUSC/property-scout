@@ -22,7 +22,7 @@ for arm, name in json.loads(key.read_text()).items():
             if verdict == "violated":
                 t = data["trace"]
                 path = [t["start"]] + [a["to"] for a in t["prefix"] + t["cycle"]]
-        if name == "specular":
+        if name == "specular" and status in {"0", "12"} and (d / "checker.log").is_file():
             log = (d / "checker.log").read_text()
             if (
                 status == "0"

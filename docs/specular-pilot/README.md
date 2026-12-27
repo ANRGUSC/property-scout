@@ -74,7 +74,7 @@ complex temporal goals or runtime efficiency.
 ## Reproduction in a fresh Linux directory
 
 Copy this directory to a fresh location outside the checkout. Retain all
-seven files, including
+files, including
 blind/cases.json and blind/rubric.md. Use Python 3.11+, Bash, Git and
 Java 21. The upstream JAR installer downloads and smoke-tests both
 libraries. A fresh masking run may exchange labels X and Y.
@@ -96,3 +96,8 @@ runtime and Scout package. The script creates raw/{A,B,C,D}, with
 generated model.py, Toy.tla and Toy.cfg, exit statuses and raw logs.
 Run mask.py after the eight checks. It writes blind/X.json and blind/Y.json
 and keeps the key outside blind/. Give reviewers only that folder.
+
+If a checker cannot start, the runner records `launch-error` and retains
+the diagnostic in its log. A missing TLC log or failed launch yields
+`unknown` with no witness. Run `python -B -m unittest test_infrastructure`
+to exercise synthetic failure cases without launching either checker.

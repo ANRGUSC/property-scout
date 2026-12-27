@@ -81,14 +81,19 @@ for case in json.loads(Path("blind/cases.json").read_text()):
         ),
     ]:
         with (d / (n + ".log")).open("w") as out:
-            p = subprocess.Popen(
-                cmd, cwd=d, stdout=out, stderr=subprocess.STDOUT, start_new_session=True
-            )
             try:
-                status = p.wait(timeout=60)
-            except subprocess.TimeoutExpired:
-                os.killpg(p.pid, signal.SIGKILL)
-                p.wait()
-                status = "timeout"
+                p = subprocess.Popen(
+                    cmd, cwd=d, stdout=out, stderr=subprocess.STDOUT, start_new_session=True
+                )
+            except OSError as error:
+                print(error, file=out)
+                status = "launch-error"
+            else:
+                try:
+                    status = p.wait(timeout=60)
+                except subprocess.TimeoutExpired:
+                    os.killpg(p.pid, signal.SIGKILL)
+                    p.wait()
+                    status = "timeout"
         (d / (n + ".status")).write_text(str(status))
         print(case["id"], n, status, flush=True)
