@@ -42,9 +42,10 @@ State openers include their position. Step openers move to the next
 position. A closing R is excluded. For example, an unfinished window with
 no p passes between-window existence but fails after-until existence on
 an infinite suffix. A concrete difference from the published LTL table
-is response chain 12 between Q and R. On a state path Q, p, R, s, t followed by
-empty labels forever, the catalogue's **between** formula permits s and t
-after R. Scout's nested `some` requires both before R, so the query fails.
+is response chain 12 **before R**. On the state path p, s, {R,t} followed
+by empty labels forever, the published final search `!R U T` accepts t
+at R because the left operand need only hold strictly before t. Scout's
+`some(t)` compiles to `!R U (!R & t)`, so the same path fails.
 
 Only stability, recurrence and stabilization require global scope.
 That leaves 14 × 5 + 3 = 73 compilable family/scope combinations before
